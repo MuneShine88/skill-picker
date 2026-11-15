@@ -314,13 +314,80 @@ dialog#skdlg::backdrop{background:rgba(10,12,16,.45)}
 .dlg-x{font:inherit;font-size:14px;padding:8px 14px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
 #skdlg-b .sk{padding:14px 16px 18px}
 .ctxwrap .ctxbox{display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
-.subtabs{position:sticky;top:var(--subtop,0px);z-index:5;background:var(--bg);padding:6px 0;margin-top:-14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.subtabs{position:sticky;top:var(--subtop,0px);z-index:5;background:var(--bg);padding:6px 0;margin-top:-14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .subtabs button{font:inherit;text-align:left;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;line-height:1.35;min-width:0}
 .subtabs button b{font-size:15px}
 .subtabs button small{font-size:12px;color:var(--muted)}
 .subtabs button[aria-selected="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .subtabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .mfpane{display:flex;flex-direction:column;gap:14px}
+/* Q&A */
+.qa-feature{background:var(--surface);border:1px solid var(--accent);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.qa-feature h3{font-size:17px}
+.qa-cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qa-cmp>div{background:var(--bg);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.qa-cmp>div>b{font-family:var(--f-mono);font-size:15px}
+.qa-cmp p{margin:0;font-size:13.5px}
+.qa-tag{font-size:11.5px;color:var(--accent);font-weight:700}
+.qa-note{margin:0;font-size:13px;color:var(--muted)}
+.qa-note code,.qa-a code{font-family:var(--f-mono);font-size:12.5px;background:var(--accent-soft);color:var(--accent);padding:0 5px;border-radius:4px}
+.qa-go{display:flex;flex-wrap:wrap;gap:6px}
+.qa-go button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--surface);color:var(--accent);border-radius:999px;padding:3px 11px;cursor:pointer}
+.qa-go button::after{content:" →"}
+.qa-list{display:flex;flex-direction:column;gap:8px}
+.qa-item{background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.qa-item summary{cursor:pointer;padding:12px 14px;font-weight:700;font-size:14.5px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;list-style:none}
+.qa-item summary::-webkit-details-marker{display:none}
+.qa-item summary::before{content:"Q";font-family:var(--f-mono);color:var(--accent)}
+.qa-item[open] summary{border-bottom:1px solid var(--line)}
+.qa-c{order:2;margin-left:auto;font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 7px}
+.qa-a{padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.qa-a p{margin:0} .qa-a ul,.qa-a ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+@media (max-width:640px){.qa-cmp{grid-template-columns:1fr}.qa-c{display:none}}
+
+/* 바이브코딩 흐름 */
+.vf-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vf-progress{flex:1;min-width:140px;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.vf-progress span{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+.vf-count{font-size:13px;color:var(--muted)}
+.vf-reset{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:6px;padding:3px 10px;cursor:pointer}
+.vf-navbar{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.vf-nav{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13.5px}
+.vf-nav b{font-family:var(--f-mono);color:var(--accent)}
+.vf-nav.ok{border-color:var(--ok)} .vf-nav.ok b{color:var(--ok)}
+.vf-steps{display:flex;flex-direction:column;gap:14px}
+.vf-step{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:150px}
+.vf-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vf-n{font-family:var(--f-mono);font-weight:700;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:inline-flex;align-items:center;justify-content:center}
+.vf-h h3{font-size:18px}
+.vf-when{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 9px}
+.vf-prog{margin-left:auto;font-size:12.5px;color:var(--muted);font-family:var(--f-mono)}
+.vf-prog.ok{color:var(--ok);font-weight:700}
+.vf-goal{margin:0;font-size:14.5px}
+.vf-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:10px}
+.vf-col{background:var(--bg);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.vf-col>b,.vf-gate>b{font-size:12.5px;color:var(--muted)}
+.vf-ck{display:flex;gap:8px;align-items:flex-start;font-size:14px;cursor:pointer}
+.vf-ck input{margin-top:3px;width:16px;height:16px;flex-shrink:0;accent-color:var(--ok)}
+.vf-ck input:checked+span{color:var(--muted);text-decoration:line-through}
+.vf-files,.vf-cmds{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.vf-files li{display:flex;flex-direction:column;gap:2px}
+.vf-fn{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.vf-fn code,.vf-flink{font-family:var(--f-mono);font-size:12.5px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.vf-flink{background:none;border:0;padding:0;cursor:pointer;color:var(--accent);text-decoration:underline;text-underline-offset:2px;text-align:left}
+.vf-fd{font-size:13px;color:var(--muted)}
+.vf-t{font-size:10.5px;font-weight:700;border-radius:999px;padding:0 6px;border:1px solid currentColor;white-space:nowrap}
+.vf-t.vft-new{color:var(--accent)} .vf-t.vft-mod{color:var(--muted)}
+.vf-t.vft-must{color:var(--warn)} .vf-t.vft-ui{color:#2F6FB3} .vf-t.vft-opt{color:var(--muted)}
+.vf-cmds li{display:flex;flex-direction:column}
+.vf-cmds code{font-family:var(--f-mono);font-size:12.5px;color:var(--accent);overflow-wrap:anywhere}
+.vf-cmds small{font-size:11.5px;color:var(--muted)}
+.vf-note{margin:0;font-size:12px;color:var(--muted)}
+.vf-gate{border:1px solid var(--ok);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.vf-miss{margin:0;font-size:13.5px;color:var(--warn)} .vf-miss b{margin-right:4px}
+@media (max-width:900px){.vf-cols{grid-template-columns:1fr}}
+@media (max-width:520px){.vf-step{padding:14px;scroll-margin-top:70px}}
+
 /* 스킬 묶음 해설 */
 .pk-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
 .pk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
@@ -362,7 +429,7 @@ dialog#skdlg::backdrop{background:rgba(10,12,16,.45)}
   .wrap{padding-block:16px calc(96px + env(safe-area-inset-bottom,0px));gap:28px}
   .tabbar{position:fixed;left:0;right:0;bottom:0;top:auto;margin:0;z-index:20;border-top:1px solid var(--line);border-bottom:0;
     padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
-  .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;overflow:visible;padding:0}
+  .tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;overflow:visible;padding:0}
   .tabs button{min-height:56px;align-items:center;justify-content:center;text-align:center;padding:6px 4px;border-radius:10px}
   .tabs button b{font-size:13px;line-height:1.25;word-break:keep-all}
   .tabs button small{display:none}
@@ -377,20 +444,260 @@ dialog#skdlg::backdrop{background:rgba(10,12,16,.45)}
   .fr-s{justify-content:flex-start;text-align:left}
   dialog#skdlg{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:14px 14px 0 0;max-height:85vh;padding-bottom:env(safe-area-inset-bottom,0px)}
 }
+
+/* ===== v2 셸: 영역 4개 + 하위 메뉴 + 공통 도구 ===== */
+#mfsub{display:none!important}
+#files:not([data-mf="flow"])>.sec-head{display:none}
+#files>.sec-head .lead{display:none}
+.tabbar{display:flex;align-items:center;gap:10px}
+.tabs{flex:1;min-width:0}
+.tabs button[aria-current="page"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.tabs button[aria-current="page"] small{color:inherit;opacity:.8}
+.subnav{position:sticky;top:var(--tbh,0px);z-index:4;background:var(--bg);display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;margin-block:-30px -26px;border-bottom:1px solid var(--line)}
+.subnav .sn-subs{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
+.subnav .sn-subs button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer}
+.subnav .sn-subs button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+.sn-tools{display:flex;align-items:center;gap:8px;margin-left:auto}
+.kbtn{font:inherit;font-size:14px;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);cursor:pointer}
+.kbtn kbd{font-family:var(--f-mono);font-size:11.5px;border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.gp{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.gp select{font:inherit;font-size:14px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 8px;background:var(--surface);color:var(--ink)}
+.v2-lead{margin:0;color:var(--muted);font-size:14px}
+.v2-src{font-size:12.5px;color:var(--muted);margin:0}
+.tagb{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:4px;white-space:nowrap}
+.tr-a{background:var(--code-soft);color:var(--code)}.tr-d{background:var(--deck-soft);color:var(--deck)}.tr-t{background:var(--cbg);color:var(--muted)}.tr-m{background:var(--accent-soft);color:var(--accent)}
+.vf-x{color:var(--muted)}
+
+/* ===== 찾기: 스킬 표 ===== */
+.fk-search{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 14px;min-height:52px}
+.fk-search input{font:inherit;font-size:16px;border:0;outline:0;background:transparent;color:var(--ink);flex:1;min-width:0}
+.fk-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.fk-chip{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 4px 0 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:13px}
+.fk-chip button{font:inherit;border:0;background:transparent;color:inherit;width:28px;height:28px;border-radius:50%;cursor:pointer}
+.fk-clear{font:inherit;font-size:13px;border:0;background:transparent;color:var(--accent);min-height:32px;cursor:pointer}
+.fk-body{display:grid;grid-template-columns:210px minmax(0,1fr);gap:16px;align-items:start}
+.fk-facets{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column}
+.fk-facets fieldset{border:0;margin:0;padding:6px 0;display:flex;flex-direction:column}
+.fk-facets legend{font-size:12.5px;font-weight:700;color:var(--muted);padding:4px 0}
+.fk-facets label{display:flex;align-items:center;gap:8px;min-height:32px;font-size:14px;cursor:pointer}
+.fk-facets label .n{margin-left:auto;font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.fk-facets input{width:17px;height:17px;margin:0;accent-color:var(--accent)}
+.fk-tablewrap{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:auto}
+table.fk-t{width:100%;border-collapse:collapse;font-size:13.5px;min-width:0}
+.fk-t th{text-align:left;font-size:12px;color:var(--muted);font-weight:700;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--surface)}
+.fk-t th button{font:inherit;border:0;background:transparent;color:inherit;cursor:pointer;padding:0}
+.fk-t td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.fk-t tr:hover td{background:var(--accent-soft)}
+.fk-name{font:inherit;font-family:var(--f-mono);font-size:13px;font-weight:600;border:0;background:transparent;color:var(--accent);text-align:left;cursor:pointer;padding:0;min-height:28px}
+.fk-desc{color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fk-lane{font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:4px;white-space:nowrap}
+.fk-lane.c{background:var(--code-soft);color:var(--code)}.fk-lane.u{background:var(--ui-soft);color:var(--ui)}.fk-lane.p{background:var(--deck-soft);color:var(--deck)}
+.fk-vf{font-size:12px;white-space:nowrap}.fk-vf.ok{color:var(--ok)}.fk-vf.no{color:var(--warn)}
+.fk-legend{font-size:12.5px;color:var(--muted);margin:0;line-height:1.7}
+.fk-empty{padding:28px;text-align:center;color:var(--muted)}
+.fk-facet-toggle{display:none}
+@media (max-width:860px){
+  .fk-body{grid-template-columns:1fr}
+  .fk-facet-toggle{display:inline-flex;font:inherit;font-size:14px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);align-items:center;gap:6px;cursor:pointer;align-self:flex-start}
+  .fk-facets[data-open="false"]{display:none}
+  .fk-facets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 12px}
+  .fk-t .c-from,.fk-t .c-cost,.fk-t .c-vf,.fk-t .c-step{display:none}
+  .fk-t thead{display:none}
+  table.fk-t,.fk-t tbody{display:block;width:100%;min-width:0}
+  .fk-t tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 8px;padding:10px 12px;border-bottom:1px solid var(--line);align-items:center}
+  .fk-t td{border:0;padding:0}
+  .fk-t td.c-desc{grid-column:1/-1}
+  .fk-t tr:hover td{background:transparent}
+}
+
+/* ===== Ctrl K ===== */
+dialog#kdlg{border:1px solid var(--line);border-radius:14px;padding:0;width:min(560px,94vw);max-height:76vh;background:var(--surface);color:var(--ink);margin:12vh auto auto}
+dialog#kdlg::backdrop{background:rgba(20,22,26,.42)}
+.k-top{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:54px;border-bottom:1px solid var(--line)}
+.k-top input{font:inherit;font-size:16px;border:0;outline:0;background:transparent;color:var(--ink);flex:1;min-width:0}
+.k-top button{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--muted);min-height:32px;padding:0 8px;cursor:pointer}
+.k-list{overflow:auto;max-height:calc(76vh - 56px);padding:4px 0 8px}
+.k-g{font-size:11.5px;font-weight:700;color:var(--muted);padding:10px 14px 4px}
+.k-i{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:6px 14px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.k-i small{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap;padding-left:10px}
+.k-i[aria-selected="true"]{background:var(--accent-soft)}
+.k-i code{font-family:var(--f-mono);font-size:13px}
+.k-none{padding:24px 14px;color:var(--muted);text-align:center}
+@media (max-width:720px){dialog#kdlg{margin:0 auto auto;width:100vw;max-width:100vw;border-radius:0 0 14px 14px;max-height:88vh}.kbtn kbd{display:none}}
+
+/* ===== 스킬 묶음 > 고르는 기준 ===== */
+.pk2-q{display:flex;flex-wrap:wrap;gap:8px}
+.pk2-q button{font:inherit;font-size:14px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer}
+.pk2-q button[aria-checked="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink);font-weight:700}
+.pk2-rec{background:var(--accent-soft);border-radius:10px;padding:12px 14px;font-size:14.5px;line-height:1.6}
+.pk2-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.pk2-card h3{margin:0;font-size:17px}
+.pk2-scroll{overflow-x:auto}
+table.pk2-t{width:100%;border-collapse:collapse;font-size:13.5px;min-width:760px}
+.pk2-t th{text-align:left;font-size:12.5px;color:var(--ink);padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:bottom}
+.pk2-t th small{display:block;font-weight:400;color:var(--muted);font-size:11.5px;line-height:1.4;margin-top:2px}
+.pk2-t tbody th{font-size:14px;white-space:nowrap;vertical-align:top}
+.pk2-t tbody th small{font-size:11px}
+.pk2-t td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:center;vertical-align:top}
+.pk2-t td.l{text-align:left}
+.pk2-t tr.hit th,.pk2-t tr.hit td{background:var(--accent-soft)}
+.pk2-y{color:var(--ok);font-weight:700}.pk2-qm{color:var(--warn);font-weight:700}
+.pk2-src{display:block;font-size:11px;color:var(--muted)}
+.pk2-guard{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.pk2-guard div{background:var(--cbg);border-radius:8px;padding:10px 12px;font-size:13.5px;line-height:1.55}
+.pk2-guard b{display:block;font-size:14px;margin-bottom:2px}
+table.pk2-mx{width:100%;border-collapse:separate;border-spacing:3px;font-size:11.5px;min-width:820px}
+.pk2-mx thead th{font-size:12px;color:var(--muted);padding:6px 4px;text-align:center;font-weight:700}
+.pk2-mx thead th:first-child{text-align:left}
+.pk2-mx tbody th{text-align:left;font-size:13.5px;padding:6px 8px;white-space:nowrap}
+.pk2-mx td{padding:6px;border-radius:5px;text-align:center;font-family:var(--f-mono);line-height:1.35;height:30px}
+.pk2-mx .m2{background:var(--accent);color:var(--surface)}.pk2-mx .m1{background:var(--accent-soft);color:var(--accent)}.pk2-mx .m0{border:1px dashed var(--line)}
+.pk2-mx tr.mine th{color:var(--accent)}.pk2-mx tr.mine td{box-shadow:inset 0 0 0 2px var(--ink)}
+.pk2-key{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.pk2-aux{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.pk2-aux div{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.pk2-aux b{font-size:14.5px}
+.pk2-st{display:inline-block;font-family:var(--f-mono);font-size:11.5px;padding:1px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-right:3px}
+details.pk2-more{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 18px}
+details.pk2-more>summary{list-style:none;cursor:pointer;min-height:52px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:15.5px}
+details.pk2-more>summary::-webkit-details-marker{display:none}
+details.pk2-more>summary::after{content:"+";margin-left:auto;font-family:var(--f-mono);color:var(--muted);font-size:18px}
+details.pk2-more[open]>summary::after{content:"−"}
+details.pk2-more>div{padding:0 0 18px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.6}
+.pk2-marks{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.pk2-marks small{display:block;color:var(--muted)}
+.pk2-bar{display:grid;grid-template-columns:130px minmax(0,1fr) 64px;align-items:center;gap:10px;font-size:13.5px}
+.pk2-track{height:14px;background:var(--cbg);border-radius:99px;overflow:hidden}
+.pk2-fill{height:100%;border-radius:99px}
+
+/* ===== 흐름: 증거 ===== */
+.vf-ev{display:flex;align-items:center;gap:8px;margin:2px 0 8px 26px}
+.vf-ev input{font:inherit;font-size:13px;flex:1;min-width:0;min-height:36px;border:1px dashed var(--line);border-radius:6px;padding:0 10px;background:var(--surface);color:var(--ink)}
+.vf-ev input:not(:placeholder-shown){border-style:solid;border-color:var(--ok)}
+.vf-ev .w{font-size:12px;color:var(--warn);white-space:nowrap}
+.vf-ev .w[hidden]{display:none}
+.vf-evc{font-size:13px;color:var(--muted)}
+.vf-evc b{color:var(--ok)}
+.vf-gate .vf-gn{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
+
+/* ===== 참고 > 파일×단계 ===== */
+.fmx-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+table.fmx{width:100%;border-collapse:collapse;font-size:12.5px;min-width:640px}
+.fmx th{font-size:12px;color:var(--muted);padding:6px;border-bottom:1px solid var(--line);text-align:center}
+.fmx th:first-child,.fmx td:first-child{text-align:left}
+.fmx td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:center}
+.fmx td:first-child{font-family:var(--f-mono);white-space:nowrap}
+.fmx .n{background:var(--accent);color:var(--surface);border-radius:4px;padding:1px 7px;font-weight:700;font-size:11.5px}
+.fmx .u{background:var(--accent-soft);color:var(--accent);border-radius:4px;padding:1px 7px;font-weight:700;font-size:11.5px}
+.fmx .r{font-size:10.5px;color:var(--muted);margin-left:3px}
+
+@media (max-width:720px){
+  .tabbar{display:block}
+  .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .subnav{top:env(safe-area-inset-top,0px);margin-block:-20px -14px}
+  .subnav .sn-subs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .subnav .sn-subs button{white-space:nowrap;flex:none}
+}
+
+/* 리뷰 반영: 고정 헤더 아래 여백, 휴대폰 터치 영역, 헤더로 옮긴 도구 */
+.sw-row,.vf-step,#qa details,.fr,.fg,.pk2-card{scroll-margin-top:150px}
+@media (max-width:720px){
+  .sw-row,.vf-step,#qa details,.fr,.fg,.pk2-card{scroll-margin-top:70px}
+  .hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .hd .sn-tools{width:100%;margin-left:0}
+  .hd .sn-tools .gp{flex:1}
+  .hd .sn-tools .gp select{flex:1;min-width:0}
+  .kbtn{min-height:44px}
+  .gp select{min-height:44px}
+  .fk-name{display:inline-flex;align-items:center;min-height:40px}
+  .vf-ck{min-height:40px;align-items:center}
+  .vf-flink,.sk-go{display:inline-flex;align-items:center;min-height:40px}
+  #qaf button{min-height:40px}
+  #sources a{display:inline-block;padding:9px 0}
+  .subnav .sn-subs button{min-height:40px}
+}
 </style>
 
 <div class="wrap">
-<header class="hd"><h1>스킬 선택판</h1><span class="hd-meta">치트시트 · 2026-11-07 수정</span></header>
+<header class="hd"><h1>스킬 선택판</h1><span class="hd-meta">치트시트 · 2026-11-15 수정</span></header>
 
-<nav class="tabbar" aria-label="주제 선택"><div class="tabs" role="tablist" id="tabs">
-  <button type="button" role="tab" id="tab-finder" data-tab="finder" aria-controls="finder"><b>빠른 찾기</b><small>상황 63개</small></button>
-  <button type="button" role="tab" id="tab-workflow" data-tab="workflow" aria-controls="workflow"><b>워크플로</b><small>앱·웹 / 발표 · 스킬 상세</small></button>
-  <button type="button" role="tab" id="tab-packs" data-tab="packs" aria-controls="packs"><b>스킬 묶음</b><small>README 흐름 · 스킬별 역할</small></button>
-  <button type="button" role="tab" id="tab-files" data-tab="files" aria-controls="files"><b>Memory File</b><small>Law · 찾기 · 맥락 스킬 · 파일 트리</small></button>
-  <button type="button" role="tab" id="tab-combos" data-tab="combos" aria-controls="combos"><b>세트</b><small>규모별 · 조합 · 피할 것</small></button>
-  <button type="button" role="tab" id="tab-sources" data-tab="sources" aria-controls="sources"><b>기준 · 출처</b><small>소개 · 한계 · 기록</small></button>
+<nav class="tabbar" aria-label="주 메뉴"><div class="tabs" id="tabs">
+  <button type="button" data-area="find" id="tab-find"><b>찾기</b><small>스킬 표 · 상황</small></button>
+  <button type="button" data-area="flow" id="tab-flow"><b>흐름</b><small>단계별 할 일 · 도구</small></button>
+  <button type="button" data-area="packs" id="tab-pk"><b>스킬 묶음</b><small>고르는 기준 · 상세</small></button>
+  <button type="button" data-area="ref" id="tab-ref"><b>참고</b><small>Law · 파일 · Q&amp;A</small></button>
 </div></nav>
+<nav class="subnav" id="subnav" aria-label="하위 메뉴"><div class="sn-subs" id="sn-subs"></div>
+  <div class="sn-tools"><button type="button" class="kbtn" id="kbtn" aria-label="통합 검색 (Ctrl K)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="kt">검색</span><kbd>Ctrl K</kbd></button>
+  <label class="gp"><span>내 묶음</span><select id="gpack" aria-label="내 절차형 묶음"></select></label></div></nav>
 
+
+
+
+<section class="panel" id="find" aria-label="찾기: 스킬 표" hidden>
+  <div class="sec-head"><h2>스킬 표</h2><p class="v2-lead">스킬 · 도구 <b id="fk-total"></b>개를 단계 · 갈래 · 비용 · 켜짐 방식으로 거릅니다. 이름을 누르면 설치와 쓰는 법이 열립니다.</p></div>
+  <label class="fk-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="vf-x" style="position:absolute;left:-9999px">스킬 검색</span><input id="fk-q" type="search" placeholder="이름 · 하는 일 · 명령으로 검색" autocomplete="off"></label>
+  <div class="fk-chips" id="fk-chips" aria-live="polite"></div>
+  <button type="button" class="fk-facet-toggle" id="fk-ft" aria-expanded="false" aria-controls="fk-facets">필터 열기</button>
+  <div class="fk-body">
+    <aside class="fk-facets" id="fk-facets" aria-label="필터" data-open="false"></aside>
+    <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+      <div class="fk-tablewrap"><table class="fk-t"><thead><tr>
+        <th scope="col"><button type="button" data-sort="name">이름 ↕</button></th>
+        <th scope="col" class="c-from">묶음 · 출처</th>
+        <th scope="col" class="c-step"><button type="button" data-sort="step">단계 ↕</button></th>
+        <th scope="col">갈래</th>
+        <th scope="col">켜짐</th>
+        <th scope="col">하는 일</th>
+        <th scope="col" class="c-cost"><button type="button" data-sort="cost">비용 ↕</button></th>
+        <th scope="col" class="c-vf">확인</th>
+      </tr></thead><tbody id="fk-rows"></tbody></table><div class="fk-empty" id="fk-empty" hidden>조건에 맞는 스킬이 없습니다. <button type="button" class="fk-clear" data-fk-clear>필터 모두 지우기</button></div></div>
+      <p class="fk-legend"><b>켜짐</b> 자동 = AI가 상황을 보고 켬(안 켜지면 이름으로 부르기) · 직접 = /명령으로 부름 · 혼합 = 둘 다 · 도구 = MCP나 앱. 켜짐은 이름과 명령 모양으로 선택판이 판단한 값입니다. <b>확인</b> 미표기 = 출처를 아직 적지 않음.</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="pick" aria-label="스킬 묶음: 고르는 기준" hidden>
+  <div class="sec-head"><h2>고르는 기준</h2><p class="v2-lead">절차형 묶음은 하나만, 빈칸은 골라쓰기형으로 채웁니다.</p></div>
+  <div class="pk2-card">
+    <h3>이번 일은?</h3>
+    <div class="pk2-q" role="radiogroup" aria-label="일의 크기" id="pk2-q"></div>
+    <div class="pk2-rec" id="pk2-rec" aria-live="polite"></div>
+  </div>
+  <div class="pk2-card">
+    <h3>코딩 묶음 비교</h3>
+    <div class="pk2-scroll"><table class="pk2-t" id="pk2-t"></table></div>
+    <div>
+      <b style="font-size:14px">안전장치란?</b> <span class="v2-lead">AI가 대충 넘어가려 할 때 막아 주는 장치입니다.</span>
+      <div class="pk2-guard" style="margin-top:8px">
+        <div><b>반박표</b>AI가 할 법한 핑계("테스트는 나중에")와 그에 대한 답("안 쓸 거다")이 스킬에 미리 적혀 있음</div>
+        <div><b>증거 목록</b>"다 했다"고 하려면 내야 하는 것(테스트 통과 출력, 실행 기록)이 정해져 있음</div>
+        <div><b>경계 3칸</b>알아서 해도 되는 일 · 먼저 물어볼 일 · 절대 하면 안 되는 일을 나눠 둠</div>
+        <div><b>독립 검토</b>만든 쪽의 결론을 모르는 검토자가 결과물만 보고 틀린 곳을 찾음</div>
+      </div>
+    </div>
+    <p class="v2-src">✓ 있음 · ? README 확인 전. Addy Osmani 값과 일 크기 비교는 agent-skills 소개 영상 기준, Superpowers의 반박표 · 증거 목록은 SKILL.md에서 확인. "선택판 판단"은 README 작업 순서를 보고 선택판이 정한 값입니다.</p>
+  </div>
+  <div class="pk2-card">
+    <h3>코딩 묶음 × 단계</h3>
+    <p class="v2-lead"><span class="pk2-key" style="background:var(--accent)"></span>주력 <span class="pk2-key" style="background:var(--accent-soft)"></span>일부 <span class="pk2-key" style="border:1px dashed var(--line)"></span>없음 → 골라쓰기형으로 채울 곳 · 칸 구분은 선택판 판단</p>
+    <div class="pk2-scroll"><table class="pk2-mx" id="pk2-mx"></table></div>
+    <div class="pk2-rec" id="pk2-gap"></div>
+  </div>
+  <div class="pk2-card">
+    <h3>보조 묶음: 필요할 때만 추가</h3>
+    <p class="v2-lead">코딩 묶음과 겹치지 않고, 해당 작업이 있을 때만 더합니다.</p>
+    <div class="pk2-aux" id="pk2-aux"></div>
+  </div>
+  <details class="pk2-more"><summary>좋은 스킬인지 보는 6가지 표시</summary><div id="pk2-marks"></div></details>
+  <details class="pk2-more"><summary>깔았다고 켜지는 건 아니다</summary><div id="pk2-trig"></div></details>
+  <details class="pk2-more"><summary>설치하지 않고 AGENTS.md에 옮겨 적기</summary><div id="pk2-copy"></div></details>
+</section>
+
+<dialog id="kdlg" aria-label="통합 검색">
+  <div class="k-top"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="kq" type="text" placeholder="스킬 · 상황 · 파일 · Q&amp;A · 단계 · 묶음" autocomplete="off" aria-label="검색어" aria-controls="klist"><button type="button" id="kx">닫기</button></div>
+  <div class="k-list" id="klist" role="listbox" aria-label="검색 결과"></div>
+</dialog>
 
 <section class="panel" id="workflow" role="tabpanel" aria-labelledby="tab-workflow">
   <div class="sec-head">
@@ -444,16 +751,23 @@ dialog#skdlg::backdrop{background:rgba(10,12,16,.45)}
 
 <section class="panel" id="files" role="tabpanel" aria-labelledby="tab-files">
   <div class="subtabs" role="tablist" aria-label="Memory File 소분류" id="mfsub">
-    <button type="button" role="tab" id="mfb-law" data-sub="law" aria-controls="mf-law" aria-selected="true"><b>Law</b><small>반드시 해 둘 것</small></button>
-    <button type="button" role="tab" id="mfb-find" data-sub="find" aria-controls="mf-find" aria-selected="false"><b>빠른 찾기</b><small>파일 17개 · 프롬프트</small></button>
+    <button type="button" role="tab" id="mfb-flow" data-sub="flow" aria-controls="mf-flow" aria-selected="true"><b>흐름</b><small>단계별 할 일·파일</small></button>
+    <button type="button" role="tab" id="mfb-law" data-sub="law" aria-controls="mf-law" aria-selected="false"><b>Law</b><small>반드시 해 둘 것</small></button>
+    <button type="button" role="tab" id="mfb-find" data-sub="find" aria-controls="mf-find" aria-selected="false"><b>파일 사전</b><small>파일별 명령·프롬프트</small></button>
     <button type="button" role="tab" id="mfb-ctx" data-sub="ctx" aria-controls="mf-ctx" aria-selected="false"><b>맥락 스킬</b><small>파일을 대신 써 주는 스킬 6개</small></button>
     <button type="button" role="tab" id="mfb-tree" data-sub="tree" aria-controls="mf-tree" aria-selected="false"><b><span class="mf-long">단계별 </span>파일트리</b><small>단계마다 생기는 파일</small></button>
   </div>
   <div class="sec-head">
-    <h2>Memory File</h2>
-    <p class="lead">에이전트는 지난 대화를 기억하지 못하고 <b>파일을 읽고 일합니다</b>. 이 파일들이 에이전트의 기억입니다. <b>Law</b>에서 프로젝트 시작 때 반드시 해 둘 것을, <b>빠른 찾기</b>에서 파일별 쓰는 때·명령·복사용 프롬프트를, <b>맥락 스킬</b>에서 파일을 대신 써 주는 스킬을, <b>단계별 파일트리</b>에서 단계마다 어떤 파일이 생기는지 봅니다.</p>
+    <h2>바이브코딩 흐름</h2>
+    <p class="lead">준비부터 출시까지 7단계로, 단계마다 <b>할 일</b>, <b>준비·생성할 파일</b>, <b>쓸 명령</b>, <b>넘어가기 전 확인할 것</b>을 모았습니다. 체크한 내용은 이 브라우저에 저장됩니다. 파일 이름을 누르면 <b>파일 사전</b>에서 자세한 설명과 프롬프트를 볼 수 있습니다.</p>
   </div>
-  <div class="mfpane" id="mf-law" role="tabpanel" aria-labelledby="mfb-law">
+  <div class="mfpane" id="mf-flow" role="tabpanel" aria-labelledby="mfb-flow">
+  <div class="vf-top"><div class="vf-progress" aria-hidden="true"><span id="vfbar"></span></div><span id="vfcount" class="vf-count"></span><button type="button" id="vfreset" class="vf-reset">체크 초기화</button></div>
+  <nav class="vf-navbar" id="vfnav" aria-label="단계로 이동"></nav>
+  <div id="vfsteps" class="vf-steps"></div>
+  <p class="vf">UI가 없는 프로젝트는 <span class="vf-t vft-ui">UI</span> 표시 파일을 건너뛰고, <span class="vf-t vft-opt">선택</span> 파일은 필요할 때만 만듭니다. 명령은 고른 묶음 것 하나만 쓰면 됩니다.</p>
+  </div>
+  <div class="mfpane" id="mf-law" role="tabpanel" aria-labelledby="mfb-law" hidden>
   <p class="lead">프로젝트를 시작할 때 <b>반드시 해 둘 것만</b> 모았습니다. 핵심은 규칙마다 <b>둘 곳</b>을 나누는 것입니다. 문서(AGENTS.md)에 적은 지시는 에이전트가 놓칠 수 있으니, 매번 반드시 지켜야 하는 규칙은 설정 파일로 강제합니다.</p>
 
   <h3 class="law-h">① 규칙을 어디에 둘까</h3>
@@ -476,7 +790,7 @@ dialog#skdlg::backdrop{background:rgba(10,12,16,.45)}
 ## WHAT · 무엇
 - 스택: Next.js + TypeScript, shadcn/ui, Postgres
 - 지도: src/lib 로직 · src/api 서버 API · src/components 화면
-- 명세: specs/&lt;기능&gt;/ (spec.md, contracts/, tasks.md)
+- 명세: specs/&lt;기능&gt;/ (prd.md 아이디어 → spec.md 구현 기준, contracts/, tasks.md)
 
 ## WHY · 왜 이렇게 나눴나
 - contracts/는 코드와 UI가 맞물리는 약속이라 혼자 바꾸지 않는다
@@ -574,7 +888,7 @@ dialog#skdlg::backdrop{background:rgba(10,12,16,.45)}
 ## WHAT · 무엇
 - 스택: Next.js + TypeScript, shadcn/ui, Postgres
 - 지도: src/lib 로직 · src/api 서버 API · src/components 화면
-- 명세: specs/&lt;기능&gt;/ (spec.md, contracts/, tasks.md)
+- 명세: specs/&lt;기능&gt;/ (prd.md 아이디어 → spec.md 구현 기준, contracts/, tasks.md)
 
 ## WHY · 왜 이렇게 나눴나
 - contracts/는 코드와 UI가 맞물리는 약속이라 혼자 바꾸지 않는다
@@ -618,10 +932,37 @@ dialog#skdlg::backdrop{background:rgba(10,12,16,.45)}
 - 목록 위에 필터 칩
 - 빈 화면에 첫 행동 버튼</pre></details>
     </article>
-    <article class="mdc" data-st="1" data-txt="specs/&lt;기능&gt;/spec.md 코딩 전에 가장 먼저 같이 씀 → 모두 /speckit.specify /speckit.clarify 만들 기능을 spec.md로 정리해 줘: 사용자 시나리오, 요구사항(fr-번호), 예외 규칙, 수용 기준(ac-번호), 성능 목표. 정해지지 않은 건 &#x27;확인 필요&#x27;로 표시하고 나에게 질문해 줘.">
+    <article class="mdc" data-st="1" data-txt="specs/&lt;기능&gt;/prd.md 아이디어 모음 prd 아이디어를 모을 때 spec.md보다 먼저 사람이 주도 brainstorming /office-hours grill-me spec-driven-development 만들고 싶은 아이디어를 prd.md로 정리해 줘: 누구를 위한 것인지, 해결할 문제, 목표와 성공 기준, 이번에 할 것과 안 할 것, 떠오른 아이디어 메모. 기술 이야기는 빼고, 정해지지 않은 건 &#x27;열린 질문&#x27;에 모아 나에게 물어봐 줘.">
+      <div class="mdh"><span class="fn">specs/&lt;기능&gt;/prd.md</span><span class="sb">스펙</span><span class="lt t">같이</span><span class="prop">제안</span></div>
+      <dl><dt>언제</dt><dd>아이디어를 모을 때, spec.md보다 먼저</dd><dt>누가</dt><dd>사람이 주도, 에이전트는 질문</dd><dt>자동으로</dt><dd><span class="cmd ">brainstorming</span><span class="cmd ">/office-hours</span><span class="cmd ">grill-me</span><span class="cmd ">spec-driven-development</span></dd></dl>
+      <span class="code"><code>만들고 싶은 아이디어를 prd.md로 정리해 줘: 누구를 위한 것인지, 해결할 문제, 목표와 성공 기준, 이번에 할 것과 안 할 것, 떠오른 아이디어 메모. 기술 이야기는 빼고, 정해지지 않은 건 &#x27;열린 질문&#x27;에 모아 나에게 물어봐 줘.</code><button type="button">복사</button></span>
+      <details class="tp"><summary>템플릿</summary><pre># PRD: 회의록 요약 앱
+
+## 누구를 위한 것인가
+- 회의가 많은 팀 리더
+
+## 해결할 문제
+- 회의가 끝나면 할 일과 담당자가 흩어져 놓친다
+
+## 목표 · 성공 기준
+- 회의 후 5분 안에 할 일 목록이 팀에 공유된다
+
+## 이번에 할 것
+- 회의록 요약, 할 일과 담당자 정리
+
+## 이번에 안 할 것
+- 음성 녹음·받아쓰기, 캘린더 연동
+
+## 아이디어 메모
+- 담당자 없는 할 일은 따로 모아 보여 주면 어떨까
+
+## 열린 질문
+- 담당자가 여러 명 언급되면 누구로 할까</pre></details>
+    </article>
+    <article class="mdc" data-st="1" data-txt="specs/&lt;기능&gt;/spec.md prd.md를 정한 뒤, 구현 전에 같이 씀 → 모두 /speckit.specify /speckit.clarify prd.md를 바탕으로 spec.md를 써 줘: 사용자 시나리오, 요구사항(fr-번호), 예외 규칙, 수용 기준(ac-번호), 성능 목표. 정해지지 않은 건 &#x27;확인 필요&#x27;로 표시하고 나에게 질문해 줘.">
       <div class="mdh"><span class="fn">specs/&lt;기능&gt;/spec.md</span><span class="sb">스펙</span><span class="lt t">같이</span></div>
-      <dl><dt>언제</dt><dd>코딩 전에 가장 먼저</dd><dt>누가</dt><dd>같이 씀 → 모두</dd><dt>자동으로</dt><dd><span class="cmd ">/speckit.specify</span><span class="cmd ">/speckit.clarify</span></dd></dl>
-      <span class="code"><code>만들 기능을 spec.md로 정리해 줘: 사용자 시나리오, 요구사항(FR-번호), 예외 규칙, 수용 기준(AC-번호), 성능 목표. 정해지지 않은 건 &#x27;확인 필요&#x27;로 표시하고 나에게 질문해 줘.</code><button type="button">복사</button></span>
+      <dl><dt>언제</dt><dd>prd.md를 정한 뒤, 구현 전에</dd><dt>누가</dt><dd>같이 씀 → 모두</dd><dt>자동으로</dt><dd><span class="cmd ">/speckit.specify</span><span class="cmd ">/speckit.clarify</span></dd></dl>
+      <span class="code"><code>prd.md를 바탕으로 spec.md를 써 줘: 사용자 시나리오, 요구사항(FR-번호), 예외 규칙, 수용 기준(AC-번호), 성능 목표. 정해지지 않은 건 &#x27;확인 필요&#x27;로 표시하고 나에게 질문해 줘.</code><button type="button">복사</button></span>
       <details class="tp"><summary>템플릿</summary><pre># 기능: 회의록 요약과 담당자 배정
 
 ## 사용자 시나리오
@@ -972,6 +1313,86 @@ Task { id, title, assignee: string | null, dueDate?: string }</pre></details>
 </section>
 
 
+<section class="panel" id="qa" role="tabpanel" aria-labelledby="tab-qa" hidden>
+  <div class="sec-head">
+    <h2>Q&amp;A · 질문과 답변 요약</h2>
+    <p class="lead">선택판을 만들며 나온 질문과 답을 짧게 정리했습니다. 질문을 누르면 답이 펼쳐지고, <b>관련 탭</b> 버튼으로 해당 화면으로 이동합니다.</p>
+  </div>
+
+  <article class="qa-feature">
+    <h3>PRD와 Spec은 다르다</h3>
+    <div class="qa-cmp">
+      <div><span class="qa-tag">1단계 · 아이디어 정리</span><b>prd.md</b><p><b>무엇을, 왜</b> 만드는가. 사용자, 해결할 문제, 목표, 이번에 할 것과 안 할 것, 열린 질문. 기술 이야기는 빼고 아이디어를 모으는 문서.</p></div>
+      <div><span class="qa-tag">2단계 · 스펙</span><b>spec.md</b><p><b>어떻게 동작해야</b> 하는가. prd.md를 바탕으로 시나리오, 요구사항, 예외 규칙, 수용 기준(AC)을 확인 가능한 문장으로 쓰는 구현 기준 문서.</p></div>
+    </div>
+    <p class="qa-note">함정: Spec Kit의 <code>spec.md</code>는 이름과 달리 PRD에 가깝고, 기술적인 "어떻게"는 <code>/speckit.plan</code>의 plan.md에 들어갑니다. 이 선택판에서는 아이디어는 prd.md, 구현 기준은 spec.md로 나눕니다.</p>
+    <div class="qa-go"><button type="button" data-go="files" data-mfsub="flow">바이브코딩 흐름 1·2단계</button><button type="button" data-go="files" data-mfsub="find" data-mq="prd">prd.md 템플릿</button></div>
+  </article>
+
+  <div class="filters" role="group" aria-label="질문 분류" id="qaf">
+    <button type="button" data-c="all" aria-pressed="true">전체</button>
+    <button type="button" data-c="spec" aria-pressed="false">PRD · 스펙</button>
+    <button type="button" data-c="flow" aria-pressed="false">파일 · 흐름</button>
+    <button type="button" data-c="ui" aria-pressed="false">UI · 디자인</button>
+    <button type="button" data-c="board" aria-pressed="false">선택판 · 게시</button>
+  </div>
+
+  <div class="qa-list" id="qalist">
+    <details class="qa-item" data-c="spec"><summary><span class="qa-c">PRD · 스펙</span>PRD용 스킬과 Spec용 스킬이 다를까?</summary><div class="qa-a">
+      <p>네, 목적이 달라서 강한 스킬도 다릅니다.</p>
+      <ul><li><b>PRD(무엇·왜)</b>: <code>/office-hours</code> + <code>/plan-ceo-review</code>(gstack), <code>spec-driven-development</code>·<code>idea-refine</code>(Addy), <code>brainstorming</code>(Superpowers), <code>grill-me</code>(Matt)</li>
+      <li><b>Spec(어떻게)</b>: <code>/spec</code>(gstack), <code>/speckit.specify → /speckit.clarify</code>, <code>/plan-eng-review</code>(gstack), <code>api-and-interface-design</code>(Addy), <code>to-spec → to-tickets</code>(Matt)</li></ul>
+      <p>순서: PRD → Spec → 작업 목록. 이미 PRD가 있으면 Spec 쪽 스킬부터.</p>
+      <div class="qa-go"><button type="button" data-go="packs">스킬 묶음</button></div></div></details>
+
+    <details class="qa-item" data-c="spec"><summary><span class="qa-c">PRD · 스펙</span>어느 정도 쓴 SPEC에서 구현 전에 빠진 부분을 찾아 주는 스킬은?</summary><div class="qa-a">
+      <ul><li><b>1순위 <code>/speckit.clarify</code></b>: 덜 정해진 곳을 질문 최대 5개로 찾고 답을 스펙에 바로 반영. Spec Kit 구조가 필요합니다.</li>
+      <li><b>Spec Kit을 안 쓰면 <code>grill-me</code> / <code>grill-with-docs</code></b>(Matt): 모든 갈래가 정해질 때까지 캐묻기. 가장 철저하지만 오래 걸림.</li>
+      <li><b>기술 빈칸은 <code>/plan-eng-review</code></b>(gstack): 아키텍처·예외·실패·테스트 계획.</li></ul>
+      <p>추천 순서: clarify(또는 grill-me) → plan-eng-review. 둘 다 질문형이라 한 세션에 동시에 켜지 않습니다.</p></div></details>
+
+    <details class="qa-item" data-c="flow"><summary><span class="qa-c">파일 · 흐름</span>구현을 시작할 때 필요한 md 파일이 다 있는지 보려면?</summary><div class="qa-a">
+      <ul><li><b>Spec Kit</b>: <code>/speckit.implement</code>가 시작할 때 plan.md·tasks.md를 자동 확인하고 없으면 멈춥니다. 미리 보려면 <code>/speckit.analyze</code>(파일 수정 없음).</li>
+      <li><b>그 외</b>: 전용 스킬은 없습니다. 바이브코딩 흐름 탭에서 단계별 파일을 확인하거나, 에이전트에게 "파일마다 있음/없음/비어 있음을 표로" 점검시킵니다.</li></ul>
+      <p>매번 반복하면 점검 스크립트를 훅으로 거는 게 좋습니다 (Law의 "반복되면 설정·훅으로").</p>
+      <div class="qa-go"><button type="button" data-go="files" data-mfsub="flow">바이브코딩 흐름</button><button type="button" data-go="files" data-mfsub="law">Law</button></div></div></details>
+
+    <details class="qa-item" data-c="flow"><summary><span class="qa-c">파일 · 흐름</span>CLAUDE.md 관리 글(한컴테크)에서 가져다 쓸 것은?</summary><div class="qa-a">
+      <ul><li>"매번 반드시"인 규칙은 문서가 아니라 <code>.claude/settings.json</code>(권한 deny·훅)으로</li>
+      <li>AGENTS.md는 WHAT · WHY · HOW · DONE 네 칸, 60줄 안팎(200줄 넘기지 않기). 줄마다 "빼면 실수할까?"</li>
+      <li>특정 폴더 규칙은 하위 폴더 CLAUDE.md, 가끔 쓰는 절차는 프로젝트 스킬, 개인 설정은 CLAUDE.local.md</li>
+      <li>코드는 붙여 넣지 말고 경로(파일:줄)로, 서브에이전트는 요약만, 가끔 <code>/context</code> 점검</li></ul>
+      <p>글의 훅 예시(<code>$FILE</code>)는 공식 문서와 달라 공식 방식으로 바꿔 넣었습니다.</p>
+      <div class="qa-go"><button type="button" data-go="files" data-mfsub="law">Law</button></div></div></details>
+
+    <details class="qa-item" data-c="ui"><summary><span class="qa-c">UI · 디자인</span>UI/UX에 추천할 스킬은?</summary><div class="qa-a">
+      <ul><li><b>디자인</b>: Impeccable(frontend-design 확장판, <code>/polish</code> <code>/critique</code> <code>/audit</code>)</li>
+      <li><b>코드 품질</b>: Vercel Agent Skills(<code>web-design-guidelines</code> 접근성, <code>vercel-react-best-practices</code> 성능)</li>
+      <li>둘은 역할이 겹치지 않아 같이 씁니다. 사이트 전체 방향을 정하는 스킬(frontend-design, Taste, Hallmark 등)은 하나만.</li></ul>
+      <p>기준은 GitHub 인기·제작자·역할 중복 여부였고, 직접 비교 테스트는 하지 않았습니다. 가장 확실한 방법은 같은 과제를 스킬별로 만들어 비교하는 것입니다.</p></div></details>
+
+    <details class="qa-item" data-c="ui"><summary><span class="qa-c">UI · 디자인</span>shadcn 스킬은 어때?</summary><div class="qa-a">
+      <p>공식 스킬(<code>npx skills add shadcn/ui</code>)은 디자인 감각이 아니라 <b>shadcn 컴포넌트를 정확히 쓰는 법</b>(gap 사용, 패키지 매니저 맞춤 등)을 알려 줍니다. components.json이 있는 프로젝트에서만 의미가 있어요. 블록 검색·설치는 shadcn MCP(<code>npx shadcn@latest mcp</code>)가 맡습니다.</p></div></details>
+
+    <details class="qa-item" data-c="ui"><summary><span class="qa-c">UI · 디자인</span>여러 라이브러리에서 내 아이디어에 맞는 템플릿·레이아웃을 찾으려면?</summary><div class="qa-a">
+      <ol><li><b>레퍼런스</b>: 실제 앱 화면을 10~20장 모으기 (Mobbin MCP 유료, Refero, 무료 대안은 Nicelydone·Dribbble)</li>
+      <li><b>스펙</b>: 공통 패턴을 "설명이 아니라 스펙"으로 정리</li>
+      <li><b>블록 조합</b>: shadcn MCP(+ Shadcnblocks 등 레지스트리)에서 찾아 설치</li>
+      <li><b>다듬기</b>: Impeccable <code>/polish</code> <code>/audit</code></li></ol></div></details>
+
+    <details class="qa-item" data-c="ui"><summary><span class="qa-c">UI · 디자인</span>SuperDesign은 어때?</summary><div class="qa-a">
+      <p>스타일 스킬이 아니라 Stitch 같은 <b>디자인 작업공간</b>입니다. 기존 화면을 여러 버전으로 뽑아 비교하는 데 강하지만, 디자인을 외부 서버가 하고(계정 필요, Pro 월 20달러), 스킬이 실행할 때마다 원격 지침을 받아 옵니다. 무료인 Stitch와 역할이 겹쳐서 선택판에는 넣지 않았습니다.</p></div></details>
+
+    <details class="qa-item" data-c="board"><summary><span class="qa-c">선택판 · 게시</span>Matt Pocock 스킬이 잘 안 보이는데, 유실된 게 있나?</summary><div class="qa-a">
+      <p>수정 과정에서 빠진 항목은 없습니다(88개 그대로). 선택판에는 겹치지 않는 핵심만 넣었기 때문인데, 각 묶음의 전체 흐름과 모든 세부 스킬 역할은 <b>스킬 묶음</b> 탭에 README 기준으로 정리했습니다. Matt Pocock은 저장소마다 <code>/setup-matt-pocock-skills</code>를 먼저 한 번 실행해야 합니다.</p>
+      <div class="qa-go"><button type="button" data-go="packs">스킬 묶음</button></div></div></details>
+
+    <details class="qa-item" data-c="board"><summary><span class="qa-c">선택판 · 게시</span>GitHub Pages로 공개하려면?</summary><div class="qa-a">
+      <p>저장소 <b>Settings → Pages</b>에서 Source를 <code>Deploy from a branch</code>, Branch를 <code>main</code> / <code>/ (root)</code>로 저장하면 1~2분 뒤 <code>https://muneshine88.github.io/skill-picker/</code>가 열립니다. 이후 index.html을 덮어 올리면 페이지도 자동으로 바뀝니다.</p></div></details>
+  </div>
+  <p class="vf">2026-11-02 ~ 11-11 대화 기준 요약입니다.</p>
+</section>
+
 <div class="panel" id="sources" role="tabpanel" aria-labelledby="tab-sources">
 <section id="about">
   <div class="sec-head"><h2>이 페이지에 대해</h2>
@@ -995,6 +1416,12 @@ Task { id, title, assignee: string | null, dueDate?: string }</pre></details>
 
 <section id="trimlog">
   <div class="sec-head"><h2>2026-11-07 수정</h2>
+    <p class="lead"><b>2026-11-15 구조 개편</b>: 탭 7개를 찾기 · 흐름 · 스킬 묶음 · 참고 4개로 묶고 Ctrl K 통합 검색과 공통 "내 묶음" 선택을 넣었습니다. 찾기에 필터 표, 스킬 묶음에 고르는 기준(일 크기 · 안전장치 · 묶음×단계), 흐름 관문에 증거 칸을 추가했습니다. Addy Osmani agent-skills 소개 영상의 관점(경계 3칸, 기능 단위 계획, 증거, 기준 하향 감시, 독립 검토)을 흐름 2·3·5·6단계에 반영했습니다. 옛 주소(#finder 등)는 새 화면으로 이어집니다.</p>
+    <p class="lead"><b>ai-design-components</b>(ancoleman)를 추가했습니다. 데이터 성격에 맞는 화면 형태를 고르는 스킬로, 워크플로 UI 갈래(설계·구현), 빠른 찾기 3개, 바이브코딩 흐름 2·3단계, 스킬 묶음 탭에 넣었습니다.</p>
+    <p class="lead"><b>Archify</b>(tt-a1i/archify)를 추가했습니다. 워크플로 설계 단계, 빠른 찾기, 바이브코딩 흐름 3단계(선택 파일 docs/architecture.html), 스킬 묶음 탭에 넣었습니다.</p>
+    <p class="lead"><b>Q&amp;A</b> 탭을 추가했습니다. PRD와 Spec의 차이, 스펙 점검 스킬, 구현 전 파일 확인, UI 스킬, Pages 공개 등 대화에서 나온 질문과 답을 요약했습니다.</p>
+    <p class="lead">흐름 1단계(아이디어 정리)는 <b>prd.md</b>에 아이디어를 모으고, 2단계(스펙)에서 prd.md를 바탕으로 <b>spec.md</b>에 구체적인 구현 기준을 쓰도록 나눴습니다. 파일 사전에 prd.md 카드와 템플릿을 추가했습니다.</p>
+    <p class="lead">Memory File 탭을 <b>바이브코딩 흐름</b>으로 바꿨습니다. 준비부터 출시까지 7단계마다 할 일, 준비·생성할 파일, 쓸 명령, 넘어가기 전 확인할 것을 체크리스트로 볼 수 있습니다. 기존 빠른 찾기는 "파일 사전"으로 이름을 바꿔 그대로 두었습니다.</p>
     <p class="lead"><b>스킬 묶음</b> 탭을 추가했습니다. Superpowers · gstack · pstack · Feature Dev · Spec Kit · Matt Pocock · Addy Osmani · Impeccable · Emil Kowalski 9개 묶음의 README와 SKILL.md를 확인해, 묶음별 전체 흐름과 스킬별 역할(선택판에서 뺀 스킬 포함)을 정리했습니다.</p></div>
   <div class="sec-head"><h2>2026-11-04 수정</h2>
     <p class="lead">워크플로에 <b>절차형 묶음 선택</b>을 추가해 한 흐름에 여러 묶음 명령이 섞이던 문제를 고쳤습니다 (Superpowers를 고르면 겹치는 grill-me 대신 brainstorming). 검증 단계 통과 조건을 묶음과 상관없이 쓸 수 있게 바꿨습니다. 빠른 찾기 카드가 상황과 다른 설명을 보여 주던 문제와 UI/UX Pro Max 출처 표시를 고쳤습니다. Vercel Agent Skills·shadcn/ui·Playwright 설치 명령을 채우고, 내장 기능과 웹 서비스는 "설치 필요 없음"으로 구분했습니다. md 치트시트 탭은 <b>Memory File</b>로 바꾸고 Law · 빠른 찾기 · 맥락 스킬 · 단계별 파일트리로 나눴습니다. Law에는 한컴테크 글과 Claude Code 공식 문서를 참고해, AGENTS.md를 WHAT·WHY·HOW·DONE 템플릿으로 바꾸고 settings.json(권한·훅)과 UI 폴더용 CLAUDE.md를 넣었습니다.</p></div>
@@ -1114,11 +1541,13 @@ const STEPS = [
    ["plan → tasks","Spec Kit","기술 구조 → 작업 목록. 요구 기능이 빠지지 않게 연결",["/speckit.plan","/speckit.tasks"]],
    ["plan 리뷰 3종","gstack","제품 방향 / 기술·예외 / 사용자 경험(잘못 배정 시 복구)을 따로 검토",["/plan-ceo-review","/plan-eng-review","/plan-design-review"]],
    ["architect · arena","pstack","타입·인터페이스·모듈 구조 먼저. arena는 여러 에이전트 설계안 절충",["architect","arena"]],
+   ["Archify","tt-a1i/archify","설명이나 저장소를 분석해 아키텍처·워크플로·시퀀스·데이터 흐름·상태·ERD 등 10종 다이어그램을 검증된 단일 HTML로. 다크/라이트, PNG·SVG 내보내기. 설계를 눈으로 확인하고 plan.md에 붙이기 좋음",["archify",{code:"npx -y skills@latest add https://archify.si --skill archify --agent claude-code --global --copy --yes"}],"free","README 확인 (llms.txt 설치 명령)","Mermaid를 넣어도 됨. 저장소 분석 결과는 근거로 쓰되 실제 동작은 테스트로 확인"],
    ["성능 설계 (plan.md에 직접)","스킬보다 계획 문서","데이터가 몇 건까지 늘어나는지, 반복문 안에서 DB·API를 부르지 않는지(N+1), 정렬·검색을 몇 번 하는지 적기. 대안이 여럿이면 arena로 비교",[],"free","","계획에서 방향은 정하되, 실제 병목은 검증 단계 측정으로 확인"]
   ]},
   ui:{h:"화면 스펙과 디자인 규칙", io:[["입력","스펙 단계 레퍼런스와 패턴 메모"],["결과물","화면 스펙(구성·컴포넌트·상태) + DESIGN.md 토큰"]], tools:[
    ["Impeccable","shape · init · document","방향 잡기, DESIGN.md 작성",["/impeccable shape","/impeccable document"]],
    ["UI/UX Pro Max","nextlevelbuilder","업종 규칙을 디자인 시스템으로 묶음",["ui-ux-pro-max","design-system"]],
+   ["ai-design-components","ancoleman","데이터 성격(종류·건수·목적)에서 맞는 화면 형태를 결정표로 고름: 차트 24종+, 표(건수별 단계), 폼, 타임라인, 대시보드, 검색·필터, 알림. 토큰 → 구조 → 내용 → 조립 순서로 코드까지",["visualizing-data","building-tables","creating-dashboards","assembling-components",{"code":"claude plugin marketplace add ancoleman/ai-design-components\nclaude plugin install ui-foundation-skills@ai-design-components\nclaude plugin install ui-structure-skills@ai-design-components\nclaude plugin install ui-data-skills@ai-design-components\nclaude plugin install ui-input-skills@ai-design-components\nclaude plugin install ui-interaction-skills@ai-design-components\nclaude plugin install ui-assembly-skills@ai-design-components"}],"free","README 확인 (UI 플러그인만)","2025-12 이후 업데이트 없음. 결정표는 유효하지만 라이브러리 버전은 확인 필요"],
    ["Google Stitch","stitch.withgoogle.com","말로 앱 화면 시안 여러 장 + 클릭 프로토타입 → DESIGN.md 또는 MCP로 전달",[],"free"],
    ["Figma MCP (디자인 원본 → DESIGN.md)","Figma 공식","Figma의 변수·스타일을 읽어 DESIGN.md 토큰으로 옮김. 이미 있는 컴포넌트를 찾아 재사용. 디자이너 확인용 시안을 Figma에 만들 수도 있음",["get_variable_defs","search_design_system"],"mix","","Figma 원본과 Stitch 시안을 동시에 기준으로 삼지 말 것"],
   ]}},
@@ -1190,13 +1619,13 @@ const FLOW = [
   g:{d:["질문으로 빠진 조건 채우기 (담당자가 없으면? 여러 명이면?)","만들 가치부터 따지기","용어 맞추기","성능 목표를 숫자로 (데이터 양, 응답 시간)"],k:["grill-me","brainstorming","/speckit.specify","/speckit.clarify","/office-hours"],f:["spec.md","glossary.md"]},
   u:{d:["내용에 맞는 실제 서비스 화면 10~20장 모으기","분위기는 영감 갤러리에서 따로","공통 패턴과 서비스마다 다른 점 메모"],k:["Nicelydone","SaaSFrame","Mobbin","Dribbble"],f:["references.md"]}},
  {n:2,t:"설계",mode:"같이 만들고 따로 저장",gate:"contracts/와 tests/spec.md가 있다. 이 둘이 있어야 구현 단계를 나눠서 시작할 수 있다",
-  c:{d:["모듈 구조·인터페이스 설계","데이터 양에 맞는 자료구조·알고리즘 고르기, 예상 병목 적기","중요한 결정은 이유와 함께 기록"],k:["architect","arena","writing-plans"],f:["docs/decisions/"]},
+  c:{d:["모듈 구조·인터페이스 설계","데이터 양에 맞는 자료구조·알고리즘 고르기, 예상 병목 적기","중요한 결정은 이유와 함께 기록"],k:["architect","arena","writing-plans","Archify"],f:["docs/decisions/","docs/architecture.html"]},
   g:{d:["데이터 계약 확정: 데이터 모양 + 빈 화면·로딩·오류 상태","작업을 [CODE]/[UI]로 나눠 목록화","수용 기준을 테스트 시나리오로","계획 검토"],k:["/speckit.plan","/speckit.tasks","/plan-eng-review","/plan-design-review"],f:["plan.md","data-model.md","contracts/","tasks.md","tests/spec.md","tests/fixtures/"]},
-  u:{d:["화면 스펙: 화면 목록, 구성, 컴포넌트, 상태별 모습","색·폰트·간격을 토큰으로"],k:["/impeccable shape","/impeccable document","Stitch","Figma MCP"],f:["screens.md","DESIGN.md"]}},
+  u:{d:["화면 스펙: 화면 목록, 구성, 컴포넌트, 상태별 모습","색·폰트·간격을 토큰으로"],k:["/impeccable shape","/impeccable document","Stitch","Figma MCP","visualizing-data","building-tables"],f:["screens.md","DESIGN.md"]}},
  {n:3,t:"구현·조합",mode:"따로",gate:"코드는 단위 테스트 통과, UI는 예시 데이터(fixtures)로 모든 상태가 화면에 나온다",
   c:{d:["tasks.md의 [CODE] 작업만","테스트 먼저 → 구현 → 통과"],k:["tdd","subagent-driven-development","/speckit.implement"],f:["src/lib/","src/api/","tests/unit/"]},
   g:{d:["같이 할 일 없음. 대신 규칙 하나: 계약(contracts/)을 혼자 바꾸지 않기","바꿔야 하면 설계 단계 파일부터 고치고 양쪽에 알리기"],k:[],f:["tasks.md 체크"]},
-  u:{d:["tasks.md의 [UI] 작업만","실제 API 없이 fixtures로 화면 먼저 완성","블록 조합 → 필요하면 움직임"],k:["shadcn MCP","Figma MCP","React Bits","animate"],f:["src/components/","src/app/","components.json"]}},
+  u:{d:["tasks.md의 [UI] 작업만","실제 API 없이 fixtures로 화면 먼저 완성","블록 조합 → 필요하면 움직임"],k:["shadcn MCP","Figma MCP","React Bits","animate","assembling-components"],f:["src/components/","src/app/","components.json"]}},
  {n:4,t:"검증·다듬기",mode:"각자 검사 → 합쳐서 확인",gate:"spec.md의 모든 수용 기준(AC)이 e2e 테스트로 통과하고, 명세 대조에서 빠진 요구사항이 없다 (Spec Kit이면 /speckit.converge, 아니면 spec.md와 직접 대조)",
   c:{d:["① 코드 리뷰, 보안 점검","① 성능 측정: 목표 숫자와 비교해 병목만 고치기"],k:["/review","interrogate","/feature-dev","verification-before-completion","performance-optimization","/simplify"],f:["reports/review.md","reports/perf.md"]},
   g:{d:["② 실제 API를 연결해 앱을 띄우고 확인","② 명세와 대조, 빠진 요구사항은 tasks.md에 다시 추가"],k:["/qa","/speckit.converge","e2e 테스트"],f:["tests/e2e/","reports/qa.md"]},
@@ -1237,7 +1666,8 @@ const TREE = [
  [2,"handoff.md",3,"g","세션을 넘길 때 진행 상황 요약 (끝난 것·다음 할 일·읽을 파일)","/handoff, /context-save",[4,5],true],
  [2,"learnings.md",5,"g","다음 작업에 넘길 교훈","Compound Engineering",[],true],
  [1,"specs/001-meeting-summary/",1,"g","기능 하나당 폴더 하나 (Spec Kit 규칙)","",[],false,true],
- [2,"spec.md",1,"g","무엇을, 왜: 사용자 시나리오, 요구사항, 예외 규칙, 수용 기준(AC)","/speckit.specify, /speckit.clarify",[]],
+ [2,"prd.md",1,"g","아이디어 모음: 누구를 위해, 문제, 목표, 할 것·안 할 것. 기술 이야기는 빼고","brainstorming, /office-hours, grill-me",[],true],
+ [2,"spec.md",1,"g","prd.md를 구체화: 사용자 시나리오, 요구사항, 예외 규칙, 수용 기준(AC)","/speckit.specify, /speckit.clarify",[]],
  [2,"research.md",1,"c","기존 코드 조사, 기술 조사 결과","/feature-dev, /speckit.plan",[]],
  [2,"plan.md",2,"g","어떻게: 기술 구조, 라이브러리, 모듈 경계","/speckit.plan",[]],
  [2,"data-model.md",2,"g","데이터 구조 (회의록, 할 일, 담당자)","/speckit.plan",[]],
@@ -1308,7 +1738,8 @@ function toolRow(t){
   if(inl.length) parts.push(`<span>${inl.map(c=>`<span class="cmd">${esc(c)}</span>`).join("")}</span>`);
   (cmds||[]).filter(c=>typeof c==="object").forEach(c=>parts.push(`<span class="code"><code>${esc(c.code)}</code><button type="button">복사</button></span>`));
   if(vf) parts.push(`<span class="vf">${esc(vf)}</span>`);
-  return `<div class="trow">${parts.join("")}</div>`;
+  const pk = pkGuess(nm, from, cmds);
+  return `<div class="trow"${pk?` data-pk="${esc(pk)}"`:""}>${parts.join("")}</div>`;
 }
 function lane(kind,l){
   return `<div class="lane lane-${kind}"><div class="lane-head"><h3>${kind==="code"?"코드":"UI"} · ${esc(l.h)}</h3>${l.io.map(([k,v])=>`<span class="io"><b>${esc(k)}</b>${esc(v)}</span>`).join("")}</div>${l.tools.map(toolRow).join("")}</div>`;
@@ -1369,6 +1800,15 @@ const PACK = {
  "Spec Kit":["Spec Kit"],
  "Feature Dev":["Feature Dev","/feature-dev"]
 };
+function pkGuess(nm, from, cmds){
+  let p = packOf(nm||""); if(p) return p;
+  for(const c of (cmds||[])) if(typeof c==="string"){ p = packOf(c) || packOf(c.split(" ")[0]); if(p) return p; }
+  const s = ((nm||"")+" "+(from||"")).toLowerCase();
+  for(const k of Object.keys(PACK)) if(s.includes(k.toLowerCase())) return k;
+  if(/^\/speckit|spec kit/.test(s)) return "Spec Kit";
+  if(/feature-dev/.test(s)) return "Feature Dev";
+  return null;
+}
 function packOf(x){ x = String(x).trim(); if(/^\/speckit\./.test(x)) return "Spec Kit"; for(const [p,l] of Object.entries(PACK)) if(l.includes(x)) return p; return null; }
 var PACKSEL = "all";
 const PACK_CLASH = {"Superpowers":["grill-me"]}; // 같이 쓰면 같은 질문을 두 번 받음
@@ -1384,13 +1824,15 @@ function applyPack(){
   document.querySelectorAll("#swim button.chip:not([data-pack])").forEach(b=>{ b.hidden = (PACK_CLASH[PACKSEL]||[]).includes(b.dataset.skill); });
   document.getElementById("psnote").innerHTML = PACKSEL==="all" ? PACK_NOTE.all : `<b>${esc(PACKSEL)}</b> 기준으로 보는 중. `+PACK_NOTE.pick;
   try{ localStorage.setItem("skillBoardPack", PACKSEL); }catch(e){}
+  const gsel = document.getElementById("gpack"); if(gsel && gsel.options.length) gsel.value = PACKSEL;
+  if(window.V2READY){ fkApply(); pk2Render(); packFilterFlow(); apply(); }
 }
 function renderSwim(){
   const sw = document.getElementById("swim");
   if(TRACK==="app"){
     sw.innerHTML = `<div class="sw-head" aria-hidden="true"><span></span><span class="c">코드 · 따로</span><span class="t">같이</span><span class="u">UI · 따로</span></div>` +
       FLOW.map(s=>{ const d = STEP_BY_N[s.n];
-        return `<div class="sw-row${s.opt?" opt":""}" id="flow${s.n}">${swLab(s)}${cell("c",s.c)}${cell("g",s.g)}${cell("u",s.u)}<div class="gate"><b>다음으로 넘어가는 조건</b>${esc(s.gate)}</div>${swMore("step"+s.n, countTools([...d.code.tools,...d.ui.tools]), `<p class="note">${d.intro}</p><div class="lanes">${lane("code",d.code)}${lane("ui",d.ui)}</div>`)}</div>`; }).join("");
+        return `<div class="sw-row${s.opt?" opt":""}" id="flow${s.n}">${swLab(s)}${cell("c",s.c)}${cell("g",s.g)}${cell("u",s.u)}<div class="gate"><b>다음으로 넘어가는 조건</b>${esc(s.gate)}</div>${swMore("step"+s.n, countTools([...d.code.tools,...d.ui.tools]), `<div class="lanes">${lane("code",d.code)}${lane("ui",d.ui)}</div>`)}</div>`; }).join("");
   } else {
     sw.innerHTML = `<div class="sw-head deck" aria-hidden="true"><span></span><span class="p">발표 · 한 세션</span></div>` +
       DECK_FLOW.map(s=>{
@@ -1454,6 +1896,10 @@ const rows = [
  [4,"c","보안을 점검하고 싶다","Addy Osmani","security-and-hardening","입력 검증·인증·비밀값 노출"],
  [4,"c","처음 약속한 기능이 다 들어갔나","Spec Kit","/speckit.analyze · /speckit.converge","명세 대조, 빠진 것 재작업"],
  [4,"c","완료 선언 전에 증거를 확인하고 싶다","Superpowers","verification-before-completion","완료 전 검증"],
+ [2,"u","업무 데이터를 표·차트·타임라인 중 무엇으로 보여 줄지 모르겠다","ai-design-components","visualizing-data · building-tables · displaying-timelines","데이터 종류·건수·목적으로 화면 형태를 고르는 결정표 (차트 24종+, 표는 건수별 단계)"],
+ [2,"u","KPI 카드·차트·필터가 함께 있는 대시보드를 설계한다","ai-design-components","creating-dashboards","KPI 카드 구성, 위젯 상태(로딩·오류), 전체 필터·기간 선택을 함께 설계"],
+ [3,"u","따로 만든 화면 부품을 하나로 합치고 토큰을 맞추고 싶다","ai-design-components","assembling-components","토큰 검증, import 연결, 프로젝트 골격까지 마지막에 한 번에 조립"],
+ [2,"c","시스템 구조·호출 흐름을 그림으로 확인하고 싶다","Archify","archify","설명이나 저장소에서 아키텍처·시퀀스·ERD 등을 검증된 다이어그램 HTML로 (10종)"],
  [2,"c","데이터가 많아지면 느려질까 걱정된다","성능 설계 · pstack","arena","데이터 양·병목을 계획에 적고 대안 비교"],
  [4,"c","느린 곳을 찾아 고치고 싶다","Addy Osmani","performance-optimization","측정 → 병목 → 수정, N+1 쿼리 등"],
  [4,"c","측정한 숫자를 믿어도 될지 모르겠다","pstack","benchmark-checklist · principle-explain-the-number","반복성과 측정 대상 점검"],
@@ -1580,14 +2026,15 @@ fg.innerHTML = [0,1,2,3,4,5].map(st=>`<details class="fg" data-s="${st}"><summar
     const r = resolveRow(tool,cmd); if(!r) UNRESOLVED.push(tool);
     const go = l==="p" ? `#deck-step${st}` : `#step${st}`;
     const ctx = {step:st, lane:l, names:r?r.names:[]};
-    return `<details class="fr" data-l="${l}"><summary><span class="q">${esc(q)}</span><span class="fr-s"><span class="lt ${l}">${LANEN[l]}</span>${esc(tool)}</span></summary>${skillCard(r?r.all:null,{why,go,ctx,cmdList:r?r.cmdList:null})}</details>`;
+    const fpk = pkGuess(tool, "", String(cmd).split(" · "));
+    return `<details class="fr" data-l="${l}"${fpk?` data-pk="${esc(fpk)}"`:""}><summary><span class="q">${esc(q)}</span><span class="fr-s"><span class="lt ${l}">${LANEN[l]}</span>${esc(tool)}</span></summary>${skillCard(r?r.all:null,{why,go,ctx,cmdList:r?r.cmdList:null})}</details>`;
   }).join("")}</div></details>`).join("");
 let F = {l:"all"};
 function apply(){
   document.querySelectorAll("#lf button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.l===F.l?"true":"false"));
   let total = 0;
   fg.querySelectorAll(".fg").forEach(g=>{ let n = 0;
-    g.querySelectorAll(".fr").forEach(r=>{ const ok = F.l==="all" || r.dataset.l===F.l; r.hidden = !ok; if(ok) n++; });
+    g.querySelectorAll(".fr").forEach(r=>{ const ok = (F.l==="all" || r.dataset.l===F.l) && !(PACKSEL!=="all" && r.dataset.pk && r.dataset.pk!==PACKSEL); r.hidden = !ok; if(ok) n++; });
     g.hidden = n===0; g.querySelector(".fg-c").textContent = `${n}개`; total += n; });
   document.getElementById("count").textContent = `${total}개 상황`;
   document.getElementById("fempty").hidden = total>0;
@@ -1968,6 +2415,62 @@ const PACKS = [
    ["live","브라우저에서 요소를 골라 변형을 바꿔 보고, 고른 것을 소스에 반영 (로컬 개발 서버 전용)"],
    ["generate","이름 붙인 요소의 변형을 자동으로 생성"]]]]},
 
+{id:"adc", key:"ancoleman", board:"ai-design-components", name:"ai-design-components", repo:"ancoleman/ai-design-components", kind:"UI 컴포넌트 선택",
+ one:"데이터와 내용의 성격(종류 · 건수 · 보여 줄 목적)에서 가장 맞는 화면 형태를 결정표로 고르고, 그 결정대로 코드까지 쓰는 스킬 모음. 전체 76개 중 UI는 7개 플러그인 15개 스킬이고, /skillchain:start가 토큰 → 구조 → 내용 → 조립 순서로 이어서 실행합니다.",
+ flow:[["theming-components","토큰부터"],["designing-layouts · implementing-navigation","구조"],["visualizing-data · building-tables · building-forms …","내용: 화면 형태 결정"],["providing-feedback","상태·알림"],["assembling-components","조립·검증"]],
+ groups:[
+  ["화면 형태를 고르는 스킬 (ui-data · ui-input)",[
+   ["visualizing-data","데이터 종류·차원·건수를 보고 목적(비교·추세·분포·관계·구성·흐름·계층·지도)에 맞는 차트를 고름. 24종 이상, 1,000점 넘으면 캔버스·집계"],
+   ["building-tables","건수로 단계를 고름: 100행 미만 단순 표, 1천 행까지 브라우저에서 정렬·필터, 1만 행까지 서버 페이지, 그 이상 가상 스크롤·엔터프라이즈 그리드"],
+   ["creating-dashboards","KPI 카드(기간·큰 숫자·추세·스파크라인), 위젯 상태, 전체 기간·필터·새로고침·내보내기"],
+   ["building-forms","입력 데이터 종류에서 맞는 입력 컴포넌트, 검증, 여러 단계 입력"],
+   ["implementing-search-filter","1,000건 미만은 브라우저 검색, 넘으면 서버 검색. 300ms 지연 입력, Ctrl+K, 필터 칩"]]],
+  ["구조 (ui-structure)",[
+   ["implementing-navigation","정보 구조로 메뉴 형태 결정: 1~2단계는 상단 메뉴, 3단계 이상은 사이드 메뉴, 순서가 있는 과정은 스테퍼, 숙련 사용자는 명령 팔레트, 한 페이지 여러 구역은 탭"],
+   ["designing-layouts","그리드·사이드바 레이아웃, 반응형 기준점, 간격 체계"],
+   ["displaying-timelines","시스템 이벤트는 감사 로그, 이력은 세로 타임라인, 일정은 간트·캘린더, 알림은 읽음/안 읽음 피드"]]],
+  ["상호작용 · 내용 (ui-interaction · ui-content)",[
+   ["providing-feedback","급한 정도로 결정: 막아야 하면 모달, 중요하면 배너, 결과 알림은 토스트(3~7초), 데이터 없으면 빈 화면"],
+   ["implementing-drag-drop","칸반, 순서 바꾸기, 파일 업로드"],
+   ["building-ai-chat","AI 채팅 화면 (스트리밍, 메시지 상태)"],
+   ["managing-media","파일 업로드, 이미지 갤러리, 문서 뷰어"],
+   ["guiding-users","온보딩, 투어, 도움말, 체크리스트"]]],
+  ["기반 · 조립 (ui-foundation · ui-assembly)",[
+   ["theming-components","색·글꼴·간격·그림자·모션 토큰과 다크 모드. 항상 가장 먼저"],
+   ["assembling-components","앞 스킬들의 결과물을 토큰 검증 · import 연결 · 프로젝트 골격까지 맞춰 하나로 조립. 항상 마지막"]]],
+  ["흐름 안내 (install.sh로 설치)",[
+   ["/skillchain:start","\"dashboard with charts and filters\"처럼 만들 것을 말하면 필요한 스킬을 순서대로 진행 (진행 단계 표시, 건너뛴 의존 스킬 경고)"]]]]},
+
+{id:"archify", key:"archify", board:"Archify", name:"Archify", repo:"tt-a1i/archify", kind:"다이어그램",
+ one:"말로 설명한 시스템이나 실제 저장소를 분석해, 검증을 통과한 기술 다이어그램을 단일 HTML로 만듭니다. 브라우저에서 바로 열리고 다크/라이트 전환, PNG·JPEG·WebP·SVG·WebM 내보내기가 됩니다. 그린 뒤에는 \"Redis 추가\", \"인증을 왼쪽으로\"처럼 대화로 고칩니다.",
+ flow:[["Generate","설명 → 타입이 있는 JSON"],["Validate","레이아웃 규칙 검사, 고칠 곳 지목"],["Preview","선택: 검증된 수정만 새로고침"],["Deliver","통과한 HTML만 저장"],["Iterate","대화로 부분 수정"]],
+ groups:[
+  ["주 스킬",[
+   ["archify","요구사항·Mermaid·저장소 근거로 다이어그램 10종을 만들고 검증해 단일 HTML로 전달. Claude Code·Codex·Cursor·opencode에서 렌더러와 검증까지 전부 동작"]]],
+  ["다이어그램 10종 (고르는 법)",[
+   ["Architecture","컴포넌트·서비스·저장소·경계. 핵심 경로 하나 + 외부 의존성"],
+   ["Workflow","CI/CD, 승인, 도구 호출, 런북. 순서·분기·예외"],
+   ["Sequence","API 호출, 캐시 실패 대체, 인증, 비동기 흐름"],
+   ["Data Flow","파이프라인, 데이터 계보, 개인정보 경로"],
+   ["Lifecycle","상태·재시도·대기·종료 결과"],
+   ["ERD","DB 테이블·컬럼·키·관계 수"],
+   ["Class","클래스·인터페이스·상속·구성"],
+   ["Tree","저장소·모듈·기능 분해 같은 단일 부모 계층"],
+   ["Timeline","장애 회고, 릴리스 이력 (시각과 시간대 포함)"],
+   ["Waterfall","요청 하나나 에이전트 실행 하나에서 시간이 어디에 쓰였나"]]],
+  ["CLI (archify/bin/archify.mjs)",[
+   ["guide","\"API 요청과 Redis 캐시 미스\"처럼 설명하면 맞는 다이어그램 종류 추천"],
+   ["validate","소스 JSON을 검사하고 실패하면 고칠 위치를 JSON으로 알려 줌"],
+   ["preview","로컬에서 한 파일을 지켜보며 검증된 수정만 새로고침"],
+   ["deliver","렌더링·검사를 통과한 HTML만 대상 파일로 교체 (--open으로 바로 열기)"],
+   ["compare","설계 전후 아키텍처를 Before / Delta / After로 비교 (PR 리뷰용)"],
+   ["doctor · demo","설치 점검, 예제 생성"]]],
+  ["저장소 관리용 보조 스킬 (.agents/skills)",[
+   ["archify-review","이슈·PR·코드를 가치·비용·영향으로 리뷰해 유지보수 판단"],
+   ["archify-tuning","다이어그램 정확도·시각 품질·생성 속도 개선 실험"],
+   ["simplify-codebase","근거를 들어 죽은 코드·중복 상태·불필요한 층을 지우거나 합침 (어느 언어든)"],
+   ["test-value","느리거나 불안정하거나 중복된 테스트를 찾아 테스트 가치 대비 비용을 개선"]]]]},
+
 {id:"emil", key:"emil", board:"Emil Kowalski skills", name:"Emil Kowalski skills", repo:"emilkowalski/skills", kind:"UI 움직임",
  one:"Vercel·Linear에서 일한 디자인 엔지니어의 경험을 담은 스킬. 에이전트가 자주 하는 작은 실수(등장 애니메이션에 ease-in, 그림자 대신 실선 테두리 등)를 목록으로 만들어 바로잡습니다. 고정된 순서는 없고, 움직임을 찾고 → 만들고 → 검토하고 → 덜어내는 식으로 씁니다.",
  flow:[["find-animation-opportunities","넣을 곳 찾기"],["animate · choreograph","만들기"],["review-animations","엄격한 검토"],["remove-animations","덜어내기"],["break-ui","최악의 데이터로 깨 보기"]],
@@ -2022,67 +2525,415 @@ document.querySelectorAll("#pkpick button").forEach(b=>b.addEventListener("click
 (function(){ let s = PACKS[0].id; try{ s = localStorage.getItem("skillBoardPack2") || s; }catch(e){} pkRender(s); })();
 
 /* ---------- Memory File 소분류 ---------- */
-const MF_SUBS = ["law","find","ctx","tree"];
+const MF_SUBS = ["flow","law","find","ctx","tree"];
 function mfShow(s){
-  if(!MF_SUBS.includes(s)) s = "law";
+  if(!MF_SUBS.includes(s)) s = "flow";
   document.querySelectorAll("#mfsub button").forEach(b=>{ const on = b.dataset.sub===s; b.setAttribute("aria-selected", on?"true":"false"); b.tabIndex = on?0:-1; });
   MF_SUBS.forEach(x=>{ document.getElementById("mf-"+x).hidden = x!==s; });
-  try{ localStorage.setItem("skillBoardMfSub", s); }catch(e){}
+  try{ localStorage.setItem("skillBoardMfSub2", s); }catch(e){}
 }
 document.querySelectorAll("#mfsub button").forEach(b=>{
   b.addEventListener("click", ()=>mfShow(b.dataset.sub));
   b.addEventListener("keydown", e=>{ if(e.key!=="ArrowRight" && e.key!=="ArrowLeft") return; const i = MF_SUBS.indexOf(b.dataset.sub); const n = MF_SUBS[(i+(e.key==="ArrowRight"?1:MF_SUBS.length-1))%MF_SUBS.length]; mfShow(n); document.getElementById("mfb-"+n).focus(); });
 });
-(function(){ let s = "law"; try{ s = localStorage.getItem("skillBoardMfSub") || "law"; }catch(e){} mfShow(s); })();
+(function(){ let s = "flow"; try{ s = localStorage.getItem("skillBoardMfSub2") || "flow"; }catch(e){} mfShow(s); })();
 function mfStick(){ const tb = document.querySelector(".tabbar"); const top = tb && getComputedStyle(tb).position==="sticky" ? tb.getBoundingClientRect().height : 0; document.getElementById("mfsub").style.setProperty("--subtop", top+"px"); }
 mfStick(); window.addEventListener("resize", mfStick);
-const NAMES = TABS.map(t=>t.dataset.tab);
-const TITLE = Object.fromEntries(TABS.map(t=>[t.dataset.tab, t.querySelector("b").textContent]));
-// 각 패널 끝에 이전/다음 주제 버튼
-NAMES.forEach((n,i)=>{
-  const p = document.getElementById(n);
-  const prev = NAMES[i-1], next = NAMES[i+1];
-  const d = document.createElement("div"); d.className = "pager";
-  d.innerHTML = (prev?`<button type="button" data-go="${prev}"><small>이전 주제</small>← ${TITLE[prev]}</button>`:"") +
-                (next?`<button type="button" class="next" data-go="${next}"><small>다음 주제</small>${TITLE[next]} →</button>`:"");
-  p.appendChild(d);
-});
-function showTab(name){
-  if(!NAMES.includes(name)) name = NAMES[0];
-  TABS.forEach(t=>{ const on = t.dataset.tab===name; t.setAttribute("aria-selected", on?"true":"false"); t.tabIndex = on?0:-1; });
-  NAMES.forEach(n=>{ document.getElementById(n).hidden = n!==name; });
-  const cur = TABS.find(t=>t.dataset.tab===name);
-  const bar = cur.parentElement; bar.scrollLeft = Math.max(0, cur.offsetLeft - bar.offsetLeft - 16);
-  return name;
+/* ---------- 바이브코딩 흐름: 단계마다 할 일 · 준비할 파일 · 쓸 명령 · 넘어갈 조건 ---------- */
+// 파일: [이름, 새로/갱신, 필수/UI/선택, 한 줄 설명, 파일 사전 검색어]
+const VFLOW = [
+{n:0, t:"준비", when:"프로젝트당 한 번", goal:"에이전트가 매번 읽을 기본 규칙과 안전장치를 깔아 둡니다.",
+ todo:["절차형 묶음 하나만 고르기 (Superpowers · gstack · pstack · Spec Kit · Feature Dev 중)","저장소를 만들고 /init으로 AGENTS.md 초안 받기","초안을 WHAT · WHY · HOW · DONE 네 칸, 60줄 안팎으로 줄이기","반드시 지킬 금지 규칙은 settings.json으로 옮기기"],
+ files:[["AGENTS.md","새로","필수","스택·폴더 지도, 나눈 이유, 실행 명령, 완료 기준","agents.md"],
+        ["CLAUDE.md","새로","필수","내용은 @AGENTS.md 한 줄","claude.md"],
+        [".claude/settings.json","새로","필수","계약 파일 수정·.env 읽기 금지, 저장 시 자동 정리 훅","@law"],
+        [".specify/memory/constitution.md","새로","선택","Spec Kit을 쓸 때만: 프로젝트 원칙",""]],
+ cmds:[["/init","Claude Code 내장"],["/speckit.constitution","Spec Kit"],["/setup-matt-pocock-skills","Matt Pocock"],["setup-pstack","pstack"]],
+ gate:["AGENTS.md의 테스트 명령을 실제로 돌려 봤다","CLAUDE.md가 @AGENTS.md를 불러온다"],
+ miss:"Matt Pocock·pstack은 첫 설정 명령을 안 돌리면 다른 스킬이 제대로 안 움직입니다."},
+
+{n:1, t:"아이디어 정리", when:"기능마다", goal:"구현하고 싶은 아이디어를 prd.md에 모읍니다. 무엇을, 왜 만드는지만 정하고 기술 이야기는 아직 하지 않습니다.",
+ todo:["만들 것을 말로 설명하고 질문을 받는다","떠오르는 아이디어를 prd.md에 모은다","사용자 · 해결할 문제 · 목표 · 이번에 할 것과 안 할 것을 적는다","(UI가 있으면) 비슷한 서비스 화면을 10장 이상 모은다"],
+ files:[["specs/<기능>/prd.md","새로","필수","아이디어 모음: 누구를 위해, 문제, 목표, 할 것·안 할 것, 열린 질문","prd"],
+        ["docs/glossary.md","새로","선택","용어집. 같은 말을 같은 뜻으로 (Matt 스킬은 GLOSSARY.md로 만듦)","glossary"],
+        ["docs/research/references.md","새로","UI","참고 화면 목록과 공통 패턴 표","references"]],
+ cmds:[["brainstorming","Superpowers"],["/office-hours · /plan-ceo-review","gstack"],["grill-me","Matt Pocock"],["idea-refine · spec-driven-development","Addy Osmani"]],
+ gate:["한 문장으로 무엇을 왜 만드는지 말할 수 있다","'이번에 안 할 것'이 적혀 있다"],
+ miss:"'안 할 것'을 안 적으면 구현 중에 범위가 계속 늘어납니다."},
+
+{n:2, t:"스펙", when:"기능마다", goal:"prd.md를 바탕으로, 화면과 기능이 어떻게 동작해야 하는지 구체적인 구현 기준을 spec.md에 씁니다.",
+ todo:["prd.md를 바탕으로 spec.md를 쓴다","사용자 시나리오와 수용 기준(AC)을 쓴다","빈 값·오류·권한 없음 같은 예외 상황을 정한다","빈칸을 질문으로 메운다","(UI가 있으면) 데이터마다 보여 줄 형태(표·차트·타임라인·폼)를 정한다","(UI가 있으면) 색·폰트·간격 규칙과 화면 목록을 정한다","스펙 끝에 경계 3칸(알아서 해도 됨 · 먼저 물어볼 것 · 절대 금지)을 적는다"],
+ files:[["specs/<기능>/spec.md","새로","필수","prd.md를 구체화: 시나리오, 요구사항, 예외 규칙, 수용 기준(AC)","spec.md"],
+        ["DESIGN.md","새로","UI","색·폰트·간격 토큰과 디자인 금지 규칙","design.md"],
+        ["specs/<기능>/screens.md","새로","UI","화면 목록, 구성, 상태별 모습","screens"],
+        ["src/components/CLAUDE.md","새로","UI","UI 폴더 규칙 (DESIGN.md 먼저, 토큰만)","@law"]],
+ cmds:[["/speckit.specify → /speckit.clarify","Spec Kit"],["/spec","gstack"],["grill-with-docs","Matt Pocock"],["spec-driven-development","Addy Osmani"],["/impeccable shape · document","Impeccable"],["visualizing-data · building-tables","ai-design-components (화면 형태 결정)"]],
+ gate:["prd.md의 '할 것'이 spec.md 요구사항에 모두 들어갔다","모든 AC를 '상황 → 행동 → 결과'로 확인할 수 있다","spec.md에 TODO나 '확인 필요'가 남아 있지 않다","경계 3칸을 사람이 읽고 승인했다"],
+ miss:"빈 화면·로딩·오류 상태를 안 정하면 구현 때 에이전트가 제멋대로 채웁니다."},
+
+{n:3, t:"계획 · 작업 쪼개기", when:"기능마다", goal:"기술 구조를 정하고, 한 세션에 끝날 크기의 작업 목록으로 나눕니다.",
+ todo:["기술 구조·라이브러리·모듈 경계를 정한다","코드와 UI가 맞물리는 계약(API 모양, 화면 상태)을 먼저 고정한다","작업을 [CODE] / [UI]로 나누고 순서를 정한다","AC를 테스트 시나리오로 옮긴다","기능 하나를 DB → 서버 → 화면까지 먼저 끝내는 순서로 놓는다","작업마다 무엇으로 확인할지 적는다"],
+ files:[["specs/<기능>/plan.md","새로","필수","기술 구조, 라이브러리, 모듈 경계","plan.md"],
+        ["specs/<기능>/contracts/","새로","필수","api.md(요청·응답·오류), ui-states.md(화면 상태). 혼자 수정 금지","contracts"],
+        ["specs/<기능>/tasks.md","새로","필수","작업 목록 ([CODE]/[UI], 병렬 표시)","tasks.md"],
+        ["tests/spec.md","새로","필수","AC를 바꾼 테스트 시나리오","tests/spec"],
+        ["docs/architecture.html","새로","선택","Archify로 그린 구조도·호출 흐름 (plan.md에서 링크)",""],
+        ["docs/decisions/NNNN-제목.md","새로","선택","중요한 설계 결정과 버린 대안","decisions"]],
+ cmds:[["/speckit.plan → /speckit.tasks","Spec Kit"],["writing-plans","Superpowers"],["/plan-eng-review","gstack"],["architect","pstack"],["to-tickets","Matt Pocock"],["planning-and-task-breakdown","Addy Osmani"],["archify","Archify (구조도)"],["creating-dashboards · designing-layouts","ai-design-components"]],
+ gate:["/speckit.analyze(또는 직접 대조)에서 spec·plan·tasks가 어긋나지 않는다","작업 하나가 한 세션 안에 끝날 크기다","tasks.md의 작업마다 확인 방법이 적혀 있다"],
+ miss:"계약(contracts/)을 정하지 않고 코드와 UI를 따로 만들면 합칠 때 맞지 않습니다."},
+
+{n:4, t:"구현", when:"작업마다 반복", goal:"작업 하나 → 테스트 → 커밋을 반복합니다. 세션이 길어지면 끊고 새로 시작합니다.",
+ todo:["tasks.md에서 작업 하나를 고른다","실패하는 테스트부터 쓰고 통과시킨다","커밋하고 tasks.md에 체크한다","세션이 길어지면 handoff.md를 쓰고 새 세션에서 이어 간다"],
+ files:[["src/ · tests/unit/","새로","필수","코드와 단위 테스트",""],
+        ["tests/fixtures/","새로","필수","계약 모양의 예시 데이터 (UI는 이걸로 먼저 개발)",""],
+        ["components.json","새로","UI","shadcn 설정 (npx shadcn init)",""],
+        ["specs/<기능>/tasks.md","갱신","필수","끝낸 작업 체크","tasks.md"],
+        ["docs/handoff.md","갱신","필수","세션을 넘길 때: 끝난 것 · 다음 할 일 · 읽을 파일","handoff"]],
+ cmds:[["tdd","Matt Pocock"],["subagent-driven-development","Superpowers"],["/speckit.implement","Spec Kit"],["incremental-implementation","Addy Osmani"],["/handoff","Matt Pocock"],["/context-save","gstack"]],
+ gate:["작업마다 관련 테스트가 통과한다","tasks.md의 체크와 실제 코드가 맞다"],
+ miss:"한 세션에서 너무 많이 하면 앞부분을 잊습니다. handoff.md로 끊는 게 더 빠릅니다."},
+
+{n:5, t:"검증", when:"기능마다", goal:"빌드 성공이 아니라, 실제로 띄워서 수용 기준을 다 만족하는지 확인합니다.",
+ todo:["앱을 실제로 띄워 AC를 시나리오대로 확인한다","코드 리뷰를 받는다","(UI가 있으면) 디자인·접근성 검사를 돌린다","명세와 대조해 빠진 요구사항을 찾는다","통과 기준(테스트 skip, 기준 숫자)이 몰래 낮아지지 않았는지 바뀐 내용을 본다"],
+ files:[["tests/e2e/","새로","필수","합친 앱을 실제 브라우저로 돌리는 시나리오 테스트",""],
+        ["reports/review · audit · qa.md","새로","필수","리뷰·감사·QA 결과","review"],
+        ["reports/perf.md","새로","선택","성능 측정 결과 (같은 조건으로 반복)","perf"]],
+ cmds:[["/review · /qa","gstack"],["/speckit.converge","Spec Kit"],["requesting-code-review · verification-before-completion","Superpowers"],["interrogate","pstack"],["/impeccable audit","Impeccable"],["web-design-guidelines","Vercel"],["code-review-and-quality","Addy Osmani"]],
+ gate:["spec.md의 모든 AC가 e2e로 통과한다","audit 결과의 FAIL이 0이다","끝났다의 증거(테스트 통과 출력, 실행 기록)가 남아 있다"],
+ miss:"'빌드 성공 = 완료'가 아닙니다. 데이터가 엉뚱한 화면에 가는 버그는 띄워 봐야 보입니다."},
+
+{n:6, t:"마무리 · 출시", when:"기능마다", goal:"배포하고, 이번에 배운 것을 다음 작업이 쓰게 남깁니다.",
+ todo:["PR을 만들고 배포한다","바뀐 동작에 맞게 문서를 고친다","교훈을 적고, 두 번 반복된 것은 규칙으로 승격한다","출시 전, 결론을 모르는 검토자에게 결과물만 넘겨 '내보낸다 / 안 된다'를 받는다","문제가 생기면 되돌리는 순서를 적는다"],
+ files:[["docs/learnings.md","갱신","필수","다음 작업에 넘길 교훈","learnings"],
+        ["AGENTS.md","갱신","필수","'배운 점'에 두 번 반복된 교훈만 추가","agents.md"],
+        [".claude/settings.json","갱신","선택","반복되는 금지 규칙은 문서 대신 여기로","@law"],
+        ["CHANGELOG.md","갱신","선택","릴리스 노트",""]],
+ cmds:[["/ship · /document-release","gstack"],["finishing-a-development-branch","Superpowers"],["/retro","Matt Pocock"],["shipping-and-launch","Addy Osmani"],["reflect","pstack"]],
+ gate:["두 번 반복된 실수가 AGENTS.md나 settings.json에 반영됐다","독립 검토 결과가 '내보낸다'이고 되돌리는 순서가 적혀 있다"],
+ miss:"교훈을 적기만 하고 규칙으로 옮기지 않으면 같은 실수를 또 합니다."}
+];
+function vfKey(){ return "skillBoardVflow"; }
+function vfLoad(){ try{ return JSON.parse(localStorage.getItem(vfKey())||"{}"); }catch(e){ return {}; } }
+function vfSave(s){ try{ localStorage.setItem(vfKey(), JSON.stringify(s)); }catch(e){} }
+function evLoad(){ try{ return JSON.parse(localStorage.getItem("skillBoardEvidence")||"{}"); }catch(e){ return {}; } }
+function evSave(v){ try{ localStorage.setItem("skillBoardEvidence", JSON.stringify(v)); }catch(e){} }
+function evBox(n,i,txt){ const id = `vf-${n}-g${i}`; const v = evLoad()[id]||""; const ck = !!vfLoad()[id]; return `<div class="vf-ev"><input type="text" data-e="${id}" value="${esc(v)}" placeholder="증거: 파일 경로 · 명령 결과 · 링크" aria-label="증거: ${esc(txt)}"><span class="w" data-w="${id}" ${ck&&!v?"":"hidden"}>증거 없음</span></div>`; }
+function vfRender(){
+  const st = vfLoad();
+  const tag = {"새로":"vft-new","갱신":"vft-mod"}, need = {"필수":"vft-must","UI":"vft-ui","선택":"vft-opt"};
+  document.getElementById("vfnav").innerHTML = VFLOW.map(s=>`<a href="#vf${s.n}" class="vf-nav" data-n="${s.n}"><b>${s.n}</b>${esc(s.t)}</a>`).join("");
+  document.getElementById("vfsteps").innerHTML = VFLOW.map(s=>{
+    const ck = (kind,i,txt)=>{ const id=`vf-${s.n}-${kind}${i}`; return `<label class="vf-ck"><input type="checkbox" data-k="${id}" ${st[id]?"checked":""}><span>${esc(txt)}</span></label>`; };
+    return `<article class="vf-step" id="vf${s.n}">
+      <div class="vf-h"><span class="vf-n">${s.n}</span><h3>${esc(s.t)}</h3><span class="vf-when">${esc(s.when)}</span><span class="vf-prog" data-n="${s.n}"></span></div>
+      <div class="vf-cols">
+        <div class="vf-col"><b>할 일</b>${s.todo.map((x,i)=>ck("t",i,x)).join("")}</div>
+        <div class="vf-col"><b>준비 · 생성할 파일</b><ul class="vf-files">${s.files.map(([f,a,r,d,q])=>`<li><span class="vf-fn">${q?`<button type="button" class="vf-flink" data-q="${esc(q)}">${esc(f)}</button>`:`<code>${esc(f)}</code>`}<span class="vf-t ${tag[a]}">${a}</span><span class="vf-t ${need[r]}">${r}</span></span><span class="vf-fd">${esc(d)}</span></li>`).join("")}</ul></div>
+        <div class="vf-col"><b>쓸 명령 · 스킬</b><ul class="vf-cmds">${s.cmds.map(([c,p])=>`<li${PACK[p]?` data-pack="${esc(p)}"`:""}><code>${esc(c)}</code><small>${esc(p)}</small></li>`).join("")}</ul><p class="vf-note">고른 묶음 것 하나만 쓰면 됩니다.</p></div>
+      </div>
+      <div class="vf-gate"><b>다음 단계로 넘어가기 전<span class="vf-gn">체크와 함께 증거를 남깁니다</span></b>${s.gate.map((x,i)=>ck("g",i,x)+evBox(s.n,i,x)).join("")}</div>
+      <p class="vf-miss"><b>자주 빠뜨리는 것</b> ${esc(s.miss)}</p>
+    </article>`;
+  }).join("");
+  vfProgress();
 }
-function toTop(){ const bar = document.querySelector(".tabbar"); if(getComputedStyle(bar).position==="fixed"){ window.scrollTo(0,0); return; } const y = bar.offsetTop; if(window.scrollY > y) window.scrollTo(0, y); }
-function go(name){ showTab(name); toTop(); try{ if(location.hash !== "#"+name) location.hash = name; }catch(e){} }
+function vfProgress(){
+  const st = vfLoad(); let all=0, done=0;
+  VFLOW.forEach(s=>{
+    const ids = [...s.todo.map((_,i)=>`vf-${s.n}-t${i}`), ...s.gate.map((_,i)=>`vf-${s.n}-g${i}`)];
+    const d = ids.filter(k=>st[k]).length; all += ids.length; done += d;
+    const el = document.querySelector(`.vf-prog[data-n="${s.n}"]`); if(el){ el.textContent = `${d}/${ids.length}`; el.classList.toggle("ok", d===ids.length); }
+    const nv = document.querySelector(`.vf-nav[data-n="${s.n}"]`); if(nv) nv.classList.toggle("ok", d===ids.length);
+  });
+  const ev = evLoad(); let gates = 0, evd = 0;
+  VFLOW.forEach(s=>s.gate.forEach((_,i)=>{ const id = `vf-${s.n}-g${i}`; gates++; if(ev[id] && ev[id].trim()) evd++; const w = document.querySelector(`[data-w="${id}"]`); if(w) w.hidden = !(st[id] && !(ev[id]||"").trim()); }));
+  document.getElementById("vfbar").style.width = (all? Math.round(done/all*100):0)+"%";
+  document.getElementById("vfcount").innerHTML = `체크 ${done} / ${all} · 관문 증거 <b style="color:var(--ok)">${evd}</b> / ${gates}`;
+  if(window.V2READY) packFilterFlow();
+}
+document.getElementById("vfsteps").addEventListener("input", e=>{
+  const k = e.target.dataset && e.target.dataset.e; if(!k) return;
+  const v = evLoad(); if(e.target.value.trim()) v[k] = e.target.value; else delete v[k]; evSave(v); vfProgress();
+});
+document.getElementById("vfsteps").addEventListener("change", e=>{
+  const k = e.target.dataset && e.target.dataset.k; if(!k) return;
+  const st = vfLoad(); if(e.target.checked) st[k]=1; else delete st[k]; vfSave(st); vfProgress();
+});
+document.getElementById("vfsteps").addEventListener("click", e=>{
+  const b = e.target.closest(".vf-flink"); if(!b) return;
+  if(b.dataset.q==="@law"){ go("ref/law"); return; }
+  go("ref/files"); MQ = {q:b.dataset.q, m:"all"}; document.getElementById("mdq").value = b.dataset.q; mdApply();
+});
+document.getElementById("vfnav").addEventListener("click", e=>{
+  const a = e.target.closest(".vf-nav"); if(!a) return; e.preventDefault();
+  document.getElementById("vf"+a.dataset.n).scrollIntoView({behavior:"smooth", block:"start"});
+});
+document.getElementById("vfreset").addEventListener("click", ()=>{ vfSave({}); evSave({}); vfRender(); });
+vfRender();
+/* ---------- Q&A ---------- */
+document.querySelectorAll("#qaf button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#qaf button").forEach(x=>x.setAttribute("aria-pressed", x===b?"true":"false"));
+  document.querySelectorAll("#qalist .qa-item").forEach(it=>{ it.hidden = !(b.dataset.c==="all" || it.dataset.c===b.dataset.c); });
+}));
+document.addEventListener("click", e=>{
+  const b = e.target.closest("[data-mfsub]"); if(!b) return;
+  setTimeout(()=>{ go(MF2[b.dataset.mfsub] || "flow/steps"); if(b.dataset.mq){ MQ = {q:b.dataset.mq, m:"all"}; document.getElementById("mdq").value = b.dataset.mq; mdApply(); } }, 0);
+});
+
+/* ================= v2: 영역 4개 · 찾기 표 · 고르는 기준 · Ctrl K ================= */
+const AREAS = [
+ {id:"find", label:"찾기", subs:[{id:"skills",label:"스킬 표",panel:"find"},{id:"situ",label:"상황으로 찾기",panel:"finder"}]},
+ {id:"flow", label:"흐름", subs:[{id:"steps",label:"단계별 할 일",panel:"files",mf:"flow"},{id:"tools",label:"단계별 도구",panel:"workflow"}]},
+ {id:"packs", label:"스킬 묶음", subs:[{id:"pick",label:"고르는 기준",panel:"pick"},{id:"detail",label:"묶음 상세",panel:"packs"}]},
+ {id:"ref", label:"참고", subs:[{id:"law",label:"Law",panel:"files",mf:"law"},{id:"files",label:"파일",panel:"files",mf:"find"},{id:"ctx",label:"맥락 스킬",panel:"files",mf:"ctx"},{id:"tree",label:"파일트리",panel:"files",mf:"tree"},{id:"sets",label:"세트",panel:"combos"},{id:"qa",label:"Q&A",panel:"qa"},{id:"src",label:"기준 · 출처",panel:"sources"}]}
+];
+const PANELS = ["find","finder","files","workflow","pick","packs","combos","qa","sources"];
+const OLD = {finder:"find/situ", workflow:"flow/tools", packs:"packs/detail", files:"flow/steps", combos:"ref/sets", scale:"ref/sets", qa:"ref/qa", sources:"ref/src"};
+const MF2 = {flow:"flow/steps", law:"ref/law", find:"ref/files", ctx:"ref/ctx", tree:"ref/tree"};
+let CUR = {a:"find", s:"skills"};
+function subOf(a,s){ const A = AREAS.find(x=>x.id===a) || AREAS[0]; return {A, S: A.subs.find(x=>x.id===s) || A.subs[0]}; }
+function show(a,s){
+  const {A,S} = subOf(a,s); CUR = {a:A.id, s:S.id};
+  document.querySelectorAll("#tabs [data-area]").forEach(b=>{ b.setAttribute("aria-current", b.dataset.area===A.id ? "page" : "false"); });
+  document.getElementById("sn-subs").innerHTML = A.subs.map(x=>`<button type="button" data-sub2="${x.id}" aria-pressed="${x.id===S.id}">${esc(x.label)}</button>`).join("");
+  PANELS.forEach(p=>{ const el = document.getElementById(p); if(el) el.hidden = p!==S.panel; });
+  if(S.mf){ mfShow(S.mf); document.getElementById("files").dataset.mf = S.mf; }
+  if(S.panel==="workflow" && !document.getElementById("swim").children.length) setTrack("app");
+  try{ localStorage.setItem("skillBoardArea", A.id+"/"+S.id); }catch(e){}
+  setTbh();
+  return A.id+"/"+S.id;
+}
+function setHash(h){ try{ if(location.hash !== "#"+h) history.replaceState(null, "", "#"+h); }catch(e){} }
+function toTop(){ const sn = document.getElementById("subnav"); const y = sn.offsetTop - (parseFloat(getComputedStyle(sn).top)||0); if(window.scrollY > y) window.scrollTo(0, Math.max(0,y)); }
+function go(name){ const t = (OLD[name] || name).split("/"); const h = show(t[0], t[1]); toTop(); setHash(h); }
 function openRow(id){ const el = document.getElementById(id); if(el){ el.open = true; el.closest(".sw-row").scrollIntoView(); } }
+function setTbh(){ const tb = document.querySelector(".tabbar"); const st = getComputedStyle(tb).position==="sticky"; document.getElementById("subnav").style.setProperty("--tbh", st ? tb.getBoundingClientRect().height+"px" : "0px"); }
+window.addEventListener("resize", setTbh);
 document.querySelectorAll(".track button").forEach(b=>b.addEventListener("click", ()=>{
-  const t = b.dataset.track; setTrack(t);
-  try{ const h = t==="deck"?"deck":"workflow"; if(location.hash !== "#"+h) location.hash = h; }catch(e){}
+  const t = b.dataset.track; setTrack(t); setHash(t==="deck" ? "deck" : "flow/tools");
 }));
 function route(){
-  const h = location.hash.slice(1);
-  const m = h.match(/^step(\d)$/);
-  if(m){ showTab("workflow"); setTrack("app"); openRow("step"+m[1]); return; }
-  const dm = h.match(/^deck-step(\d)$/);
-  if(dm){ showTab("workflow"); setTrack("deck"); openRow("dstep"+dm[1]); return; }
-  if(h==="deck" || h==="slides"){ showTab("workflow"); setTrack("deck"); return; }
-  if(h==="scale"){ showTab("combos"); return; }
-  if(h==="workflow" || h===""){ setTrack("app"); }
-  showTab(h);
+  if(typeof closeDlg==="function") closeDlg(); if(typeof kClose==="function") kClose();
+  const h = decodeURIComponent(location.hash.slice(1)); let m;
+  if((m = h.match(/^step(\d)$/))){ show("flow","tools"); setTrack("app"); setHash("flow/tools"); openRow("step"+m[1]); return; }
+  if((m = h.match(/^deck-step(\d)$/))){ show("flow","tools"); setTrack("deck"); setHash("flow/tools"); openRow("dstep"+m[1]); return; }
+  if(h==="deck" || h==="slides"){ show("flow","tools"); setTrack("deck"); return; }
+  if(OLD[h]){ const t = OLD[h].split("/"); show(t[0], t[1]); if(h==="workflow") setTrack("app"); setHash(OLD[h]); return; }
+  if(h.includes("/")){ const t = h.split("/"); const r = show(t[0], t[1]); if(r!==h) setHash(r); return; }
+  if(AREAS.some(x=>x.id===h)){ setHash(show(h)); return; }
+  let last = "find/skills"; try{ last = localStorage.getItem("skillBoardArea") || last; }catch(e){}
+  const t = last.split("/"); const r = show(t[0], t[1]); if(h) setHash(r);
 }
-TABS.forEach((t,i)=>{
-  t.addEventListener("click", ()=>go(t.dataset.tab));
-  t.addEventListener("keydown", e=>{
-    const k = e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0; if(!k) return;
-    e.preventDefault(); const nt = TABS[(i+k+TABS.length)%TABS.length]; nt.focus(); go(nt.dataset.tab);
-  });
+document.querySelectorAll("#tabs [data-area]").forEach((b,i,all)=>{
+  b.addEventListener("click", ()=>go(b.dataset.area+"/"+AREAS.find(x=>x.id===b.dataset.area).subs[0].id));
 });
-document.addEventListener("click", e=>{ const b = e.target.closest("[data-go]"); if(b) go(b.dataset.go); });
+document.getElementById("sn-subs").addEventListener("click", e=>{ const b = e.target.closest("[data-sub2]"); if(b) go(CUR.a+"/"+b.dataset.sub2); });
+document.addEventListener("click", e=>{ const b = e.target.closest("[data-go]"); if(b && !b.dataset.mfsub) go(b.dataset.go); });
+
+/* ---------- 내 묶음 (모든 화면 공통) ---------- */
+(function(){
+  const g = document.getElementById("gpack");
+  g.innerHTML = `<option value="all">전체</option>` + Object.keys(PACK).map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join("");
+  g.value = PACKSEL;
+  g.addEventListener("change", ()=>{ PACKSEL = g.value; applyPack(); fkApply(); pk2Render(); try{ localStorage.setItem("skillBoardPack", PACKSEL); }catch(e){} });
+})();
+function packFilterFlow(){
+  document.querySelectorAll(".vf-cmds li[data-pack]").forEach(li=>{ li.hidden = PACKSEL!=="all" && li.dataset.pack!==PACKSEL; });
+  document.querySelectorAll("#swim .trow[data-pk]").forEach(r=>{ r.hidden = PACKSEL!=="all" && r.dataset.pk!==PACKSEL; });
+}
+
+/* ---------- 찾기: 스킬 표 ---------- */
+const ENT = (()=>{ const u = new Set(); for(const a of SKILLS.values()) a.forEach(e=>u.add(e)); return [...u]; })();
+const PACK_TRIG = {"Superpowers":"자동","Spec Kit":"직접","gstack":"직접","pstack":"혼합","Feature Dev":"직접","Matt Pocock":"혼합","Addy Osmani":"혼합"};
+function trigOf(e){
+  const s = e.name+" "+e.from;
+  if(/절차형|골라쓰기형/.test(e.from)){ const k = Object.keys(PACK_TRIG).find(p=>e.name.includes(p)); if(k) return PACK_TRIG[k]; }
+  if(/MCP|Figma|Stitch|Mobbin|Refero|Canva|Gamma|Lovable|\bv0\b|Galileo|Visily|Relume|Dribbble|Behance|Pinterest|Awwwards|Land-book|Godly|Lapa|Page Flows|Screenlane|UI Sources/i.test(s)) return "도구";
+  if((e.flag||"").includes("직접") || /^\//.test(e.name) || (e.cmds.length && e.cmds.every(c=>/^\//.test(c)))) return "직접";
+  return "자동";
+}
+function vfOf(e){
+  const v = e.vf || "";
+  if(!v) return "미표기";
+  if(/^README|저장소 폴더|설치 명령 확인/.test(v)) return "README 확인";
+  if(/공식 문서|도움말/.test(v)) return "공식 문서";
+  if(/미검증/.test(v)) return "미검증";
+  return "검색 · 정리 기준";
+}
+const COSTN = {free:"무료", mix:"일부 유료", paid:"유료", "":"미표기"};
+const stepOf = e => e.track==="deck" ? "발표" : SN[e.step];
+const STEP_ORDER = ["뼈대","스펙","설계","구현","검증","확장","발표"];
+ENT.forEach((e,i)=>{ e._i = i; e._trig = trigOf(e); e._vf = vfOf(e); e._cost = COSTN[e.cost||""]; e._step = stepOf(e); e._lane = LANEN[e.lane]; e._txt = norm([e.name,e.from,e.desc,...e.cmds].join(" ")); e._pack = pkGuess(e.name, e.from, e.cmds); });
+const FACETS = [["step","단계",STEP_ORDER],["lane","갈래",["코드","UI","발표"]],["trig","켜짐",["자동","직접","혼합","도구"]],["cost","비용",["무료","일부 유료","유료","미표기"]],["vf","확인",["README 확인","공식 문서","검색 · 정리 기준","미검증","미표기"]]];
+let FK = {q:"", sel:{}, sort:"step", dir:1};
+FACETS.forEach(([k])=>FK.sel[k] = new Set());
+function fkVal(e,k){ return {step:e._step, lane:e._lane, trig:e._trig, cost:e._cost, vf:e._vf}[k]; }
+function fkPass(e, skip){
+  if(PACKSEL!=="all" && e._pack && e._pack!==PACKSEL) return false;
+  const q = norm(FK.q); if(q && !q.split(" ").every(w=>e._txt.includes(w))) return false;
+  for(const [k] of FACETS){ if(k===skip) continue; const s = FK.sel[k]; if(s.size && !s.has(fkVal(e,k))) return false; }
+  return true;
+}
+function fkApply(){
+  const list = ENT.filter(e=>fkPass(e));
+  const ord = {step:e=>STEP_ORDER.indexOf(e._step)*10+(e.lane==="c"?0:e.lane==="u"?1:2), name:e=>e.name.replace(/^\//,"").toLowerCase(), cost:e=>["무료","일부 유료","유료","미표기"].indexOf(e._cost)};
+  const f = ord[FK.sort]; list.sort((a,b)=>{ const x=f(a), y=f(b); return (x>y?1:x<y?-1:0)*FK.dir; });
+  const tc = {"자동":"tr-a","직접":"tr-d","도구":"tr-t","혼합":"tr-m"};
+  document.getElementById("fk-rows").innerHTML = list.map(e=>`<tr>
+    <td><button type="button" class="fk-name" data-fk="${e._i}">${esc(e.name)}</button></td>
+    <td class="c-from">${esc(e.from)}</td><td class="c-step">${esc(e._step)}</td>
+    <td><span class="fk-lane ${e.lane}">${esc(e._lane)}</span></td>
+    <td><span class="tagb ${tc[e._trig]}">${e._trig}</span></td>
+    <td class="c-desc"><span class="fk-desc">${esc(e.desc)}</span></td>
+    <td class="c-cost">${esc(e._cost)}</td>
+    <td class="c-vf"><span class="fk-vf ${e._vf==="미표기"||e._vf==="미검증"?"no":e._vf==="검색 · 정리 기준"?"":"ok"}">${esc(e._vf)}</span></td></tr>`).join("");
+  document.getElementById("fk-empty").hidden = list.length>0;
+  document.getElementById("fk-facets").innerHTML = FACETS.map(([k,lab,vals])=>`<fieldset><legend>${lab}</legend>${vals.map(v=>{ const n = ENT.filter(e=>fkPass(e,k) && fkVal(e,k)===v).length; return `<label><input type="checkbox" data-fk-k="${k}" value="${esc(v)}" ${FK.sel[k].has(v)?"checked":""}>${esc(v)}<span class="n">${n}</span></label>`; }).join("")}</fieldset>`).join("");
+  const chips = FACETS.flatMap(([k,lab])=>[...FK.sel[k]].map(v=>`<span class="fk-chip">${lab}: ${esc(v)}<button type="button" data-fk-x="${k}" data-v="${esc(v)}" aria-label="${lab} ${esc(v)} 필터 지우기">×</button></span>`));
+  const hidden = PACKSEL!=="all" ? ENT.filter(e=>e._pack && e._pack!==PACKSEL).length : 0;
+  document.getElementById("fk-chips").innerHTML = (chips.length?`<span>적용된 필터</span>${chips.join("")}<button type="button" class="fk-clear" data-fk-clear>모두 지우기</button>`:"") + `<span style="margin-left:auto">결과 <b>${list.length}</b>개${hidden?` · 내 묶음(${esc(PACKSEL)}) 밖 절차형 명령 ${hidden}개 숨김`:""}</span>`;
+  document.getElementById("fk-total").textContent = ENT.length;
+}
+let fkT = null;
+document.getElementById("fk-q").addEventListener("input", e=>{ clearTimeout(fkT); fkT = setTimeout(()=>{ FK.q = e.target.value; fkApply(); }, 300); });
+document.getElementById("find").addEventListener("change", e=>{ const k = e.target.dataset.fkK; if(!k) return; e.target.checked ? FK.sel[k].add(e.target.value) : FK.sel[k].delete(e.target.value); fkApply(); const el = document.querySelector(`[data-fk-k="${k}"][value="${CSS.escape(e.target.value)}"]`); if(el) el.focus(); });
+document.getElementById("find").addEventListener("click", e=>{
+  const x = e.target.closest("[data-fk-x]"); if(x){ FK.sel[x.dataset.fkX].delete(x.dataset.v); fkApply(); return; }
+  if(e.target.closest("[data-fk-clear]")){ FACETS.forEach(([k])=>FK.sel[k].clear()); FK.q=""; document.getElementById("fk-q").value=""; fkApply(); return; }
+  const s = e.target.closest("[data-sort]"); if(s){ FK.dir = FK.sort===s.dataset.sort ? -FK.dir : 1; FK.sort = s.dataset.sort; fkApply(); return; }
+  const n = e.target.closest("[data-fk]"); if(n){ openEntry(ENT[+n.dataset.fk], n); }
+});
+document.getElementById("fk-ft").addEventListener("click", e=>{ const f = document.getElementById("fk-facets"); const open = f.dataset.open!=="true"; f.dataset.open = open; e.currentTarget.setAttribute("aria-expanded", open); e.currentTarget.textContent = open ? "필터 닫기" : "필터 열기"; });
+function openEntry(e, from){
+  const others = (findSkill(e.name)||[]).filter(x=>x!==e);
+  const go = e.track==="deck" ? `#deck-step${e.step}` : `#step${e.step}`;
+  document.getElementById("skdlg-t").textContent = e.name;
+  const trigNote = e._trig==="자동" ? `<p class="sk-flag" style="background:var(--cbg);color:var(--ink)">켜짐: 자동. AI가 필요하다고 판단해야 켜집니다. 안 켜지면 "${esc(e.name.replace(/^\//,""))}로 해 줘"처럼 이름을 불러 주세요.</p>` : "";
+  document.getElementById("skdlg-b").innerHTML = skillCard([e, ...others], {go, ctx:{step:e.step, lane:e.lane, names:[e.name]}}) + trigNote + (e.vf?`<p class="v2-src">확인: ${esc(e.vf)}</p>`:`<p class="v2-src">확인: 미표기</p>`);
+  dlgFrom = from || null;
+  if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open","");
+}
+fkApply();
+
+/* ---------- 스킬 묶음 > 고르는 기준 ---------- */
+const JOBS = [
+ {id:"slice", q:"기능 하나를 끝까지 꼼꼼히", pack:"Addy Osmani", why:"질문 → 스펙 → 기능 단위 계획 → 검토까지 매 단계에 확인 장치가 있습니다."},
+ {id:"big", q:"큰 덩어리를 통째로", pack:"Superpowers", why:"질문부터 계획 · 서브에이전트 구현 · 리뷰까지 스킬이 알아서 이어 갑니다."},
+ {id:"daily", q:"매일 하는 작은 작업", pack:"Matt Pocock", why:"필요한 스킬만 골라 부르는 방식이라 가볍습니다."},
+ {id:"code", q:"문서보다 코드로 바로 증명", pack:"pstack", why:"\"최고의 스펙은 코드\"라는 쪽입니다. 다른 묶음과 방향이 반대입니다."}
+];
+const Y = '<span class="pk2-y" aria-label="있음">✓</span>', Q = '<span class="pk2-qm" aria-label="확인 전">?</span>';
+const CMP = [
+ ["Addy Osmani","골라쓰기형","혼합",[Y,Y,Y,Y],"기능 하나를 처음부터 끝까지","영상 기준 · ✓는 영상 설명"],
+ ["Superpowers","절차형","자동",[Y,Y,Q,Q],"큰 덩어리를 통째로 맡김","영상 기준 · ✓는 SKILL.md 확인"],
+ ["Matt Pocock","골라쓰기형","혼합",[Q,Q,Q,Q],"매일 하는 작은 작업","영상 기준"],
+ ["pstack","절차형","혼합",[Q,Q,Q,Q],"문서보다 코드로 바로 증명","영상 기준"],
+ ["Spec Kit","절차형","직접",[Q,Q,Q,Q],"큰 기능, 스펙부터 확정","선택판 판단"],
+ ["gstack","절차형","직접",[Q,Q,Q,Q],"제품 단위, 기획부터 출시까지","선택판 판단"],
+ ["Feature Dev","절차형","직접",[Q,Q,Q,Q],"기존 코드에 기능 하나 추가","선택판 판단"]
+];
+const MX = [
+ ["Spec Kit",[[2,"constitution"],[1,"specify"],[2,"specify · clarify"],[2,"plan · tasks · analyze"],[2,"implement"],[1,"checklist"],[1,"converge"]]],
+ ["Superpowers",[[1,"worktrees"],[2,"brainstorming"],[1,"설계 문서"],[2,"writing-plans"],[2,"subagent · TDD"],[2,"review · verification"],[2,"finishing-branch"]]],
+ ["gstack",[[1,"careful · guard"],[2,"office-hours"],[2,"spec · ceo-review"],[2,"eng-review · autoplan"],[1,"verify"],[2,"review · qa · cso"],[2,"ship · retro"]]],
+ ["pstack",[[2,"setup-pstack"],[1,"sharpen"],[1,"figure-it-out"],[2,"architect · arena"],[1,"tdd"],[2,"interrogate · blast-radius"],[2,"reflect"]]],
+ ["Feature Dev",[[0,""],[2,"Discovery · 탐색"],[2,"질문"],[2,"code-architect"],[2,"구현"],[2,"code-reviewer"],[1,"요약"]]],
+ ["Matt Pocock",[[1,"setup"],[2,"grill-me"],[2,"grill-with-docs · to-spec"],[2,"to-tickets"],[2,"implement · tdd"],[1,"code-review"],[2,"handoff · retro"]]],
+ ["Addy Osmani",[[1,"context-engineering"],[2,"idea-refine"],[2,"spec-driven"],[2,"task-breakdown"],[2,"incremental"],[2,"code-review · debugging"],[2,"shipping"]]]
+];
+const FILL = {"Spec Kit":"검증은 Addy Osmani code-review-and-quality, 마무리는 Matt Pocock handoff · retro로 채웁니다.","Superpowers":"0 준비와 2 스펙이 약합니다. 스펙은 Matt Pocock grill-with-docs · to-spec으로 채웁니다.","gstack":"4 구현이 약합니다. Matt Pocock tdd나 Addy Osmani incremental-implementation으로 채웁니다.","pstack":"1~2단계가 약합니다(방향이 코드 우선). 문서가 필요하면 Matt Pocock grill-with-docs를 더합니다.","Feature Dev":"0 준비가 없습니다. AGENTS.md는 /init과 참고 › Law로 직접 만듭니다."};
+const AUX = [
+ ["화면이 있을 때","Impeccable",[2,5,6],"화면 스펙 · 디자인 감사 · 마감 다듬기"],
+ ["화면이 있을 때","ai-design-components",[3,4],"데이터별 화면 형태(표 · 차트) 결정과 조립"],
+ ["움직임이 필요할 때","Emil Kowalski",[4,5],"애니메이션 넣기 · 검토 · 빼기"],
+ ["구조도가 필요할 때","Archify",[3,6],"코드 구조를 그림 문서로"]
+];
+function pk2Job(){ let j = "slice"; try{ j = localStorage.getItem("skillBoardJob") || j; }catch(e){} return JOBS.find(x=>x.id===j) || JOBS[0]; }
+function pk2Render(){
+  const job = pk2Job();
+  document.getElementById("pk2-q").innerHTML = JOBS.map(j=>`<button type="button" role="radio" aria-checked="${j.id===job.id}" data-job="${j.id}">${esc(j.q)}</button>`).join("");
+  document.getElementById("pk2-rec").innerHTML = `<b>${esc(job.pack)}</b> — ${esc(job.why)} <span class="pk2-src">근거: agent-skills 저장소가 스스로 쓴 비교 문서(소개 영상 기준). Addy Osmani 쪽 시각이라 한쪽으로 기울 수 있습니다.</span>`;
+  const tc = {"자동":"tr-a","직접":"tr-d","혼합":"tr-m"};
+  document.getElementById("pk2-t").innerHTML = `<thead><tr><th scope="col" rowspan="2">묶음</th><th scope="col" rowspan="2">켜짐<small>자동 = AI가 켬<br>직접 = /명령<br>선택판 판단</small></th><th scope="colgroup" colspan="4" style="text-align:center">안전장치<small>아래 풀이 참고</small></th><th scope="col" rowspan="2">맞는 일 크기</th></tr>
+   <tr><th scope="col">반박표<small>핑계에 답이 적혀 있음</small></th><th scope="col">증거 목록<small>"다 했다"의 조건</small></th><th scope="col">경계 3칸<small>해도 됨 · 물어봄 · 금지</small></th><th scope="col">독립 검토<small>결론 모르는 검토자</small></th></tr></thead>
+   <tbody>${CMP.map(([n,k,t,g,w,src])=>`<tr class="${n===job.pack?"hit":""}"><th scope="row">${esc(n)}<small class="pk2-src">${esc(k)}</small></th><td><span class="tagb ${tc[t]}">${t}</span></td>${g.map(x=>`<td>${x}</td>`).join("")}<td class="l">${esc(w)}<span class="pk2-src">${esc(src)}</span></td></tr>`).join("")}</tbody>`;
+  const ST = ["0 준비","1 아이디어","2 스펙","3 계획","4 구현","5 검증","6 마무리"];
+  document.getElementById("pk2-mx").innerHTML = `<thead><tr><th scope="col">묶음</th>${ST.map(s=>`<th scope="col">${s}</th>`).join("")}</tr></thead><tbody>${MX.map(([n,c])=>`<tr class="${n===PACKSEL?"mine":""}"><th scope="row">${esc(n)}</th>${c.map(([l,t])=>l?`<td class="m${l}"><span style="position:absolute;left:-9999px">${l===2?"주력":"일부"}: </span>${esc(t)}</td>`:`<td class="m0" aria-label="없음"></td>`).join("")}</tr>`).join("")}</tbody>`;
+  document.getElementById("pk2-gap").innerHTML = PACKSEL!=="all" && FILL[PACKSEL] ? `<b>내 묶음 ${esc(PACKSEL)}</b>: ${esc(FILL[PACKSEL])}` : `위 메뉴의 <b>내 묶음</b>을 고르면 그 묶음의 빈칸을 무엇으로 채울지 알려 줍니다.`;
+  document.getElementById("pk2-aux").innerHTML = AUX.map(([when,n,st,d])=>`<div><span class="v2-src">${esc(when)}</span><b>${esc(n)}</b><span>${esc(d)}</span><span>${st.map(s=>`<span class="pk2-st">${ST[s]}</span>`).join("")}</span></div>`).join("");
+}
+document.getElementById("pk2-q").addEventListener("click", e=>{ const b = e.target.closest("[data-job]"); if(!b) return; try{ localStorage.setItem("skillBoardJob", b.dataset.job); }catch(er){} pk2Render(); document.querySelector(`[data-job="${b.dataset.job}"]`).focus(); });
+document.getElementById("pk2-marks").innerHTML = `<p class="v2-lead">설명 문구보다 AI가 대충 넘어가려 할 때 막는 장치가 있는지를 봅니다. README · SKILL.md에서 찾아보세요.</p><ol class="pk2-marks">
+ <li><b>짐작을 먼저 말하고 한 번에 하나씩 묻는다</b><small>"회의에서 바로 답하고 싶으신 것 같아요. 확신 30%" · "빠르게" → "몇 초 안에?" · 확신 95%쯤 질문 종료</small></li>
+ <li><b>스펙 끝에 경계 3칸이 있고, 승인 전에 멈춘다</b><small>알아서 해도 됨 · 먼저 물어볼 것 · 절대 금지</small></li>
+ <li><b>기능 하나를 바닥부터 화면까지 먼저 끝낸다</b><small>DB → 서버 → 화면을 세로로 관통, 작업마다 확인 방법</small></li>
+ <li><b>변명 반박표 · 의심 신호 · 증거 목록이 있다</b><small>"테스트는 나중에" → "안 쓸 거다" · "직접 확인했다" → "손으로 한 확인은 남지 않는다"</small></li>
+ <li><b>기준을 몰래 낮추지 못하게 한다</b><small>실패 테스트 skip · 통과 숫자 내리기 감시. 올리기는 자유, 내리기는 먼저 알림</small></li>
+ <li><b>검토는 결론을 모르는 검토자에게 맡긴다</b><small>"틀린 곳을 찾아라 · 칭찬하지 마라". 출시 전 검토자 3명(정확성 · 보안 · 테스트 빈틈)이 따로 보고 "내보낸다 / 안 된다"</small></li></ol>
+ <p class="v2-src">출처: Addy Osmani agent-skills 소개 영상 자막.</p>`;
+document.getElementById("pk2-trig").innerHTML = `<p style="margin:0">스킬은 AI가 "필요하다"고 판단해야 켜집니다. 영상 속 수치: 코드 검토를 27번 부탁했을 때 리뷰 스킬이 켜진 횟수.</p>
+ <div class="pk2-bar"><span>처음 설명</span><div class="pk2-track"><div class="pk2-fill" style="width:26%;background:var(--muted)"></div></div><span style="font-family:var(--f-mono);font-size:12.5px">7 / 27</span></div>
+ <div class="pk2-bar"><span>설명 한 구절 수정</span><div class="pk2-track"><div class="pk2-fill" style="width:78%;background:var(--accent)"></div></div><span style="font-family:var(--f-mono);font-size:12.5px">21 / 27</span></div>
+ <ul style="margin:0;padding-left:18px"><li>꼭 필요한 순간엔 /명령이나 스킬 이름으로 직접 부른다</li><li>몇 번 시험해 보고 안 켜지면 스킬 설명에 쓰는 상황 단어를 넣는다</li><li>찾기 표의 "켜짐" 칸으로 자동 · 직접을 확인한다</li></ul>`;
+document.getElementById("pk2-copy").innerHTML = `<p style="margin:0">스킬은 전부 글이라 자주 쓰는 부분만 AGENTS.md에 옮겨 적어도 됩니다. 참고 › Law 템플릿 뒤에 붙이세요.</p>` + codeBox(`## 경계\n- 알아서: 테스트 추가, 이름 정리\n- 먼저 묻기: 의존성 추가, 스키마 변경\n- 금지: 실패 테스트 skip, 비밀 키 커밋\n\n## 핑계 금지\n- "테스트는 나중에" → 지금 쓴다\n- "직접 확인했다" → 명령과 출력을 남긴다\n\n## 끝났다의 증거\n- 테스트 통과 출력, 실행 기록\n\n## 기준\n- 올리기는 자유, 내리기는 먼저 알린다`);
+pk2Render();
+
+/* ---------- 참고 > 파일 × 단계 (흐름 데이터에서 자동 생성) ---------- */
+(function(){
+  const host = document.getElementById("mf-find"); if(!host) return;
+  const map = new Map();
+  VFLOW.forEach(s=>s.files.forEach(([f,a,r])=>{ const k = f.replace(/^specs\/<기능>\//,""); if(!map.has(k)) map.set(k,{r, c:{}}); map.get(k).c[s.n] = a; }));
+  const box = document.createElement("div"); box.className = "fmx-wrap";
+  box.innerHTML = `<b style="font-size:15px">어느 단계에서 어떤 파일을 만드나</b> <span class="v2-src" style="display:inline"><span class="fmx n">새로</span> 만듦 · <span class="fmx u">갱신</span> 고침 · 흐름 데이터에서 자동으로 만든 표</span>
+   <table class="fmx" style="margin-top:8px"><thead><tr><th scope="col">파일</th>${VFLOW.map(s=>`<th scope="col">${s.n} ${esc(s.t.split(" ")[0])}</th>`).join("")}</tr></thead><tbody>${[...map].map(([f,v])=>`<tr><td>${esc(f)}${v.r!=="필수"?`<span class="r">${esc(v.r)}</span>`:""}</td>${VFLOW.map(s=>`<td>${v.c[s.n]?`<span class="${v.c[s.n]==="새로"?"n":"u"}">${esc(v.c[s.n])}</span>`:""}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  host.insertBefore(box, host.firstChild);
+})();
+
+/* ---------- Ctrl K 통합 검색 ---------- */
+const kdlg = document.getElementById("kdlg");
+const KIDX = (()=>{
+  const out = [];
+  ENT.forEach(e=>out.push({g:"스킬", t:e.name, s:e.from, k:norm(e.name+" "+e.from+" "+e.desc+" "+e.cmds.join(" ")), run:()=>openEntry(e)}));
+  document.querySelectorAll("#finder .fr").forEach(fr=>{ const q = fr.querySelector(".q"); if(!q) return; const fs = fr.querySelector(".fr-s"); const tool = fs && fs.lastChild ? fs.lastChild.textContent.trim() : ""; out.push({g:"상황", t:q.textContent.trim(), s:tool || "상황으로 찾기", k:norm(fr.textContent), run:()=>{ go("find/situ"); fr.open = true; fr.scrollIntoView({block:"center"}); }}); });
+  document.querySelectorAll("#mdgrid .mdc").forEach(c=>{ const h = ((c.querySelector(".fn")||c.querySelector("h3,h4,b"))||c).textContent.trim(); out.push({g:"파일", t:h.slice(0,60), s:"참고 › 파일", k:c.dataset.txt||norm(c.textContent), run:()=>{ go("ref/files"); MQ = {q:h, m:"all"}; document.getElementById("mdq").value = h; mdApply(); }}); });
+  document.querySelectorAll("#qa details").forEach(d=>{ const sm = d.querySelector("summary"); out.push({g:"Q&A", t:sm.textContent.replace(/\s+/g," ").trim().slice(0,70), s:"참고 › Q&A", k:norm(d.textContent), run:()=>{ go("ref/qa"); d.open = true; d.scrollIntoView({block:"center"}); }}); });
+  VFLOW.forEach(s=>out.push({g:"단계", t:`${s.n} · ${s.t}`, s:"흐름", k:norm(s.t+" "+s.todo.join(" ")+" "+s.files.map(f=>f[0]).join(" ")), run:()=>{ go("flow/steps"); document.getElementById("vf"+s.n).scrollIntoView({block:"start"}); }}));
+  PACKS.forEach(p=>out.push({g:"묶음", t:p.name, s:p.kind, k:norm(p.name+" "+p.one+" "+p.groups.flatMap(g=>g[1].map(x=>x[0])).join(" ")), run:()=>{ go("packs/detail"); pkRender(p.id); }}));
+  return out;
+})();
+let KSEL = 0, KRES = [];
+function kRender(){
+  const q = norm(document.getElementById("kq").value);
+  const ws = q.split(" ").filter(Boolean);
+  KRES = ws.length ? KIDX.filter(x=>ws.every(w=>x.k.includes(w))).sort((a,b)=>(norm(b.t).includes(q)-norm(a.t).includes(q))) : KIDX.filter(x=>x.g==="단계"||x.g==="묶음");
+  const groups = ["스킬","상황","파일","Q&A","단계","묶음"];
+  let i = 0, html = "";
+  groups.forEach(g=>{ const items = KRES.filter(x=>x.g===g).slice(0,8); if(!items.length) return; html += `<div class="k-g">${g}</div>` + items.map(x=>{ x._n = i++; return `<button type="button" class="k-i" role="option" id="ki${x._n}" data-k="${x._n}" aria-selected="${x._n===KSEL}"><span>${esc(x.t)}</span><small>${esc(x.s)}</small></button>`; }).join(""); });
+  KRES = KRES.filter(x=>x._n!=null && x._n < i).sort((a,b)=>a._n-b._n);
+  KIDX.forEach(x=>{ if(!KRES.includes(x)) delete x._n; });
+  document.getElementById("klist").innerHTML = html || `<div class="k-none">찾는 항목이 없습니다.</div>`;
+  const cur = document.getElementById("ki"+KSEL); if(cur){ cur.scrollIntoView({block:"nearest"}); document.getElementById("kq").setAttribute("aria-activedescendant", "ki"+KSEL); }
+}
+function kOpen(){ document.getElementById("kq").value = ""; KSEL = 0; kRender(); if(kdlg.showModal) kdlg.showModal(); else kdlg.setAttribute("open",""); document.getElementById("kq").focus(); }
+function kClose(){ if(kdlg.open){ if(kdlg.close) kdlg.close(); else kdlg.removeAttribute("open"); } }
+function kRun(n){ const x = KRES.find(r=>r._n===n); if(!x) return; kClose(); setTimeout(x.run, 0); }
+document.getElementById("kbtn").addEventListener("click", kOpen);
+document.getElementById("kx").addEventListener("click", kClose);
+kdlg.addEventListener("click", e=>{ if(e.target===kdlg) kClose(); const b = e.target.closest(".k-i"); if(b) kRun(+b.dataset.k); });
+document.getElementById("kq").addEventListener("input", ()=>{ KSEL = 0; kRender(); });
+document.getElementById("kq").addEventListener("keydown", e=>{
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){ e.preventDefault(); const max = KRES.length; if(!max) return; KSEL = (KSEL + (e.key==="ArrowDown"?1:max-1)) % max; kRender(); }
+  else if(e.key==="Enter"){ e.preventDefault(); kRun(KSEL); }
+});
+document.addEventListener("keydown", e=>{ if((e.ctrlKey||e.metaKey) && (e.key==="k"||e.key==="K")){ e.preventDefault(); kdlg.open ? kClose() : kOpen(); } });
+
+(function(){ const mq = matchMedia("(max-width:720px)"); const t = document.querySelector(".sn-tools");
+  function place(){ (mq.matches ? document.querySelector(".hd") : document.getElementById("subnav")).appendChild(t); setTbh(); }
+  if(mq.addEventListener) mq.addEventListener("change", place); else mq.addListener(place); place(); })();
+window.V2READY = true;
 window.addEventListener("hashchange", route);
-route();
+route(); setTbh(); packFilterFlow();
 </script>
 
 </body></html>
