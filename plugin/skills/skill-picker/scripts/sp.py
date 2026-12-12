@@ -1,0 +1,839 @@
+#!/usr/bin/env python3
+"""skill-picker 도우미 — 라이브러리 받기 · 최신 커밋 확인 · 색인 · 찾기 · 절차형 설치.
+Windows · macOS · Linux 공통, 표준 라이브러리만 사용.
+
+  python3 sp.py status [--json]
+  python3 sp.py setup [--library 경로] [--force]
+  python3 sp.py sync [--force]
+  python3 sp.py find 키워드... [--limit N] [--json]
+  python3 sp.py show <id>
+  python3 sp.py used <id>
+  python3 sp.py promote <id> [--force]
+  python3 sp.py procedural list | status
+  python3 sp.py procedural install <id> [--project 폴더] [--yes] [--no-setup] [--dry-run]
+  python3 sp.py procedural confirm <id>        # 수동 설치(/plugin install) 끝낸 뒤 기록
+  python3 sp.py procedural remove [--purge] [--dry-run]
+  python3 sp.py procedural switch <id> [...]
+  python3 sp.py source list | add <id> <repo> [--include a,b] | remove <id> | restore <id>
+"""
+import argparse, json, math, os, re, shutil, stat, subprocess, sys, tempfile, time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+os.environ["GIT_TERMINAL_PROMPT"] = "0"          # 비공개·이름 바뀐 저장소에서 암호 창으로 멈추지 않게
+HERE = Path(__file__).resolve().parent
+SKILL_DIR = HERE.parent
+HOME = Path.home()
+CLAUDE = HOME / ".claude"
+STATE_DIR = Path(os.environ.get("SKILL_PICKER_STATE", CLAUDE / "skill-picker"))
+LOCAL_SOURCES = STATE_DIR / "sources.local.json"   # 사용자가 더한 저장소 (플러그인 업데이트와 무관)
+
+def load_sources():
+    base = json.loads((SKILL_DIR / "sources.json").read_text(encoding="utf-8"))
+    if LOCAL_SOURCES.exists():
+        loc = json.loads(LOCAL_SOURCES.read_text(encoding="utf-8"))
+        off = set(loc.get("disabled", []))
+        extra = {e["id"]: e for e in loc.get("library", [])}
+        lib = [extra.pop(e["id"], e) for e in base["library"] if e["id"] not in off]
+        base["library"] = lib + [e for e in extra.values() if e["id"] not in off]
+    return base
+
+SOURCES = load_sources()
+STATE_FILE = STATE_DIR / "state.json"
+INDEX_FILE = STATE_DIR / "index.json"
+DEFAULT_LIB = CLAUDE / "skill-picker-library"
+LIB_MARK = ".skill-picker-library"               # 라이브러리 루트 표시
+OWN_MARK = ".sp-owned"                           # skill-picker가 받은 폴더 표시
+SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv"}
+MAX_FILE = 5_000_000
+IS_WIN = os.name == "nt"
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except Exception:
+    pass
+
+def out(msg=""):
+    print(msg, flush=True)
+
+def fail(msg, code=1):
+    out(msg); sys.exit(code)
+
+def expand(p):
+    return Path(os.path.expandvars(os.path.expanduser(str(p)))).resolve()
+
+# ---------- 상태 ----------
+def load_state():
+    st = json.loads(STATE_FILE.read_text(encoding="utf-8")) if STATE_FILE.exists() else {}
+    for k, v in {"setup_done": False, "library": None, "sources": {}, "procedural": None, "procedural_info": {},
+                 "procedural_pending": None, "usage": {}, "promoted": {}, "last_sync": None}.items():
+        st.setdefault(k, v)
+    return st
+
+def save_state(st):
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = STATE_FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.replace(STATE_FILE)
+
+def lib_path(st):
+    return expand(st.get("library") or DEFAULT_LIB)
+
+# ---------- 파일 · 명령 ----------
+def _onerror(func, path, exc):
+    try:
+        os.chmod(path, stat.S_IWRITE)
+        func(path)
+    except Exception:
+        pass
+
+def rmtree(p):
+    """지우고, 남아 있으면 오류 (Windows 파일 잠김을 조용히 넘기지 않음)."""
+    p = Path(p)
+    if p.is_symlink() or p.is_file():
+        p.unlink()
+    elif p.exists():
+        shutil.rmtree(p, onerror=_onerror)
+    if p.exists() or p.is_symlink():
+        raise RuntimeError(f"지우지 못함(파일이 열려 있거나 잠김?): {p}")
+
+def copy_filtered(src, dst):
+    src, dst = Path(src), Path(dst)
+    if src.is_file():
+        dst.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(src, dst); return
+    for root, dirs, files in os.walk(src):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        rel = Path(root).relative_to(src)
+        for f in files:
+            sp = Path(root) / f
+            if sp.is_symlink():
+                continue
+            try:
+                if sp.stat().st_size > MAX_FILE:
+                    continue
+            except OSError:
+                continue
+            dp = dst / rel / f
+            dp.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(sp, dp)
+
+def resolve_cmd(cmd):
+    """Windows의 .cmd/.bat (npm으로 깐 claude 등)은 cmd /c 로 실행."""
+    exe = shutil.which(cmd[0])
+    if not exe:
+        return None
+    if IS_WIN and exe.lower().endswith((".cmd", ".bat")):
+        return ["cmd", "/c", exe] + cmd[1:]
+    return [exe] + cmd[1:]
+
+def run(cmd, cwd=None, timeout=600, stdin_text=None):
+    full = cmd if os.path.isabs(cmd[0]) else resolve_cmd(cmd)
+    if not full:
+        return 127, "", f"명령을 찾을 수 없음: {cmd[0]}"
+    try:
+        p = subprocess.run(full, cwd=cwd, capture_output=True, text=True, timeout=timeout, input=stdin_text,
+                           encoding="utf-8", errors="replace")
+    except subprocess.TimeoutExpired:
+        return 124, "", "시간 초과"
+    except OSError as e:
+        return 126, "", str(e)
+    return p.returncode, p.stdout, p.stderr
+
+def have(cmd):
+    return shutil.which(cmd) is not None
+
+def last_line(s):
+    s = (s or "").strip()
+    return s.splitlines()[-1] if s else ""
+
+# ---------- git ----------
+def remote_head(repo):
+    code, so, _ = run(["git", "ls-remote", repo, "HEAD"], timeout=20)
+    return so.split()[0] if code == 0 and so.strip() else None
+
+def ensure_library_root(lib):
+    """비어 있거나 skill-picker 표시가 있는 폴더만 라이브러리로 씀 (기존 폴더 보호)."""
+    if lib.exists() and any(lib.iterdir()) and not (lib / LIB_MARK).exists():
+        fail(f"✗ {lib} 는 비어 있지 않은 기존 폴더입니다. 기존 파일을 지울 수 있어 쓰지 않습니다.\n"
+             f"  다른 위치를 고르거나 하위 폴더를 쓰세요: {lib / 'skill-picker-library'}")
+    lib.mkdir(parents=True, exist_ok=True)
+    (lib / LIB_MARK).write_text("skill-picker library root\n", encoding="utf-8")
+
+def fetch_source(src, lib):
+    """새로 clone 해서 include 만 남기고 교체 (pull이 막힌 환경에서도 동작)."""
+    tmp = Path(tempfile.mkdtemp(prefix="sp-clone-"))
+    try:
+        r = tmp / "r"
+        code, _, se = run(["git", "clone", "--depth", "1", "--single-branch", src["repo"], str(r)], timeout=900)
+        if code != 0:
+            raise RuntimeError(last_line(se) or "git clone 실패")
+        if src.get("pin"):
+            run(["git", "-C", str(r), "fetch", "--depth", "1", "origin", src["pin"]], timeout=300)
+            code, _, se = run(["git", "-C", str(r), "checkout", "-q", src["pin"]])
+            if code != 0:
+                raise RuntimeError(f"고정 커밋 {src['pin'][:10]} 받기 실패: {last_line(se)}")
+        _, sha, _ = run(["git", "-C", str(r), "rev-parse", "HEAD"])
+        _, date, _ = run(["git", "-C", str(r), "log", "-1", "--format=%cs"])
+        stage = lib / (src["id"] + ".new")
+        if stage.exists():
+            rmtree(stage)
+        inc = src.get("include") or []
+        if inc:
+            for i in inc:
+                if (r / i).exists():
+                    copy_filtered(r / i, stage / i)
+        else:
+            copy_filtered(r, stage)
+        stage.mkdir(parents=True, exist_ok=True)
+        for lic in ("LICENSE", "LICENSE.md", "LICENSE.txt", "LICENSE-MIT", "NOTICE"):
+            if (r / lic).exists():
+                shutil.copy2(r / lic, stage / lic)
+        (stage / OWN_MARK).write_text(src["id"] + "\n", encoding="utf-8")
+        (stage / "SOURCE.txt").write_text(
+            f"원본: {src['repo']}\n커밋: {sha.strip()}\n커밋 날짜: {date.strip()}\n받은 시각: {time.strftime('%Y-%m-%d %H:%M')}\n"
+            f"포함 범위: {', '.join(inc) if inc else '저장소 전체'}\n라이선스: 이 폴더의 LICENSE 파일을 따릅니다.\n", encoding="utf-8")
+        final = lib / src["id"]
+        if final.exists():
+            if not (final / OWN_MARK).exists():
+                rmtree(stage)
+                raise RuntimeError(f"{final} 는 skill-picker가 받은 폴더가 아니라서 건드리지 않았습니다")
+            rmtree(final)
+        stage.rename(final)
+        return {"commit": sha.strip(), "date": date.strip(), "fetched": time.strftime("%Y-%m-%d %H:%M")}
+    finally:
+        try:
+            rmtree(tmp)
+        except RuntimeError:
+            pass
+
+# ---------- 색인 ----------
+FM_RE = re.compile(r"^---\s*\n(.*?)\n---", re.S)
+
+def frontmatter(text):
+    m = FM_RE.match(text)
+    if not m:
+        return {}, ""
+    fm_text = m.group(1); fm = {}; key = None
+    for line in fm_text.splitlines():
+        km = re.match(r"^([A-Za-z_][\w-]*):\s*(.*)$", line)
+        if km:
+            key = km.group(1); fm[key] = km.group(2).strip()
+        elif key and line.startswith((" ", "\t")):
+            fm[key] = (fm[key] + " " + line.strip()).strip()
+    for k, v in list(fm.items()):
+        if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
+            v = v[1:-1]
+        fm[k] = re.sub(r"^[>|][-+]?\s*", "", v)
+    return fm, fm_text
+
+def plugin_hooks(d, base):
+    """스킬 폴더에서 저장소 폴더까지 올라가며 플러그인 hook 파일(hooks/hooks.json)이 있는지 본다."""
+    d, base = d.resolve(), base.resolve()
+    while True:
+        if (d / "hooks" / "hooks.json").is_file():
+            return True
+        if d == base or base not in d.parents:
+            return False
+        d = d.parent
+
+def build_index(st):
+    lib = lib_path(st); items = []
+    for src in SOURCES["library"]:
+        base = lib / src["id"]
+        if not base.exists():
+            continue
+        wf = set(src.get("workflow_skills") or []); skill_dirs = set()
+        for root, dirs, files in os.walk(base):
+            dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+            if "SKILL.md" in files:
+                d = Path(root); skill_dirs.add(d)
+                text = (d / "SKILL.md").read_text(encoding="utf-8", errors="ignore")
+                fm, fm_text = frontmatter(text)
+                name = fm.get("name") or d.name
+                items.append({"id": f"{src['id']}/{d.name}", "name": name, "pack": src["id"], "type": "skill",
+                              "path": (d / "SKILL.md").relative_to(lib).as_posix(),
+                              "description": re.sub(r"\s+", " ", fm.get("description", ""))[:400],
+                              "manual_only": fm.get("disable-model-invocation", "").lower() == "true",
+                              "hooks": bool(re.search(r"^hooks:", fm_text, re.M)) or plugin_hooks(d, base),
+                              "scripts": any((d / x).is_dir() for x in ("scripts", "bin")),
+                              "args": "$ARGUMENTS" in text,
+                              "workflow_of": src.get("workflow_of") if (d.name in wf or name in wf) else None,
+                              "chars": len(text)})
+        for root, dirs, files in os.walk(base):
+            dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+            r = Path(root)
+            if any(p == r or p in r.parents for p in skill_dirs):
+                continue
+            parts = set(r.relative_to(base).parts)
+            kind = "agent" if r.name == "agents" else "command" if (r.name == "commands" or ".claude-commands" in parts) else None
+            if not kind:
+                continue
+            for f in files:
+                if not f.endswith(".md") or f.lower() == "readme.md":
+                    continue
+                text = (r / f).read_text(encoding="utf-8", errors="ignore")
+                fm, _ = frontmatter(text)
+                sub = r.name if r.name not in ("agents", "commands", ".claude-commands") else ""
+                key = f"{sub}:{f[:-3]}" if sub else f[:-3]
+                items.append({"id": f"{src['id']}/{kind}:{key}", "name": fm.get("name") or f[:-3], "pack": src["id"],
+                              "type": kind, "path": (r / f).relative_to(lib).as_posix(),
+                              "description": re.sub(r"\s+", " ", fm.get("description", ""))[:400],
+                              "manual_only": False, "hooks": False, "scripts": False, "args": "$ARGUMENTS" in text,
+                              "workflow_of": None, "chars": len(text)})
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    INDEX_FILE.write_text(json.dumps({"built": time.strftime("%Y-%m-%d %H:%M"), "library": str(lib), "items": items},
+                                     ensure_ascii=False), encoding="utf-8")
+    return items
+
+def load_index():
+    return json.loads(INDEX_FILE.read_text(encoding="utf-8"))["items"] if INDEX_FILE.exists() else []
+
+def install_mark(it, st):
+    if it["type"] != "skill":
+        return None
+    if st.get("procedural") == "superpowers" and it["pack"] == "superpowers-text":
+        return "plugin:superpowers"
+    if it["id"] in st.get("promoted", {}):
+        return "installed"
+    for base in (CLAUDE / "skills", Path.cwd() / ".claude" / "skills"):
+        if (base / it["name"] / "SKILL.md").exists():
+            return "same_name"            # 같은 이름이 설치돼 있음 (다른 묶음 것일 수 있음)
+    return None
+
+# ---------- 명령: 상태 · 준비 · 동기화 ----------
+def cmd_status(a):
+    st = load_state()
+    tools = {t: have(t) for t in ("git", "claude", "uv", "bun", "node", "bash")}
+    if a.json:
+        out(json.dumps({"setup_done": st["setup_done"], "library": str(lib_path(st)), "procedural": st["procedural"],
+                        "procedural_pending": st["procedural_pending"], "last_sync": st["last_sync"],
+                        "fetched": sorted(st["sources"]), "index_items": len(load_index()), "tools": tools},
+                       ensure_ascii=False)); return
+    out(f"준비 완료: {'예' if st['setup_done'] else '아니오 → /skill-picker 로 준비를 시작하세요'}")
+    out(f"라이브러리: {lib_path(st)}  (색인 {len(load_index())}개)")
+    out(f"절차형: {st['procedural'] or '없음'}" + (f"  (수동 설치 대기: {st['procedural_pending']})" if st["procedural_pending"] else ""))
+    out(f"마지막 최신 확인: {st['last_sync'] or '-'}")
+    for s in SOURCES["library"]:
+        r = st["sources"].get(s["id"]) or {}
+        out(f"  {s['id']:18} {r.get('commit', '')[:10] or '받지 않음':12} {r.get('date', '')}" + (" (고정)" if s.get("pin") else ""))
+    out("도구: " + ", ".join(f"{k}{'✓' if v else '✗'}" for k, v in tools.items()))
+    top = sorted(st["usage"].items(), key=lambda x: -x[1])[:5]
+    if top:
+        out("자주 쓴 스킬: " + ", ".join(f"{k}({v})" for k, v in top))
+
+def cmd_setup(a):
+    if not have("git"):
+        fail("✗ git이 없습니다. git을 설치한 뒤 다시 실행하세요.")
+    st = load_state()
+    if a.library:
+        st["library"] = str(expand(a.library))
+    st["library"] = st["library"] or str(DEFAULT_LIB)
+    lib = lib_path(st)
+    ensure_library_root(lib)
+    save_state(st)
+    out(f"라이브러리 위치: {lib}")
+    total = len(SOURCES["library"]); ok = 0; failed = []
+    for i, src in enumerate(SOURCES["library"], 1):
+        cur = st["sources"].get(src["id"])
+        if cur and (lib / src["id"] / OWN_MARK).exists() and not a.force:
+            out(f"[{i}/{total}] {src['name']} — 이미 받음 ({cur['commit'][:10]}), 건너뜀"); ok += 1; continue
+        out(f"[{i}/{total}] {src['name']} 받는 중…")
+        try:
+            st["sources"][src["id"]] = fetch_source(src, lib); ok += 1
+            out(f"      ✓ {st['sources'][src['id']]['commit'][:10]} ({st['sources'][src['id']]['date']})")
+        except Exception as e:
+            failed.append(src["id"]); out(f"      ✗ 실패: {e}")
+        save_state(st)                       # 중간에 끊겨도 받은 것은 다음 실행 때 건너뜀
+    items = build_index(st)
+    st["setup_done"] = ok > 0
+    st["last_sync"] = time.strftime("%Y-%m-%d %H:%M")
+    save_state(st)
+    out(f"완료: {ok}/{total}개, 색인 {len(items)}개" + (f" · 실패 {', '.join(failed)} → 다음 호출 때 다시 시도" if failed else ""))
+
+def cmd_sync(a):
+    st = load_state()
+    if not st["setup_done"]:
+        fail("준비가 아직 안 됐습니다. 먼저 setup을 실행하세요.", 2)
+    if not have("git"):
+        out("git이 없어 최신 확인을 건너뜁니다 (받아 둔 사본 사용)."); return
+    lib = lib_path(st)
+    srcs = SOURCES["library"]
+    check = [s for s in srcs if not s.get("pin")]
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        heads = dict(zip([s["id"] for s in check], ex.map(lambda s: remote_head(s["repo"]), check)))
+    changed, failed = [], []
+    for s in srcs:
+        cur = st["sources"].get(s["id"], {}).get("commit")
+        missing = not (lib / s["id"] / OWN_MARK).exists()
+        if s.get("pin"):
+            if a.force or missing or cur != s["pin"]:
+                changed.append(s)
+            continue
+        h = heads.get(s["id"])
+        if h is None:
+            failed.append(s["id"])
+            if missing:
+                changed.append(s)
+            continue
+        if a.force or missing or h != cur:
+            changed.append(s)
+    if check and len(failed) == len(check):
+        out("최신 확인 실패 (네트워크 연결 안 됨?) → 받아 둔 사본으로 계속합니다.")
+    elif not changed:
+        out(f"최신 상태 ({len(check) - len(failed)}/{len(check)}개 확인" + (f", 확인 실패: {', '.join(failed)}" if failed else "") + ")")
+    before = {it["id"] for it in load_index()}
+    for i, s in enumerate(changed, 1):
+        old = st["sources"].get(s["id"], {}).get("commit", "")
+        out(f"[{i}/{len(changed)}] {s['name']} 새로 받는 중…")
+        try:
+            st["sources"][s["id"]] = fetch_source(s, lib)
+            new = st["sources"][s["id"]]["commit"]
+            out(f"      ✓ {old[:10] or '-'} → {new[:10]}" + (f"   변경 내역: {s['repo']}/compare/{old[:12]}...{new[:12]}" if old and old != new else ""))
+        except Exception as e:
+            out(f"      ✗ 실패 → 기존 사본 유지 ({e})")
+        save_state(st)
+    stale = {it["pack"] for it in load_index()} - {s["id"] for s in srcs}
+    if changed or stale or not INDEX_FILE.exists():
+        after = build_index(st)
+        now = {it["id"] for it in after}
+        add = sorted(now - before); rem = sorted(before - now)
+        out(f"색인 {len(after)}개" + (f" · 추가 {len(add)}: {', '.join(add[:8])}" if add and before else "") + (f" · 삭제 {len(rem)}: {', '.join(rem[:8])}" if rem else ""))
+    proc = st["procedural"]
+    if proc:
+        ps = next((p for p in SOURCES["procedural"] if p["id"] == proc), None)
+        ph = remote_head(ps["repo"]) if ps else None
+        pc = st["procedural_info"].get("commit")
+        if ph and pc and ph != pc:
+            how = "Claude Code의 /plugin 메뉴에서 업데이트" if ps["method"] == "plugin" else f"procedural switch {proc} 로 다시 설치"
+            out(f"절차형 {ps['name']}에 새 커밋이 있습니다 → {how}")
+    st["last_sync"] = time.strftime("%Y-%m-%d %H:%M")
+    save_state(st)
+
+# ---------- 명령: 찾기 · 보기 · 기록 · 승격 ----------
+STOP = set("a an the and or for to of in on with use when using is are be this that it your you".split())
+
+def norm_tokens(text):
+    res = set()
+    for w in re.split(r"[^0-9a-z가-힣]+", text.lower()):
+        if not w or w in STOP:
+            continue
+        if len(w) > 3 and w.endswith("ies"):
+            w = w[:-3] + "y"
+        elif len(w) > 3 and w.endswith("s") and not w.endswith("ss"):
+            w = w[:-1]
+        res.add(w)
+    return res
+
+def cmd_find(a):
+    st = load_state(); items = load_index()
+    if not items:
+        fail("색인이 없습니다. setup 또는 sync를 먼저 실행하세요.", 2)
+    q = list(dict.fromkeys(norm_tokens(" ".join(a.words))))
+    proc = st["procedural"]
+    prepared, df = [], {}
+    for it in items:
+        nt = norm_tokens(it["name"] + " " + it["id"].split("/", 1)[-1]); dt = norm_tokens(it["description"])
+        prepared.append((it, nt, dt))
+        for w in nt | dt:
+            df[w] = df.get(w, 0) + 1
+    N = len(items)
+    idf = lambda w: math.log((N + 1) / (df.get(w, 0) + 1)) + 0.5
+    res = []
+    for it, nt, dt in prepared:
+        if it["workflow_of"] and it["workflow_of"] != proc:
+            continue
+        score, matched = 0.0, 0
+        for w in q:
+            hit = False
+            if w in nt:
+                score += 3 * idf(w); hit = True
+            elif len(w) > 3 and w in it["name"].lower():
+                score += 1.5 * idf(w); hit = True
+            if w in dt:
+                score += idf(w); hit = True
+            matched += hit
+        if score > 0:
+            res.append((score + 3 * matched / max(1, len(q)), it))
+    res.sort(key=lambda x: (-x[0], x[1]["chars"]))
+    rows = []
+    for sc, it in res[: a.limit]:
+        flags = [f for f, on in (("직접호출용", it["manual_only"]), ("hook", it["hooks"]), ("스크립트", it["scripts"])) if on]
+        rows.append({"id": it["id"], "type": it["type"], "desc": it["description"][:160],
+                     "installed": install_mark(it, st), "flags": flags})
+    if not rows:
+        out("맞는 스킬을 못 찾았습니다. 다른 영어 키워드로 다시 찾아보세요."); return
+    if a.json:
+        out(json.dumps(rows, ensure_ascii=False, separators=(",", ":"))); return
+    for r in rows:
+        tag = [r["installed"]] if r["installed"] else []
+        out(f"- {r['id']} [{r['type']}] {r['desc']}" + (f" ({', '.join(tag + r['flags'])})" if tag or r["flags"] else ""))
+
+def find_item(iid):
+    items = load_index()
+    for it in items:
+        if it["id"].lower() == iid.lower():
+            return it
+    c = [it for it in items if it["name"] == iid or it["id"].endswith("/" + iid)]
+    return c[0] if len(c) == 1 else None
+
+def cmd_show(a):
+    st = load_state(); it = find_item(a.id)
+    if not it:
+        fail(f"없음: {a.id} (find로 정확한 id를 확인하세요)", 2)
+    p = lib_path(st) / it["path"]
+    out(f"파일: {p}")
+    out(f"폴더: {p.parent}  ← 스킬 안의 상대 경로(references/, scripts/)는 이 폴더 기준")
+    body = p.read_text(encoding="utf-8", errors="ignore") if p.exists() else ""
+    notes = []
+    if it["manual_only"]:
+        notes.append("원작자가 '직접 호출용'으로 표시한 스킬입니다. 사용자가 이 스킬을 쓰겠다고 확인했을 때만 따르세요.")
+    if it["hooks"]:
+        notes.append("이 스킬(또는 원본 플러그인)의 hook(강제 장치)은 꺼내 쓰기로는 작동하지 않습니다. 위험 명령 차단 같은 안전장치가 빠진 상태라고 생각하세요.")
+    if "CLAUDE_SKILL_DIR" in body or "CLAUDE_PLUGIN_ROOT" in body:
+        notes.append("본문의 CLAUDE_SKILL_DIR / CLAUDE_PLUGIN_ROOT 변수는 위 폴더(또는 그 위 플러그인 폴더)로 바꿔 읽으세요.")
+    if it["args"]:
+        notes.append("본문의 ARGUMENTS 변수 자리는 사용자의 요청 내용으로 바꿔 읽으세요.")
+    if it["scripts"]:
+        notes.append("스크립트는 위 폴더 기준 경로로 실행하세요.")
+    if it["workflow_of"]:
+        notes.append(f"{it['workflow_of']} 흐름 스킬입니다.")
+    out(f"크기: {it['chars']:,}자" + ("  → 길어서 skill-runner 에이전트에 맡기는 편이 메인 대화 토큰을 아낍니다" if it["chars"] > 15000 else ""))
+    for n in notes:
+        out("주의: " + n)
+
+def cmd_used(a):
+    st = load_state(); it = find_item(a.id)
+    if not it:
+        fail(f"없음: {a.id} (기록하지 않음)", 2)
+    st["usage"][it["id"]] = st["usage"].get(it["id"], 0) + 1
+    save_state(st)
+    n = st["usage"][it["id"]]
+    out(f"{it['id']}: {n}회 사용")
+    if it["type"] == "skill" and n >= 3 and not install_mark(it, st):
+        out(f"제안: 자주 쓰는 스킬입니다. 사용자가 동의하면 'promote {it['id']}'로 설치하세요.")
+
+def cmd_promote(a):
+    st = load_state(); it = find_item(a.id)
+    if not it or it["type"] != "skill":
+        fail(f"스킬을 찾을 수 없음: {a.id}", 2)
+    src_dir = (lib_path(st) / it["path"]).parent
+    dst = CLAUDE / "skills" / src_dir.name
+    if dst.exists():
+        if not a.force:
+            fail(f"✗ 같은 이름이 이미 있습니다: {dst}  (덮어쓰려면 --force)")
+        rmtree(dst)
+    copy_filtered(src_dir, dst)
+    st["promoted"][it["id"]] = str(dst); save_state(st)
+    out(f"✓ 설치: {dst}  (새 세션부터 반영)")
+
+# ---------- 절차형 ----------
+def proc_src(pid):
+    p = next((x for x in SOURCES["procedural"] if x["id"] == pid), None)
+    if not p:
+        fail(f"알 수 없는 절차형: {pid} (superpowers · gstack · speckit · featuredev)", 2)
+    return p
+
+def cmd_proc_list(a):
+    for p in SOURCES["procedural"]:
+        out(f"■ {p['id']} — {p['name']}\n  맞는 일: {p['good_for']}\n  설치하면: {p['changes']}\n  필요: {p['needs']}")
+
+def git_bash():
+    """Windows는 Git Bash만 사용 (System32의 bash는 WSL이라 제외)."""
+    if not IS_WIN:
+        return shutil.which("bash")
+    cands = []
+    g = shutil.which("git")
+    if g:
+        gp = Path(g).resolve()
+        cands += [gp.parent.parent / "bin" / "bash.exe", gp.parent.parent.parent / "bin" / "bash.exe"]
+    cands += [Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Git" / "bin" / "bash.exe"]
+    for c in cands:
+        if c.exists():
+            return str(c)
+    b = shutil.which("bash")
+    if b and "system32" not in b.lower() and "windowsapps" not in b.lower():
+        return b
+    return None
+
+def plugin_listed(name):
+    code, so, _ = run(["claude", "plugin", "list"], timeout=60)
+    return code == 0 and re.search(rf"\b{re.escape(name)}\b", so) is not None
+
+def gstack_cleanup_plan(target):
+    sk = CLAUDE / "skills"; dirs = []
+    if sk.exists():
+        for e in sk.iterdir():
+            if e.is_dir() and not e.is_symlink() and (e / ".gstack-owned").exists():
+                dirs.append(e)
+            elif e.is_symlink():
+                try:
+                    d = Path(os.readlink(e)); d = d if d.is_absolute() else e.parent / d
+                    if str(d.resolve()).startswith(str(target)):
+                        dirs.append(e)
+                except OSError:
+                    pass
+    hooks = 0
+    sf = CLAUDE / "settings.json"
+    if sf.exists():
+        try:
+            data = json.loads(sf.read_text(encoding="utf-8"))
+            for groups in (data.get("hooks") or {}).values():
+                for g in groups:
+                    hooks += sum(1 for h in g.get("hooks", []) if "skills/gstack" in str(h.get("command", "")).replace("\\", "/"))
+        except Exception:
+            pass
+    return dirs, hooks
+
+def remove_gstack_hooks():
+    sf = CLAUDE / "settings.json"
+    if not sf.exists():
+        return 0
+    data = json.loads(sf.read_text(encoding="utf-8"))
+    hk = data.get("hooks") or {}; removed = 0
+    for ev in list(hk):
+        new_groups = []
+        for g in hk[ev]:
+            keep = [h for h in g.get("hooks", []) if "skills/gstack" not in str(h.get("command", "")).replace("\\", "/")]
+            removed += len(g.get("hooks", [])) - len(keep)
+            if keep:
+                new_groups.append({**g, "hooks": keep})
+        if new_groups:
+            hk[ev] = new_groups
+        else:
+            del hk[ev]
+    if removed:
+        bak = sf.with_name("settings.json.skill-picker-bak")
+        shutil.copy2(sf, bak)
+        if hk:
+            data["hooks"] = hk
+        else:
+            data.pop("hooks", None)
+        sf.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        out(f"settings.json에서 gstack hook {removed}개를 지웠습니다 (백업: {bak.name})")
+    return removed
+
+def proc_install(p, a, st):
+    """반환: 'ok' | 'pending'(사용자가 직접 마저 설치) | 'fail'"""
+    if p["method"] == "plugin":
+        name = p["plugin"].split("@")[0]
+        if a.dry_run:
+            out(f"(dry-run) claude plugin install {p['plugin']}"); return "ok"
+        if not have("claude"):
+            out(f"claude 명령이 없어 자동 설치를 못 했습니다. Claude Code에서 입력한 뒤 'procedural confirm {p['id']}':\n  /plugin install {p['plugin']}")
+            return "pending"
+        code, so, se = run(["claude", "plugin", "install", p["plugin"]], timeout=600)
+        if code == 0 and plugin_listed(name):
+            out(f"✓ 플러그인 설치 확인: {p['plugin']}  (새 세션부터 반영)"); return "ok"
+        out(f"자동 설치를 확인하지 못했습니다({last_line(se or so)[:160]}).\n"
+            f"Claude Code에서 '/plugin install {p['plugin']}' 입력 후 'procedural confirm {p['id']}'를 실행하세요.")
+        return "pending"
+    if p["method"] == "clone_setup":
+        target = expand(p["target"])
+        if a.dry_run:
+            out(f"(dry-run) git clone --depth 1 {p['repo']} {target}" + ("" if a.no_setup else " && ./setup")); return "ok"
+        if target.exists():
+            if st["procedural_info"].get("target") != str(target) and not a.yes:
+                out(f"✗ {target} 가 이미 있습니다(직접 설치한 것일 수 있음). 덮어쓰려면 --yes"); return "fail"
+            rmtree(target)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        code, _, se = run(["git", "clone", "--single-branch", "--depth", "1", p["repo"], str(target)], timeout=900)
+        if code != 0:
+            out(f"✗ clone 실패: {last_line(se)}"); return "fail"
+        st["procedural_info"]["target"] = str(target)
+        if a.no_setup:
+            out(f"✓ 받음: {target}\n  다음 단계: cd \"{target}\" && ./setup   (Bun 필요)"); return "ok"
+        sh = git_bash()
+        if not sh:
+            out(f"bash를 찾지 못했습니다(Windows는 Git Bash 필요). 받은 위치에서 직접 실행하세요: {target}/setup"); return "ok"
+        out("gstack ./setup 실행 중…")
+        code, so, se = run([sh, "setup"] + (["--yes"] if a.yes else []), cwd=str(target), timeout=1800)
+        tail = "\n".join((so + se).strip().splitlines()[-6:])
+        if code != 0:
+            out("✗ setup 실패 (Bun이 없으면 동의를 받아 --yes로 다시)\n" + tail); return "fail"
+        if re.search(r"error|failed|blocked", so + se, re.I):
+            out("⚠ setup은 끝났지만 경고가 있습니다(예: 브라우저 내려받기 차단 → QA 기능 제한).\n" + tail)
+        else:
+            out("✓ setup 완료")
+        return "ok"
+    if p["method"] == "speckit":
+        if a.dry_run:
+            out("(dry-run) uv tool install --upgrade specify-cli" + (f" && specify init --here --integration claude --non-interactive --force  (위치: {a.project})" if a.project else "")); return "ok"
+        if not have("uv"):
+            out("uv가 없습니다. https://docs.astral.sh/uv/ 에서 설치한 뒤 다시 실행하세요."); return "fail"
+        code, so, se = run(["uv", "tool", "install", "--upgrade", p["tool"]], timeout=900)
+        if code != 0:
+            out(f"✗ specify-cli 설치 실패: {last_line(se or so)}"); return "fail"
+        out("✓ specify-cli 설치/갱신")
+        if a.project:
+            proj = expand(a.project)
+            code, so, se = run(["specify", "init", "--here", "--integration", "claude", "--script", "ps" if IS_WIN else "sh",
+                                "--non-interactive", "--force"], cwd=str(proj), timeout=900)
+            out(("✓ " if code == 0 else "✗ ") + f"{proj} 에 Spec Kit 초기화\n" + "\n".join((so + se).strip().splitlines()[-4:]))
+            if code != 0:
+                return "fail"
+        else:
+            out("프로젝트 폴더에서 한 번씩: specify init --here --integration claude")
+        return "ok"
+    return "fail"
+
+def cmd_proc_install(a, switching=False):
+    st = load_state(); p = proc_src(a.id)
+    cur = st["procedural"]
+    if cur and cur != p["id"] and not switching:
+        fail(f"✗ 이미 절차형 '{cur}'를 쓰고 있습니다. 절차형은 하나만 쓰세요. 바꾸려면: procedural switch {p['id']}")
+    res = proc_install(p, a, st)
+    if a.dry_run:
+        return res
+    if res == "ok":
+        st["procedural"] = p["id"]; st["procedural_pending"] = None
+        st["procedural_info"]["commit"] = remote_head(p["repo"]) if have("git") else None
+        st["procedural_info"]["installed"] = time.strftime("%Y-%m-%d %H:%M")
+    elif res == "pending":
+        st["procedural_pending"] = p["id"]
+    save_state(st)
+    if res == "fail":
+        sys.exit(1)
+    return res
+
+def cmd_proc_confirm(a):
+    st = load_state(); p = proc_src(a.id)
+    if st["procedural"] and st["procedural"] != p["id"]:
+        fail(f"✗ 이미 절차형 '{st['procedural']}'를 쓰고 있습니다.")
+    if p["method"] == "plugin" and have("claude") and not plugin_listed(p["plugin"].split("@")[0]):
+        fail("아직 플러그인 목록에 보이지 않습니다. 설치를 마친 뒤 다시 실행하세요.")
+    st["procedural"] = p["id"]; st["procedural_pending"] = None
+    st["procedural_info"].update({"commit": remote_head(p["repo"]) if have("git") else None, "installed": time.strftime("%Y-%m-%d %H:%M")})
+    save_state(st); out(f"✓ 절차형 '{p['id']}' 기록")
+
+def cmd_proc_remove(a):
+    st = load_state(); cur = st["procedural"]
+    if not cur:
+        out("설치된 절차형이 없습니다."); return True
+    p = proc_src(cur); info = st["procedural_info"]
+    if p["method"] == "plugin":
+        name = p["plugin"].split("@")[0]
+        if a.dry_run:
+            out(f"(dry-run) claude plugin uninstall {name}"); return True
+        code = run(["claude", "plugin", "uninstall", name])[0] if have("claude") else 1
+        if code != 0 or (have("claude") and plugin_listed(name)):
+            out(f"자동 제거를 확인하지 못했습니다. Claude Code에서 '/plugin uninstall {name}' 입력 후 다시 실행하세요.")
+            return False
+    elif p["method"] == "clone_setup":
+        target = expand(info.get("target") or p["target"])
+        dirs, hooks = gstack_cleanup_plan(target)
+        if a.dry_run:
+            out(f"(dry-run) gstack-uninstall {'--force' if a.purge else '--keep-state'} 실행, 연결 폴더 {len(dirs)}개 · settings.json hook {hooks}개 · {target} 삭제"
+                + ("" if a.purge else " (~/.gstack 상태는 유지)")); return True
+        n_links, n_hooks = len(dirs), hooks
+        un = target / "bin" / "gstack-uninstall"; sh = git_bash()
+        if un.exists() and sh:
+            run([sh, str(un), "--force" if a.purge else "--keep-state"], cwd=str(HOME), timeout=600, stdin_text="y\n")
+        dirs, _ = gstack_cleanup_plan(target)
+        for d in dirs:
+            rmtree(d)
+        remove_gstack_hooks()
+        if target.exists():
+            rmtree(target)
+        left_dirs, left_hooks = gstack_cleanup_plan(target)
+        out(f"gstack 정리: 연결 {n_links}개 · settings.json hook {n_hooks}개 제거 (남은 것 {len(left_dirs) + left_hooks}개)"
+            + ("." if a.purge else " · ~/.gstack 상태는 남김, 지우려면 --purge"))
+    elif p["method"] == "speckit":
+        if a.dry_run:
+            out("(dry-run) 기록만 해제"); return True
+        out("Spec Kit은 프로젝트 안의 .specify/ 와 Spec Kit이 만든 .claude/skills · .claude/commands 항목(speckit…)을 지우면 됩니다. CLI 제거: uv tool uninstall specify-cli")
+    st["procedural"] = None; st["procedural_info"] = {}
+    save_state(st)
+    out(f"✓ 절차형 '{cur}' 해제")
+    return True
+
+def cmd_proc_switch(a):
+    st = load_state(); prev = st["procedural"]
+    if not cmd_proc_remove(argparse.Namespace(dry_run=a.dry_run, purge=False)):
+        fail("기존 절차형 제거를 마치지 못해 전환을 멈춥니다.")
+    if a.dry_run:
+        proc_install(proc_src(a.id), a, st); return
+    st = load_state()
+    if prev and st["procedural"]:
+        fail("기존 절차형이 아직 기록돼 있어 전환을 멈춥니다.")
+    res = cmd_proc_install(a, switching=True)
+    if res != "ok" and prev:
+        out(f"참고: 이전 절차형 '{prev}'는 이미 지웠습니다. 되돌리려면 'procedural install {prev}'")
+
+def _load_local():
+    return json.loads(LOCAL_SOURCES.read_text(encoding="utf-8")) if LOCAL_SOURCES.exists() else {"library": [], "disabled": []}
+
+def _save_local(loc):
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    LOCAL_SOURCES.write_text(json.dumps(loc, ensure_ascii=False, indent=1), encoding="utf-8")
+
+def cmd_source_list(a):
+    loc = _load_local()
+    mine = {e["id"] for e in loc.get("library", [])}
+    for s in SOURCES["library"]:
+        out(f"- {s['id']:16} {'(내가 추가) ' if s['id'] in mine else ''}{s['repo']}  {s.get('good_for', '')}")
+    if loc.get("disabled"):
+        out("꺼 둔 기본 저장소: " + ", ".join(loc["disabled"]))
+
+def cmd_source_add(a):
+    if not re.match(r"^[a-z0-9][a-z0-9_-]{0,40}$", a.id):
+        fail("id는 영어 소문자·숫자·-·_ 로 짧게 (예: my-skills)")
+    loc = _load_local()
+    loc["library"] = [e for e in loc.get("library", []) if e["id"] != a.id]
+    loc["library"].append({"id": a.id, "name": a.name or a.id, "repo": a.repo,
+                           "include": [x for x in (a.include or "").split(",") if x], "kind": a.kind or "추가",
+                           "good_for": a.good_for or ""})
+    loc["disabled"] = [x for x in loc.get("disabled", []) if x != a.id]
+    _save_local(loc)
+    out(f"✓ 추가: {a.id} ({a.repo}). 다음 sync 때 받습니다.")
+
+def cmd_source_remove(a):
+    loc = _load_local()
+    before = len(loc.get("library", []))
+    loc["library"] = [e for e in loc.get("library", []) if e["id"] != a.id]
+    base_ids = {e["id"] for e in json.loads((SKILL_DIR / "sources.json").read_text(encoding="utf-8"))["library"]}
+    if a.id in base_ids and a.id not in loc.get("disabled", []):
+        loc.setdefault("disabled", []).append(a.id)
+    elif len(loc["library"]) == before:
+        fail(f"없는 저장소: {a.id}")
+    _save_local(loc)
+    out(f"✓ {a.id} 를 목록에서 뺐습니다. 색인에서 빠지려면 sync를 실행하세요 (받아 둔 폴더는 남아 있음).")
+
+def cmd_source_restore(a):
+    loc = _load_local()
+    if a.id not in loc.get("disabled", []):
+        fail(f"꺼 둔 저장소가 아닙니다: {a.id}")
+    loc["disabled"] = [x for x in loc["disabled"] if x != a.id]
+    _save_local(loc)
+    out(f"✓ {a.id} 를 다시 켰습니다. sync를 실행하세요.")
+
+def main():
+    ap = argparse.ArgumentParser(description="skill-picker 도우미")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("status"); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_status)
+    s = sub.add_parser("setup"); s.add_argument("--library"); s.add_argument("--force", action="store_true"); s.set_defaults(f=cmd_setup)
+    s = sub.add_parser("sync"); s.add_argument("--force", action="store_true"); s.set_defaults(f=cmd_sync)
+    s = sub.add_parser("index"); s.set_defaults(f=lambda a: out(f"색인 {len(build_index(load_state()))}개"))
+    s = sub.add_parser("find"); s.add_argument("words", nargs="+"); s.add_argument("--limit", type=int, default=10)
+    s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_find)
+    for name, fn in (("show", cmd_show), ("used", cmd_used)):
+        s = sub.add_parser(name); s.add_argument("id"); s.set_defaults(f=fn)
+    s = sub.add_parser("promote"); s.add_argument("id"); s.add_argument("--force", action="store_true"); s.set_defaults(f=cmd_promote)
+    pr = sub.add_parser("procedural").add_subparsers(dest="pcmd", required=True)
+    s = pr.add_parser("list"); s.set_defaults(f=cmd_proc_list)
+    s = pr.add_parser("status"); s.set_defaults(f=lambda a: out(json.dumps({k: load_state()[k] for k in ("procedural", "procedural_pending", "procedural_info")}, ensure_ascii=False)))
+    for name, fn in (("install", cmd_proc_install), ("switch", cmd_proc_switch)):
+        s = pr.add_parser(name); s.add_argument("id"); s.add_argument("--project"); s.add_argument("--yes", action="store_true")
+        s.add_argument("--no-setup", action="store_true"); s.add_argument("--dry-run", action="store_true"); s.set_defaults(f=fn)
+    s = pr.add_parser("confirm"); s.add_argument("id"); s.set_defaults(f=cmd_proc_confirm)
+    s = pr.add_parser("remove"); s.add_argument("--purge", action="store_true"); s.add_argument("--dry-run", action="store_true"); s.set_defaults(f=cmd_proc_remove)
+    so = sub.add_parser("source").add_subparsers(dest="scmd", required=True)
+    s = so.add_parser("list"); s.set_defaults(f=cmd_source_list)
+    s = so.add_parser("add"); s.add_argument("id"); s.add_argument("repo"); s.add_argument("--include"); s.add_argument("--name")
+    s.add_argument("--kind"); s.add_argument("--good-for", dest="good_for"); s.set_defaults(f=cmd_source_add)
+    s = so.add_parser("remove"); s.add_argument("id"); s.set_defaults(f=cmd_source_remove)
+    s = so.add_parser("restore"); s.add_argument("id"); s.set_defaults(f=cmd_source_restore)
+    a = ap.parse_args()
+    a.f(a)
+
+if __name__ == "__main__":
+    main()

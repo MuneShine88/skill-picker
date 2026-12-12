@@ -1,0 +1,175 @@
+{
+ "_설명": "위에서부터 순서대로 받습니다. 저장소를 더하려면 library 목록에 항목 하나를 추가하세요. include는 받아서 남길 폴더(비우면 전체), workflow_skills는 다른 절차형을 골랐을 때 숨길 흐름 스킬, pin에 커밋을 적으면 그 커밋으로 고정하고 최신 확인에서 뺍니다. 내가 추가한 저장소는 ~/.claude/skill-picker/sources.local.json에 따로 저장되어 플러그인 업데이트 때 지워지지 않습니다(sp.py source add/remove).",
+ "library": [
+  {
+   "id": "matt",
+   "name": "Matt Pocock skills",
+   "repo": "https://github.com/mattpocock/skills",
+   "include": [],
+   "kind": "골라쓰기형",
+   "good_for": "매일 하는 작은 작업: grill-me, to-spec, tdd, handoff"
+  },
+  {
+   "id": "addy",
+   "name": "Addy Osmani agent-skills",
+   "repo": "https://github.com/addyosmani/agent-skills",
+   "include": [],
+   "kind": "골라쓰기형",
+   "good_for": "기능 하나를 스펙부터 출시까지, 안전장치(반박표·증거)가 충실"
+  },
+  {
+   "id": "pstack",
+   "name": "pstack",
+   "repo": "https://github.com/cursor/plugins",
+   "include": [
+    "pstack"
+   ],
+   "kind": "골라쓰기형",
+   "good_for": "설계안 비교, 교차 리뷰, 실행 증거, 코드로 증명"
+  },
+  {
+   "id": "superpowers-text",
+   "name": "Superpowers (본문만)",
+   "repo": "https://github.com/obra/superpowers",
+   "include": [
+    "skills",
+    "agents"
+   ],
+   "kind": "골라쓰기형",
+   "good_for": "디버깅·검증·리뷰 받기 같은 도구성 스킬",
+   "workflow_of": "superpowers",
+   "workflow_skills": [
+    "using-superpowers",
+    "brainstorming",
+    "writing-plans",
+    "executing-plans",
+    "subagent-driven-development",
+    "finishing-a-development-branch",
+    "using-git-worktrees",
+    "dispatching-parallel-agents"
+   ]
+  },
+  {
+   "id": "emil",
+   "name": "Emil Kowalski skills",
+   "repo": "https://github.com/emilkowalski/skills",
+   "include": [],
+   "kind": "UI 보조",
+   "good_for": "애니메이션 넣기·검토, break-ui로 최악 데이터 시험"
+  },
+  {
+   "id": "impeccable",
+   "name": "Impeccable",
+   "repo": "https://github.com/pbakaus/impeccable",
+   "include": [
+    "plugin"
+   ],
+   "kind": "UI",
+   "good_for": "화면 스펙, 디자인 감사(/impeccable audit), 다듬기"
+  },
+  {
+   "id": "adc",
+   "name": "ai-design-components",
+   "repo": "https://github.com/ancoleman/ai-design-components",
+   "include": [
+    "skills",
+    ".claude-commands"
+   ],
+   "kind": "UI",
+   "good_for": "데이터별 화면 형태(표·차트·폼) 결정과 조립"
+  },
+  {
+   "id": "archify",
+   "name": "Archify",
+   "repo": "https://github.com/tt-a1i/archify",
+   "include": [
+    "archify"
+   ],
+   "kind": "코드 보조",
+   "good_for": "코드 구조를 그림 문서로"
+  },
+  {
+   "id": "playground",
+   "name": "Playground (Anthropic 공식)",
+   "repo": "https://github.com/anthropics/claude-plugins-official",
+   "include": [
+    "plugins/playground"
+   ],
+   "kind": "UI·검토",
+   "good_for": "브라우저에서 컨트롤을 직접 움직여 디자인·데이터·개념을 고르고, 결과를 프롬프트로 복사해 반영"
+  },
+  {
+   "id": "effective-html",
+   "name": "effective-html (html-plan 등)",
+   "repo": "https://github.com/plannotator/effective-html",
+   "include": [
+    "skills"
+   ],
+   "kind": "계획·문서",
+   "good_for": "복잡한 개발 계획을 HTML 페이지로 시각화(html-plan), 다이어그램·와이어프레임·원페이저"
+  },
+  {
+   "id": "karpathy",
+   "name": "Karpathy 가이드라인",
+   "repo": "https://github.com/forrestchang/andrej-karpathy-skills",
+   "include": [
+    "skills",
+    "CLAUDE.md"
+   ],
+   "kind": "원칙",
+   "good_for": "코딩 4원칙: 먼저 생각하기 · 단순하게 · 필요한 곳만 수정 · 검증 가능한 목표"
+  },
+  {
+   "id": "autoresearch",
+   "name": "AutoResearch",
+   "repo": "https://github.com/uditgoenka/autoresearch",
+   "include": [
+    "claude-plugin"
+   ],
+   "kind": "자동 개선 루프",
+   "good_for": "수정 → 평가 → 유지/버림을 반복해 결과물을 스스로 개선 (목표·지표·반복 상한 필요)"
+  }
+ ],
+ "procedural": [
+  {
+   "id": "superpowers",
+   "name": "Superpowers",
+   "repo": "https://github.com/obra/superpowers",
+   "method": "plugin",
+   "plugin": "superpowers@claude-plugins-official",
+   "good_for": "큰 덩어리를 통째로 맡김: 질문 → 설계 → 계획 → 서브에이전트 구현 → 리뷰를 알아서 이어 감",
+   "changes": "세션 시작 hook이 매 대화 처음에 '스킬부터 확인'을 넣습니다. 다른 절차형과 같이 쓰면 부딪힙니다.",
+   "needs": "없음"
+  },
+  {
+   "id": "gstack",
+   "name": "gstack",
+   "repo": "https://github.com/garrytan/gstack",
+   "method": "clone_setup",
+   "target": "~/.claude/skills/gstack",
+   "good_for": "제품 단위: /office-hours 기획 → 설계 리뷰 → 실제 브라우저 QA → 출시",
+   "changes": "./setup이 ~/.claude/settings.json에 전역 hook(Bash 실행 전 검사, 작업 끝 Stop)을 켜고, ~/.claude/skills에 gstack 스킬 연결을 만들고, 브라우저 도구를 빌드합니다. 다른 절차형과 같이 쓰면 부딪힙니다.",
+   "needs": "Bun 1.3.3+, Windows는 Node.js와 Git Bash"
+  },
+  {
+   "id": "speckit",
+   "name": "Spec Kit",
+   "repo": "https://github.com/github/spec-kit",
+   "method": "speckit",
+   "tool": "specify-cli",
+   "good_for": "스펙부터 확정하는 큰 기능: /speckit.specify → plan → tasks → implement, 문서끼리 대조",
+   "changes": "프로젝트마다 .specify/ 폴더와 /speckit.* 명령이 생깁니다. hook은 없습니다.",
+   "needs": "uv, 처음 한 번 PyPI 접근"
+  },
+  {
+   "id": "featuredev",
+   "name": "Feature Dev",
+   "repo": "https://github.com/anthropics/claude-plugins-official",
+   "method": "plugin",
+   "plugin": "feature-dev@claude-plugins-official",
+   "good_for": "기존 코드에 기능 하나 추가: 탐색 → 질문 → 설계안 3개 → 구현 → 리뷰 3명 (Anthropic 공식)",
+   "changes": "/feature-dev 명령과 읽기 전용 에이전트 3종이 생깁니다. hook은 없습니다.",
+   "needs": "없음"
+  }
+ ]
+}
