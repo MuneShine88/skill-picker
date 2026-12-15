@@ -15,6 +15,7 @@ Windows · macOS · Linux 공통, 표준 라이브러리만 사용.
   python3 sp.py procedural remove [--purge] [--dry-run]
   python3 sp.py procedural switch <id> [...]
   python3 sp.py source list | add <id> <repo> [--include a,b] | remove <id> | restore <id>
+  python3 sp.py addon list | install <id> | skip <id> | confirm <id> | remove <id>
 """
 import argparse, json, math, os, re, shutil, stat, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
@@ -30,6 +31,7 @@ LOCAL_SOURCES = STATE_DIR / "sources.local.json"   # 사용자가 더한 저장�
 
 def load_sources():
     base = json.loads((SKILL_DIR / "sources.json").read_text(encoding="utf-8"))
+    base.setdefault("builtin", []); base.setdefault("addons", [])
     if LOCAL_SOURCES.exists():
         loc = json.loads(LOCAL_SOURCES.read_text(encoding="utf-8"))
         off = set(loc.get("disabled", []))
@@ -66,7 +68,7 @@ def expand(p):
 def load_state():
     st = json.loads(STATE_FILE.read_text(encoding="utf-8")) if STATE_FILE.exists() else {}
     for k, v in {"setup_done": False, "library": None, "sources": {}, "procedural": None, "procedural_info": {},
-                 "procedural_pending": None, "usage": {}, "promoted": {}, "last_sync": None}.items():
+                 "procedural_pending": None, "usage": {}, "promoted": {}, "last_sync": None, "addons": {}}.items():
         st.setdefault(k, v)
     return st
 
@@ -236,11 +238,24 @@ def plugin_hooks(d, base):
             return False
         d = d.parent
 
+MCP_RE = re.compile(r"mcp__[a-z0-9_-]+|\b[A-Z][A-Za-z]+ MCP\b|\bMCP (server|tool)s?\b")
+
+def needs_mcp(text):
+    """본문이 특정 MCP 도구에 기대는지 대략 판단 (도구 이름 mcp__…, 'Stitch MCP', 'MCP server/tool')."""
+    return bool(MCP_RE.search(text))
+
 def build_index(st):
     lib = lib_path(st); items = []
     for src in SOURCES["library"]:
         base = lib / src["id"]
         if not base.exists():
+            continue
+        if src.get("catalog"):
+            fname = src["catalog"]; entries = sorted(p.parent.name for p in base.rglob(fname) if ".git" not in p.parts)
+            items.append({"id": f"{src['id']}/catalog", "name": src["name"], "pack": src["id"], "type": "catalog",
+                          "path": src["id"], "description": (src.get("good_for", "") + " 목록: " + ", ".join(entries))[:3000],
+                          "entries": entries, "file": fname, "manual_only": False, "hooks": False, "scripts": False,
+                          "mcp": False, "args": False, "workflow_of": None, "chars": 0})
             continue
         wf = set(src.get("workflow_skills") or []); skill_dirs = set()
         for root, dirs, files in os.walk(base):
@@ -256,7 +271,7 @@ def build_index(st):
                               "manual_only": fm.get("disable-model-invocation", "").lower() == "true",
                               "hooks": bool(re.search(r"^hooks:", fm_text, re.M)) or plugin_hooks(d, base),
                               "scripts": any((d / x).is_dir() for x in ("scripts", "bin")),
-                              "args": "$ARGUMENTS" in text,
+                              "args": "$ARGUMENTS" in text, "mcp": needs_mcp(text),
                               "workflow_of": src.get("workflow_of") if (d.name in wf or name in wf) else None,
                               "chars": len(text)})
         for root, dirs, files in os.walk(base):
@@ -279,7 +294,12 @@ def build_index(st):
                               "type": kind, "path": (r / f).relative_to(lib).as_posix(),
                               "description": re.sub(r"\s+", " ", fm.get("description", ""))[:400],
                               "manual_only": False, "hooks": False, "scripts": False, "args": "$ARGUMENTS" in text,
-                              "workflow_of": None, "chars": len(text)})
+                              "mcp": needs_mcp(text), "workflow_of": None, "chars": len(text)})
+    for b in SOURCES["builtin"]:
+        items.append({"id": f"builtin/{b['id']}", "name": b["command"].lstrip("/"), "pack": "builtin", "type": "builtin",
+                      "path": "", "description": b["good_for"] + " | " + b.get("keywords", ""), "command": b["command"],
+                      "alias": b.get("alias"), "manual_only": False, "hooks": False, "scripts": False, "mcp": False,
+                      "args": False, "workflow_of": None, "chars": 0})
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     INDEX_FILE.write_text(json.dumps({"built": time.strftime("%Y-%m-%d %H:%M"), "library": str(lib), "items": items},
                                      ensure_ascii=False), encoding="utf-8")
@@ -289,6 +309,8 @@ def load_index():
     return json.loads(INDEX_FILE.read_text(encoding="utf-8"))["items"] if INDEX_FILE.exists() else []
 
 def install_mark(it, st):
+    if it["type"] == "builtin":
+        return "builtin"
     if it["type"] != "skill":
         return None
     if st.get("procedural") == "superpowers" and it["pack"] == "superpowers-text":
@@ -307,12 +329,15 @@ def cmd_status(a):
     if a.json:
         out(json.dumps({"setup_done": st["setup_done"], "library": str(lib_path(st)), "procedural": st["procedural"],
                         "procedural_pending": st["procedural_pending"], "last_sync": st["last_sync"],
-                        "fetched": sorted(st["sources"]), "index_items": len(load_index()), "tools": tools},
+                        "fetched": sorted(st["sources"]), "index_items": len(load_index()), "tools": tools,
+                        "addons_undecided": [x["id"] for x in SOURCES["addons"] if not st["addons"].get(x["id"])]},
                        ensure_ascii=False)); return
     out(f"준비 완료: {'예' if st['setup_done'] else '아니오 → /skill-picker 로 준비를 시작하세요'}")
     out(f"라이브러리: {lib_path(st)}  (색인 {len(load_index())}개)")
     out(f"절차형: {st['procedural'] or '없음'}" + (f"  (수동 설치 대기: {st['procedural_pending']})" if st["procedural_pending"] else ""))
     out(f"마지막 최신 확인: {st['last_sync'] or '-'}")
+    if SOURCES["addons"]:
+        out("별도 플러그인: " + ", ".join(f"{x['id']}({st['addons'].get(x['id']) or '아직 안 물음'})" for x in SOURCES["addons"]))
     for s in SOURCES["library"]:
         r = st["sources"].get(s["id"]) or {}
         out(f"  {s['id']:18} {r.get('commit', '')[:10] or '받지 않음':12} {r.get('date', '')}" + (" (고정)" if s.get("pin") else ""))
@@ -457,8 +482,10 @@ def cmd_find(a):
     res.sort(key=lambda x: (-x[0], x[1]["chars"]))
     rows = []
     for sc, it in res[: a.limit]:
-        flags = [f for f, on in (("직접호출용", it["manual_only"]), ("hook", it["hooks"]), ("스크립트", it["scripts"])) if on]
-        rows.append({"id": it["id"], "type": it["type"], "desc": it["description"][:160],
+        flags = [f for f, on in (("직접호출용", it["manual_only"]), ("hook", it["hooks"]), ("스크립트", it["scripts"]),
+                                 ("MCP 사용", it.get("mcp"))) if on]
+        desc = it["description"].split(" | ")[0] if it["type"] == "builtin" else it["description"]
+        rows.append({"id": it["id"], "type": it["type"], "desc": desc[:160],
                      "installed": install_mark(it, st), "flags": flags})
     if not rows:
         out("맞는 스킬을 못 찾았습니다. 다른 영어 키워드로 다시 찾아보세요."); return
@@ -480,6 +507,18 @@ def cmd_show(a):
     st = load_state(); it = find_item(a.id)
     if not it:
         fail(f"없음: {a.id} (find로 정확한 id를 확인하세요)", 2)
+    if it["type"] == "builtin":
+        out(f"Claude Code 기본 명령: {it['command']}" + (f" (= {it['alias']})" if it.get("alias") else ""))
+        out("설치 불필요. Skill 도구로 부르거나, 사용자에게 명령을 그대로 입력하라고 안내하세요.")
+        out("Claude Code 버전에 따라 없을 수 있습니다. 없으면 사용자에게 Claude Code 업데이트를 권하세요.")
+        out("용도: " + it["description"].split(" | ")[0]); return
+    if it["type"] == "catalog":
+        base = lib_path(st) / it["path"]
+        out(f"모음 폴더: {base}")
+        out(f"각 항목 파일: {base}/<이름>/{it['file']}  (하위 폴더 구조는 저장소에 따라 다를 수 있으니 못 찾으면 폴더 안을 검색)")
+        out(f"항목 {len(it['entries'])}개: " + ", ".join(it["entries"]))
+        out("쓰는 법: 사용자가 고른 항목의 파일을 Read로 읽고, 프로젝트 루트에 복사(예: DESIGN.md)해 기준으로 삼습니다.")
+        return
     p = lib_path(st) / it["path"]
     out(f"파일: {p}")
     out(f"폴더: {p.parent}  ← 스킬 안의 상대 경로(references/, scripts/)는 이 폴더 기준")
@@ -497,6 +536,8 @@ def cmd_show(a):
         notes.append("스크립트는 위 폴더 기준 경로로 실행하세요.")
     if it["workflow_of"]:
         notes.append(f"{it['workflow_of']} 흐름 스킬입니다.")
+    if it.get("mcp"):
+        notes.append("이 스킬은 특정 MCP 서버의 도구를 씁니다. 그 MCP가 연결돼 있지 않으면 해당 단계는 못 하니, 시작 전에 사용자에게 알리세요.")
     out(f"크기: {it['chars']:,}자" + ("  → 길어서 skill-runner 에이전트에 맡기는 편이 메인 대화 토큰을 아낍니다" if it["chars"] > 15000 else ""))
     for n in notes:
         out("주의: " + n)
@@ -806,6 +847,58 @@ def cmd_source_restore(a):
     _save_local(loc)
     out(f"✓ {a.id} 를 다시 켰습니다. sync를 실행하세요.")
 
+# ---------- 명령: 별도 플러그인(add-on) — 준비 때 Y/N으로만 묻는다 ----------
+def addon_src(aid):
+    a = next((x for x in SOURCES["addons"] if x["id"] == aid), None)
+    if not a:
+        fail(f"없는 add-on: {aid} (addon list로 확인)", 2)
+    return a
+
+def cmd_addon_list(a):
+    st = load_state()
+    if a.json:
+        out(json.dumps([dict(x, state=st["addons"].get(x["id"])) for x in SOURCES["addons"]], ensure_ascii=False)); return
+    for x in SOURCES["addons"]:
+        out(f"- {x['id']} [{st['addons'].get(x['id']) or '아직 안 물음'}] {x['good_for']}")
+        out(f"    추천: {x['recommend_if']} · 비추천: {x['skip_if']}")
+        out(f"    바뀌는 것: {x['changes']} · 라이선스: {x['license']}")
+
+def cmd_addon_install(a):
+    st = load_state(); x = addon_src(a.id); name = x["plugin"].split("@")[0]
+    cmds = [["claude", "plugin", "marketplace", "add", x["marketplace"]], ["claude", "plugin", "install", x["plugin"]]]
+    if not have("claude"):
+        st["addons"][x["id"]] = "pending"; save_state(st)
+        out("claude 명령이 없어 자동 설치를 못 했습니다. Claude Code에서 입력한 뒤 'addon confirm " + x["id"] + "':\n"
+            f"  /plugin marketplace add {x['marketplace']}\n  /plugin install {x['plugin']}"); return
+    for c in cmds:
+        code, so, se = run(c, timeout=600)
+        if code != 0 and "already" not in (so + se).lower():
+            st["addons"][x["id"]] = "pending"; save_state(st)
+            out(f"자동 설치 실패({last_line(se or so)[:160]}). Claude Code에서 '/plugin marketplace add {x['marketplace']}' 와 "
+                f"'/plugin install {x['plugin']}' 를 입력한 뒤 'addon confirm {x['id']}'"); return
+    st["addons"][x["id"]] = "installed" if plugin_listed(name) else "pending"; save_state(st)
+    out(f"✓ {x['plugin']} 설치 (새 세션부터 반영). 확인: {x.get('check', '')}" if st["addons"][x["id"]] == "installed"
+        else f"설치 명령은 끝났지만 목록에서 확인되지 않습니다. 확인 후 'addon confirm {x['id']}'")
+
+def cmd_addon_skip(a):
+    st = load_state(); x = addon_src(a.id); st["addons"][x["id"]] = "skipped"; save_state(st)
+    out(f"✓ {x['id']} 설치 안 함으로 기록. 나중에 'addon install {x['id']}'로 설치할 수 있습니다.")
+
+def cmd_addon_confirm(a):
+    st = load_state(); x = addon_src(a.id)
+    if have("claude") and not plugin_listed(x["plugin"].split("@")[0]):
+        fail("아직 플러그인 목록에 보이지 않습니다. 설치를 마친 뒤 다시 실행하세요.")
+    st["addons"][x["id"]] = "installed"; save_state(st); out(f"✓ {x['id']} 설치 기록")
+
+def cmd_addon_remove(a):
+    st = load_state(); x = addon_src(a.id)
+    if have("claude"):
+        code, so, se = run(["claude", "plugin", "uninstall", x["plugin"]], timeout=300)
+        out(("✓ 제거: " if code == 0 else "제거 명령 실패 → Claude Code에서 '/plugin uninstall " + x["plugin"] + "': ") + last_line(so or se)[:160])
+    else:
+        out(f"Claude Code에서 '/plugin uninstall {x['plugin']}' 를 입력하세요.")
+    st["addons"][x["id"]] = "skipped"; save_state(st)
+
 def main():
     ap = argparse.ArgumentParser(description="skill-picker 도우미")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -832,6 +925,10 @@ def main():
     s.add_argument("--kind"); s.add_argument("--good-for", dest="good_for"); s.set_defaults(f=cmd_source_add)
     s = so.add_parser("remove"); s.add_argument("id"); s.set_defaults(f=cmd_source_remove)
     s = so.add_parser("restore"); s.add_argument("id"); s.set_defaults(f=cmd_source_restore)
+    ad = sub.add_parser("addon").add_subparsers(dest="acmd", required=True)
+    s = ad.add_parser("list"); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_addon_list)
+    for name, fn in (("install", cmd_addon_install), ("skip", cmd_addon_skip), ("confirm", cmd_addon_confirm), ("remove", cmd_addon_remove)):
+        s = ad.add_parser(name); s.add_argument("id"); s.set_defaults(f=fn)
     a = ap.parse_args()
     a.f(a)
 

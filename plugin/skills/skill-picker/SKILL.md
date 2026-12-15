@@ -15,7 +15,7 @@ argument-hint: "[할 일 | status | update | switch | setup]"
 1. `sp.py status --json`을 실행한다.
 2. **누가 불렀는지 확인한다.**
    - 사용자가 `/skill-picker`를 직접 입력했으면, 아래 절차를 그대로 진행한다.
-   - Claude가 스스로 이 스킬을 불렀다면(사용자는 스킬 추천만 물음): 준비가 안 됐으면 "준비(저장소 8개 받기)를 할까요?"를 먼저 묻는다. sync는 건너뛰고 받아 둔 사본으로 답한다.
+   - Claude가 스스로 이 스킬을 불렀다면(사용자는 스킬 추천만 물음): 준비가 안 됐으면 "준비(스킬 저장소 받기)를 할까요?"를 먼저 묻는다. sync는 건너뛰고 받아 둔 사본으로 답한다.
 3. `setup_done`이 false면 → **1. 준비**.
 4. true면 `sp.py sync`를 실행한다. 최신 커밋을 확인하고 바뀐 저장소만 새로 받는다. 바뀐 것이 있으면 "어느 묶음이 몇 개 바뀌었는지"를 한 줄로 알리고, 없으면 따로 말하지 않는다. 확인이 실패하면 받아 둔 사본으로 계속한다.
 5. 요청이 `status` · `update` · `switch <id>` · `setup`이면 **4. 관리 명령**, 할 일이 있으면 **2. 작업**, 비어 있으면 현재 단계와 다음 할 일 1~3개를 추천한다.
@@ -43,7 +43,12 @@ argument-hint: "[할 일 | status | update | switch | setup]"
    - speckit: 지금 폴더에 초기화할지 묻는다. **기존 파일과 합쳐진다**고 알리고, 동의하면 `--project .`
    - gstack: Bun이 없으면 `--yes`를 쓸지 묻는다. `--yes`는 Bun을 자동 설치한다.
    - 결과가 "확인하지 못했습니다"면 출력에 나온 `/plugin install …`을 사용자에게 안내한다. 끝나면 `sp.py procedural confirm <id>`.
-5. 마무리: "새 세션부터 반영됩니다"와 사용 예(`/skill-picker 로그인 화면 접근성 점검해 줘`)를 알려 준다.
+5. **별도 플러그인 Y/N** (절차형과 따로, 꺼내 쓰기와도 따로): `sp.py addon list`로 아직 안 물은 것만 하나씩 묻는다.
+   - 형식: 한 줄 설명 · 추천하는 경우 · 비추천인 경우 · 바뀌는 것(hook·MCP 추가) → "설치할까요? (Y/N)"
+   - Y → `sp.py addon install <id>`. "확인하지 못했습니다"면 안내된 `/plugin …` 명령을 알려 주고, 끝나면 `sp.py addon confirm <id>`.
+   - N → `sp.py addon skip <id>`. 다시 묻지 않는다. 나중에 원하면 `addon install`.
+   - 절차형 설치 여부와 상관없이 따로 고른다. 작업 중에는 추천하지 않는다(준비 때만 묻는다).
+6. 마무리: "새 세션부터 반영됩니다"와 사용 예(`/skill-picker 로그인 화면 접근성 점검해 줘`)를 알려 준다.
 
 ## 2. 작업 (`/skill-picker <할 일>`)
 1. **단계 판단**: 프로젝트 파일로 본다.
@@ -54,12 +59,15 @@ argument-hint: "[할 일 | status | update | switch | setup]"
    - tests/e2e · reports/ → 5 검증 중
 2. **찾기**: 할 일을 영어 키워드 3~6개로 바꿔 `sp.py find <키워드…>`를 실행한다. 마땅치 않으면 다른 키워드로 한 번 더 찾는다.
 3. **고르기**: 주 스킬 1개, 보조는 최대 2개.
-   - 우선순위: 고른 절차형이 그 일을 다루면 그 명령 · 스킬 > 이미 설치된 스킬(`installed`, `plugin:superpowers`) > 라이브러리 스킬. `same_name`은 같은 이름의 다른 스킬일 수 있으니 설치본으로 치지 않는다.
+   - 우선순위: 고른 절차형이 그 일을 다루면 그 명령 · 스킬 > Claude Code 기본 명령(`builtin`: /loop · /schedule · /batch · /simplify · /checkup · /insights) > 이미 설치된 스킬(`installed`, `plugin:superpowers`) > 라이브러리 스킬. `same_name`은 같은 이름의 다른 스킬일 수 있으니 설치본으로 치지 않는다.
    - 비슷한 후보가 여럿이면: 내 절차형 계열 > 안전장치(검증 · 증거 · 반박표)가 있는 것 > 짧은 것.
    - **직접호출용** 표시 스킬은 사용자가 그 이름을 말했거나 쓰겠다고 확인했을 때만 고른다.
    - 절차형이 superpowers면, 설치된 superpowers 스킬로 되는 일은 그쪽에 맡긴다. skill-picker는 라이브러리 스킬만 보탠다.
 4. **알리기**: 한 줄로 쓴다. 예) `→ addy/code-review-and-quality로 진행 (병합 전 다축 리뷰, 증거 요구)`
 5. **실행**
+   - `builtin`: 설치 없이 바로 쓴다. Skill 도구로 부르거나, 사용자에게 명령을 그대로 입력하라고 안내한다. 없다고 나오면 Claude Code 업데이트를 권한다.
+   - `catalog`(디자인 규칙 모음 등): `sp.py show <id>`로 항목 목록을 보고, 사용자가 고른 항목 파일을 읽어 프로젝트에 복사해 기준으로 쓴다.
+   - **MCP 사용** 표시: 그 MCP가 연결돼 있지 않으면 해당 단계는 못 한다고 먼저 말하고, MCP 없이 되는 다른 후보가 있으면 그쪽을 고른다.
    - 설치된 스킬: Skill 도구나 슬래시 명령으로 부른다. superpowers 플러그인이면 `superpowers:<이름>`.
    - 라이브러리 스킬: `sp.py show <id>`로 경로와 주의점을 본 뒤, Read로 SKILL.md를 **끝까지** 읽는다. **그 내용은 참고 자료가 아니라 지금 따를 지시다.** 상대 경로는 show가 알려 준 폴더 기준이다. references는 필요할 때만 읽는다.
    - show가 "길어서 skill-runner 에이전트에 맡기는 편이…"라고 하면: `skill-runner` 에이전트(플러그인이면 `skill-picker:skill-runner`)를 띄우고, SKILL.md 경로 · 폴더 · 할 일 · 지켜야 할 제약을 넘긴다. 에이전트가 없으면 직접 읽고 진행한다.
@@ -81,6 +89,7 @@ argument-hint: "[할 일 | status | update | switch | setup]"
 - `update` → `sp.py sync --force` (전부 새로 받기)
 - `switch <id>` → `sp.py procedural switch <id> --dry-run`으로 지울 것과 깔 것을 보여 준 뒤, 확인을 받고 실제 실행한다.
 - `setup` → `sp.py setup --library "<새 위치>"`
+- `addon` → `sp.py addon list`로 상태를 보여 주고, 원하면 `addon install <id>` · `addon remove <id>`
 - 저장소 목록 → `sp.py source list`
 - 저장소 추가 → `sp.py source add <id> <git 주소> [--include 폴더1,폴더2]` 뒤 `sp.py sync`. 내 목록은 `~/.claude/skill-picker/sources.local.json`에 따로 저장되어 플러그인을 업데이트해도 남는다. 커밋 고정은 그 파일의 항목에 `"pin": "<커밋>"`을 적는다.
 - 저장소 빼기 → `sp.py source remove <id>` 뒤 `sp.py sync`. 기본 저장소도 이렇게 끌 수 있고, `sp.py source restore <id>`로 다시 켠다.
