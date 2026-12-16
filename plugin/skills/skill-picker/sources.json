@@ -18,14 +18,13 @@
    "good_for": "기능 하나를 스펙부터 출시까지, 안전장치(반박표·증거)가 충실"
   },
   {
-   "id": "pstack",
-   "name": "pstack",
+   "id": "cursor",
+   "name": "Cursor 플러그인 모음 (pstack 포함)",
    "repo": "https://github.com/cursor/plugins",
-   "include": [
-    "pstack"
-   ],
-   "kind": "골라쓰기형",
-   "good_for": "설계안 비교, 교차 리뷰, 실행 증거, 코드로 증명"
+   "include": [],
+   "kind": "묶음 모음",
+   "good_for": "pstack(제품 개발 흐름) + harness·cursor-team-kit·dyl-stack·ralph-loop 등 Cursor 공식 플러그인 저장소의 스킬 전체",
+   "weight": 0.8
   },
   {
    "id": "superpowers-text",
@@ -81,14 +80,19 @@
    "good_for": "코드 구조를 그림 문서로"
   },
   {
-   "id": "playground",
-   "name": "Playground (Anthropic 공식)",
+   "id": "claude-official",
+   "name": "Anthropic 공식 플러그인 모음 (Playground 포함)",
    "repo": "https://github.com/anthropics/claude-plugins-official",
    "include": [
-    "plugins/playground"
+    "plugins",
+    "external_plugins"
    ],
-   "kind": "UI·검토",
-   "good_for": "브라우저에서 컨트롤을 직접 움직여 디자인·데이터·개념을 고르고, 결과를 프롬프트로 복사해 반영"
+   "kind": "묶음 모음",
+   "good_for": "Playground·frontend-design·code-review 등 Anthropic 공식 마켓플레이스 플러그인의 스킬·에이전트·명령 전체 (Feature Dev는 절차형이라 제외)",
+   "exclude": [
+    "plugins/feature-dev"
+   ],
+   "weight": 0.8
   },
   {
    "id": "effective-html",
