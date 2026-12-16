@@ -326,7 +326,8 @@ def _walk(base, src):
                     continue
                 dirs[:] = []
                 files = [f for f in files if f in inc]
-            dirs[:] = [d for d in dirs if d not in SKIP_DIRS and not _excluded(r / d, base, src)]
+            dirs[:] = [d for d in dirs if d not in SKIP_DIRS and not _excluded(r / d, base, src)
+                       and (not d.startswith(".") or d in inc)]       # .opencode 같은 다른 도구용 복제본은 건너뜀
             yield root, dirs, files
 
 GENERIC_DIRS = {"plugins", "external_plugins", "skills", "agents", "commands", ".claude-commands", "plugin", "claude-plugin"}
@@ -372,7 +373,7 @@ def build_index(st):
                 text = (d / "SKILL.md").read_text(encoding="utf-8", errors="ignore")
                 fm, fm_text = frontmatter(text)
                 name = fm.get("name") or d.name
-                sid = uniq_id(f"{src['id']}/{d.name}", d, base, seen_ids)
+                sid = uniq_id(f"{src['id']}/{src['id'] if d == base else d.name}", d, base, seen_ids)
                 items.append({"id": sid, "name": name, "pack": src["id"], "type": "skill",
                               "path": rel(d / "SKILL.md"),
                               "description": re.sub(r"\s+", " ", fm.get("description", ""))[:400],
