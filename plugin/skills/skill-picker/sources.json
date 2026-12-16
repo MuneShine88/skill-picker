@@ -50,14 +50,6 @@
    ]
   },
   {
-   "id": "emil",
-   "name": "Emil Kowalski skills",
-   "repo": "https://github.com/emilkowalski/skills",
-   "include": [],
-   "kind": "UI 보조",
-   "good_for": "애니메이션 넣기·검토, break-ui로 최악 데이터 시험"
-  },
-  {
    "id": "impeccable",
    "name": "Impeccable",
    "repo": "https://github.com/pbakaus/impeccable",

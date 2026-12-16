@@ -1,6 +1,6 @@
 {
   "name": "skill-picker",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "흩어진 스킬 저장소를 미리 받아 두고, 할 일에 맞는 스킬을 찾아 꺼내 쓰게 하는 라우터. 절차형 플러그인은 하나만 골라 설치해 충돌을 막는다.",
   "author": { "name": "MuneShine88" },
   "repository": "https://github.com/MuneShine88/skill-picker",

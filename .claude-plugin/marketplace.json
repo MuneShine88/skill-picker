@@ -9,7 +9,7 @@
       "name": "skill-picker",
       "source": "./plugin",
       "description": "할 일에 맞는 스킬을 찾아 꺼내 쓰는 라우터 (훅 없음)",
-      "version": "2.2.0"
+      "version": "2.2.1"
     }
   ]
 }

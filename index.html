@@ -1422,6 +1422,7 @@ Task { id, title, assignee: string | null, dueDate?: string }</pre></details>
     <p class="lead"><b>skill-picker 플러그인</b>을 뼈대 단계에 넣었습니다. 이 선택판의 스킬 저장소들을 미리 받아 두고, <code>/skill-picker &lt;할 일&gt;</code>로 맞는 스킬을 찾아 씁니다. 절차형은 하나만 설치하고, context-mode는 준비 때 Y/N으로만 묻습니다.</p>
     <p class="lead"><b>추가한 스킬</b>: Karpathy guidelines · context-mode(뼈대), html-plan · diagram-design(설계 코드), Stitch 스킬 · awesome-design-md(설계 UI), Playground · Apple Design(HIG)(다듬기 UI), AutoResearch(검증 코드).</p>
     <p class="lead"><b>Claude Code 내장 명령</b> /batch(구현), /loop · /schedule · /checkup · /insights(확장)를 넣었습니다. 설치가 필요 없습니다. 빠른 찾기에도 16개 상황을 추가했습니다.</p>
+    <p class="lead"><b>Emil Kowalski skills</b>를 뺐습니다(애니메이션·break-ui 항목, 상황 3개, 스킬 묶음 탭의 Emil 묶음). Apple 디자인 리뷰는 Apple Design (HIG)로 합니다.</p>
     <p class="lead"><b>UI Pattern Atlas</b>(사이트 + 읽기 전용 MCP)를 구현 단계 UI 칸에 넣었습니다. skill-picker에서는 context-mode처럼 준비 때 Y/N으로 묻고, 연결돼 있으면 패턴 데모 주소를 브라우저로 띄워 화면을 보며 고릅니다.</p>
   </div>
   <div class="sec-head"><h2>2026-11-07 수정</h2>
@@ -1485,7 +1486,7 @@ Task { id, title, assignee: string | null, dueDate?: string }</pre></details>
     <li>레퍼런스·라이브러리: <a href="https://nicelydone.club/pages/dashboard" target="_blank" rel="noopener">Nicelydone 대시보드</a> · <a href="https://www.saasframe.io/categories/dashboard" target="_blank" rel="noopener">SaaSFrame 대시보드</a> · <a href="https://www.lazyweb.com/compare/mobbin-vs-refero" target="_blank" rel="noopener">Mobbin vs Refero 비교 (경쟁사 작성)</a> · <a href="https://ant.design/docs/react/mcp.md" target="_blank" rel="noopener">Ant Design MCP</a> · <a href="https://mui.com/x/introduction/mcp/" target="_blank" rel="noopener">MUI MCP</a> · <a href="https://adminlte.io/blog/tremor-dashboard-templates/" target="_blank" rel="noopener">Tremor 템플릿 정리</a> · <a href="https://github.com/ihlamury/design-skills" target="_blank" rel="noopener">ihlamury/design-skills</a></li>
     <li>Figma: <a href="https://help.figma.com/hc/en-us/articles/35281350665623-Claude-Code-and-Figma-Set-up-the-MCP-server" target="_blank" rel="noopener">Claude Code와 Figma MCP 설정</a> · <a href="https://help.figma.com/hc/en-us/articles/32132100833559-Guide-to-the-Dev-Mode-MCP-Server" target="_blank" rel="noopener">Figma MCP 서버 가이드</a></li>
     <li>PPT: <a href="https://opendesigner.io/blog/claude-ppt-skills" target="_blank" rel="noopener">Claude PPT skills 정리 (Open Designer)</a> · <a href="https://github.com/anthropics/skills/tree/main/skills/pptx" target="_blank" rel="noopener">anthropics/skills pptx</a> · <a href="https://github.com/zarazhangrui/frontend-slides" target="_blank" rel="noopener">frontend-slides</a> · <a href="https://github.com/hugohe3/ppt-master" target="_blank" rel="noopener">ppt-master</a> · <a href="https://sli.dev/guide/work-with-ai" target="_blank" rel="noopener">Slidev와 AI</a></li>
-    <li>저장소: obra/superpowers · garrytan/gstack · mattpocock/skills · addyosmani/agent-skills · cursor/plugins(pstack) · anthropics/claude-code(feature-dev) · github/spec-kit · anthropics/skills · pbakaus/impeccable · nextlevelbuilder/ui-ux-pro-max-skill · Leonxlnx/taste-skill · Nutlope/hallmark · emilkowalski/skills · heygen-com/hyperframes · nexu-io/open-design</li>
+    <li>저장소: obra/superpowers · garrytan/gstack · mattpocock/skills · addyosmani/agent-skills · cursor/plugins(pstack) · anthropics/claude-code(feature-dev) · github/spec-kit · anthropics/skills · pbakaus/impeccable · nextlevelbuilder/ui-ux-pro-max-skill · Leonxlnx/taste-skill · Nutlope/hallmark · heygen-com/hyperframes · nexu-io/open-design</li>
   </ul>
   <span>워크플로 단계 구성, 같이/따로 구분, 조합 A~D, 지시문 순서, 피해야 할 조합은 위 자료를 바탕으로 한 정리자 의견입니다. 파일 트리의 specs/&lt;기능&gt;/ 아래 구성(spec·plan·research·data-model·contracts·tasks·checklists)과 .specify/memory/constitution.md는 Spec Kit 템플릿에서 확인한 규칙이고, "제안" 표시 파일과 [CODE]/[UI] 태그는 이 정리에서 덧붙인 것입니다.</span>
 </footer>
@@ -1584,7 +1585,6 @@ const STEPS = [
    ["UI Pattern Atlas","ydj515 · 사이트 + MCP","드롭다운·모달·토스트·표 등 UI 패턴을 직접 눌러 보는 데모로 확인하고, React + Tailwind 파일 하나를 복사. 언제 쓰고 피할지·접근성 메모 포함. MCP의 plan_page는 화면 설명을 영역별 패턴 배치로 바꾸고 데모 주소를 함께 줌",["ui-pattern-atlas.pages.dev",{code:"claude mcp add --scope user --transport http ui-pattern-atlas https://ui-pattern-atlas.pages.dev/mcp"}],"free","실행 확인 (MCP 연결)"],
    ["React Bits","reactbits.dev","글자 등장·마우스 배경·3D 카드 등 효과 215개+",[],"free"],
    {grp:"움직임 (선택)"},
-   ["Emil Kowalski skills","emilkowalski","넣을 곳 찾기 → 만들기 → 과한 것 빼기. 실제 사례는 Keyframe Gallery로 지시",["find-animation-opportunities","animate","remove-animations",{code:"npx skills@latest add emilkowalski/skills"}],"free","README 확인"]
   ]}},
  {n:4, t:"검증·다듬기", sum:["실행 확인 + 독립 리뷰 + 명세 대조","디자인 감사 + 접근성"],
   intro:"빌드 성공은 완료가 아닙니다. 영상 예시처럼 화면엔 김대리, 알림은 이과장에게 가는 버그는 앱을 실제로 띄워야 보입니다.",
@@ -1603,11 +1603,10 @@ const STEPS = [
   ]},
   ui:{h:"디자인 다듬기와 검사", io:[["입력","구현 단계 화면"],["결과물","출시 가능한 UI + 검사 결과"]], tools:[
    ["Playground","Anthropic 공식 플러그인","크기·색·여백·모서리를 슬라이더로 직접 조절하는 HTML 페이지를 만들고, 바꾼 값을 프롬프트로 복사해 반영. 데이터 조건·코드 변경 검토에도",["/playground",{code:"/plugin install playground@claude-plugins-official"}],"free","공식 마켓플레이스 폴더 확인"],
-   ["Apple Design (HIG)","dickwu","Apple Human Interface Guidelines 기준으로 iOS·macOS·웹 화면 리뷰: 접근성·글자·색·레이아웃·다크 모드·Liquid Glass. 스크린샷·Figma·코드 모두 가능, Apple 스타일 HTML/CSS 화면도 만듦. 움직임·제스처 쪽은 Emil의 apple-design",["apple-design",{code:"/plugin marketplace add dickwu/apple-design-skill\n/plugin install apple-design@apple-design-skill"}],"free","README 확인 (hook·MCP 없음)"],
+   ["Apple Design (HIG)","dickwu","Apple Human Interface Guidelines 기준으로 iOS·macOS·웹 화면 리뷰: 접근성·글자·색·레이아웃·다크 모드·Liquid Glass. 스크린샷·Figma·코드 모두 가능, Apple 스타일 HTML/CSS 화면도 만듦",["apple-design",{code:"/plugin marketplace add dickwu/apple-design-skill\n/plugin install apple-design@apple-design-skill"}],"free","README 확인 (hook·MCP 없음)"],
    ["Impeccable 명령","추천 조합의 디자인 쪽","critique로 위치 찾기 → bolder/quieter → polish → audit. 자동 검사는 detect",["/impeccable critique","/impeccable bolder","/impeccable quieter","/impeccable polish","/impeccable audit","npx impeccable detect src/"],"free","README 확인"],
    ["Vercel Agent Skills","vercel-labs · 추천 조합의 코드 쪽","web-design-guidelines는 UI 코드의 접근성(WCAG)·포커스·폼 규칙 위반을 파일:줄 단위로 찾고, vercel-react-best-practices는 React·Next.js 성능 규칙을 적용. 디자인 스킬과 역할이 겹치지 않음",["web-design-guidelines","vercel-react-best-practices",{code:"npx skills add https://github.com/vercel-labs/agent-skills --skill web-design-guidelines\nnpx skills add https://github.com/vercel-labs/agent-skills --skill vercel-react-best-practices"}],"free","설치 명령 확인 (skills CLI 기준)","web-design-guidelines는 실행할 때 Vercel이 공개한 최신 규칙을 웹에서 받아 옴"],
    ["Figma MCP (디자인 ↔ 구현 비교)","Figma 공식","디자인 화면 캡처와 실제 구현 화면을 나란히 놓고 어긋난 곳 찾기",["get_screenshot"],"mix"],
-   ["review-animations · break-ui","Emil Kowalski","어색한 움직임 지적 / 긴 이름·빈 데이터 같은 최악 입력으로 깨뜨려 보기",["review-animations","break-ui"],"free"]
   ]}},
  {n:5, t:"확장", opt:true, sum:["경험 축적·팀 맞춤","홍보 영상"],
   intro:"필요할 때만 붙이는 단계입니다.",
@@ -1651,11 +1650,11 @@ const FLOW = [
  {n:3,t:"구현·조합",mode:"따로",gate:"코드는 단위 테스트 통과, UI는 예시 데이터(fixtures)로 모든 상태가 화면에 나온다",
   c:{d:["tasks.md의 [CODE] 작업만","테스트 먼저 → 구현 → 통과"],k:["tdd","subagent-driven-development","/speckit.implement","/batch"],f:["src/lib/","src/api/","tests/unit/"]},
   g:{d:["같이 할 일 없음. 대신 규칙 하나: 계약(contracts/)을 혼자 바꾸지 않기","바꿔야 하면 설계 단계 파일부터 고치고 양쪽에 알리기"],k:[],f:["tasks.md 체크"]},
-  u:{d:["tasks.md의 [UI] 작업만","실제 API 없이 fixtures로 화면 먼저 완성","블록 조합 → 필요하면 움직임"],k:["shadcn MCP","Figma MCP","React Bits","UI Pattern Atlas","animate","assembling-components"],f:["src/components/","src/app/","components.json"]}},
+  u:{d:["tasks.md의 [UI] 작업만","실제 API 없이 fixtures로 화면 먼저 완성","블록 조합 → 필요하면 움직임"],k:["shadcn MCP","Figma MCP","React Bits","UI Pattern Atlas","assembling-components"],f:["src/components/","src/app/","components.json"]}},
  {n:4,t:"검증·다듬기",mode:"각자 검사 → 합쳐서 확인",gate:"spec.md의 모든 수용 기준(AC)이 e2e 테스트로 통과하고, 명세 대조에서 빠진 요구사항이 없다 (Spec Kit이면 /speckit.converge, 아니면 spec.md와 직접 대조)",
   c:{d:["① 코드 리뷰, 보안 점검","① 성능 측정: 목표 숫자와 비교해 병목만 고치기"],k:["/review","interrogate","/feature-dev","verification-before-completion","performance-optimization","/simplify","AutoResearch"],f:["reports/review.md","reports/perf.md"]},
   g:{d:["② 실제 API를 연결해 앱을 띄우고 확인","② 명세와 대조, 빠진 요구사항은 tasks.md에 다시 추가"],k:["/qa","/speckit.converge","e2e 테스트"],f:["tests/e2e/","reports/qa.md"]},
-  u:{d:["① 디자인 감사, 접근성, 최악의 데이터 입력"],k:["/impeccable audit","Vercel Skills","break-ui","Playground","Apple Design (HIG)"],f:["reports/audit.md"]}},
+  u:{d:["① 디자인 감사, 접근성"],k:["/impeccable audit","Vercel Skills","Playground","Apple Design (HIG)"],f:["reports/audit.md"]}},
  {n:5,t:"확장",mode:"선택",opt:true,gate:"이번에 배운 점이 다음 작업에서 읽히는 파일에 들어갔다",
   c:{d:["배포와 릴리스 노트"],k:["/ship","/document-release"],f:["CHANGELOG.md"]},
   g:{d:["이번 작업에서 배운 점을 정리하고, 반복되는 것은 AGENTS.md 규칙으로 올리기"],k:["Compound Engineering","/insights","/checkup"],f:["docs/learnings.md","AGENTS.md 수정"]},
@@ -1914,8 +1913,6 @@ const rows = [
  [3,"u","AI가 shadcn 컴포넌트를 자꾸 잘못 쓴다","shadcn 공식 스킬","npx skills add shadcn/ui","정확한 사용 규칙"],
  [3,"u","필요한 섹션 블록을 찾아 바로 설치","shadcn MCP","npx shadcn@latest mcp","레지스트리 검색·설치"],
  [3,"u","랜딩·포트폴리오를 화려하게","React Bits","컴포넌트 선택","효과 215개+"],
- [3,"u","움직임을 어디에 넣을지 모르겠다","Emil Kowalski","find-animation-opportunities","넣을 곳을 값과 함께 제안"],
- [3,"u","애니메이션이 너무 많아 산만하다","Emil Kowalski","remove-animations","필요 없는 움직임 제거"],
  [4,"c","빌드는 되는데 실제로 맞게 도는지 모르겠다","gstack","/qa","앱을 실제로 띄워 확인"],
  [4,"c","한 모델 리뷰만으로는 불안하다","pstack","interrogate","다른 모델들의 독립 리뷰"],
  [4,"c","리뷰 관점을 역할별로 나누고 싶다","Feature Dev","/feature-dev","리뷰 에이전트 3개 병렬"],
@@ -1933,7 +1930,6 @@ const rows = [
  [4,"u","첫 화면만 과감하게, 정보 구간은 차분하게","Impeccable","/impeccable bolder · /impeccable quieter","구간별 정확한 지시"],
  [4,"u","출시 전 디자인 점검","Impeccable","/impeccable audit · npx impeccable detect","규칙 위반 자동 탐지"],
  [4,"u","접근성·성능·React 품질 확인","Vercel Agent Skills","web-design-guidelines · vercel-react-best-practices","WCAG·성능·모범 사례"],
- [4,"u","긴 이름·빈 데이터에서 깨지는지","Emil Kowalski","break-ui","최악 입력으로 깨뜨려 보기"],
  [0,"c","새 프로젝트에 규칙 파일을 만들고 싶다","Claude Code 내장","/init","CLAUDE.md 초안 → 규칙만 AGENTS.md로"],
  [2,"c","왜 그렇게 정했는지 기록을 남기고 싶다","Addy Osmani","documentation-and-adrs","docs/decisions/에 결정 기록"],
  [3,"c","세션을 끊고 나중에 이어서 하고 싶다","Matt Pocock / gstack","/handoff · /context-save","진행 상황 요약 → docs/handoff.md"],
@@ -1997,7 +1993,7 @@ DECK_FLOW.forEach(st=>(st.tools||[]).forEach(t=>addEntry(t,st.n,"p","deck")));
 ].forEach(([st,ln,t])=>addEntry(t,st,ln,"app"));
 const ALIAS = {"Spec Kit":"GitHub Spec Kit","Slidev":"Slidev 공식 스킬","slidevjs/slidev":"Slidev 공식 스킬","Stitch":"Google Stitch","Vercel Skills":"Vercel Agent Skills","shadcn/ui":"shadcn/ui (+ shadcn-admin)","Addy Osmani":"Addy Osmani agent-skills","Matt Pocock":"Matt Pocock skills"};
 Object.entries(ALIAS).forEach(([a,target])=>{ const l = SKILLS.get(norm(target)); if(l) l.forEach(e=>addKey(a,e)); });
-const FW = [["Superpowers","Superpowers"],["gstack","gstack"],["pstack","pstack"],["Feature Dev","Feature Dev"],["Spec Kit","GitHub Spec Kit"],["Matt Pocock","Matt Pocock skills"],["Addy Osmani","Addy Osmani agent-skills"],["Figma","Figma MCP"],["Emil","Emil Kowalski skills"],["Impeccable","Impeccable"],["pptx","pptx"],["frontend-slides","frontend-slides"]];
+const FW = [["Superpowers","Superpowers"],["gstack","gstack"],["pstack","pstack"],["Feature Dev","Feature Dev"],["Spec Kit","GitHub Spec Kit"],["Matt Pocock","Matt Pocock skills"],["Addy Osmani","Addy Osmani agent-skills"],["Figma","Figma MCP"],["Impeccable","Impeccable"],["pptx","pptx"],["frontend-slides","frontend-slides"]];
 function findSkill(n){ return SKILLS.get(norm(n)) || SKILLS.get(norm(String(n).replace(/^\//,""))) || SKILLS.get(norm(String(n).replace(/\s*\(.*?\)\s*/g," "))) || null; }
 function installFor(list){
   const own = list.find(e=>e.codes.length); if(own) return {via:own.name, codes:own.codes, self:true};
@@ -2511,32 +2507,7 @@ const PACKS = [
    ["archify-review","이슈·PR·코드를 가치·비용·영향으로 리뷰해 유지보수 판단"],
    ["archify-tuning","다이어그램 정확도·시각 품질·생성 속도 개선 실험"],
    ["simplify-codebase","근거를 들어 죽은 코드·중복 상태·불필요한 층을 지우거나 합침 (어느 언어든)"],
-   ["test-value","느리거나 불안정하거나 중복된 테스트를 찾아 테스트 가치 대비 비용을 개선"]]]]},
-
-{id:"emil", key:"emil", board:"Emil Kowalski skills", name:"Emil Kowalski skills", repo:"emilkowalski/skills", kind:"UI 움직임",
- one:"Vercel·Linear에서 일한 디자인 엔지니어의 경험을 담은 스킬. 에이전트가 자주 하는 작은 실수(등장 애니메이션에 ease-in, 그림자 대신 실선 테두리 등)를 목록으로 만들어 바로잡습니다. 고정된 순서는 없고, 움직임을 찾고 → 만들고 → 검토하고 → 덜어내는 식으로 씁니다.",
- flow:[["find-animation-opportunities","넣을 곳 찾기"],["animate · choreograph","만들기"],["review-animations","엄격한 검토"],["remove-animations","덜어내기"],["break-ui","최악의 데이터로 깨 보기"]],
- groups:[
-  ["핵심",[
-   ["emil-design-eng","주 스킬. 대부분 애니메이션, 일부 디자인 조언 (UI 다듬기, 컴포넌트 설계, 보이지 않는 디테일)"],
-   ["find-animation-opportunities","움직임이 정말 도움이 될 곳을 정확한 값과 함께 제안하고, 움직이면 안 될 곳도 알려 줌 (읽기 전용)"],
-   ["animate","애니메이션을 처음부터: 움직여야 하는지 → 목적 → 도구 → 속성 → 곡선과 시간 → 중단 처리 순서로 결정"],
-   ["choreograph","여러 요소가 함께 움직일 때 무엇이 먼저, 얼마나 겹치고, 무엇이 가만히 있을지 결정"],
-   ["review-animations","Emil의 기준으로 애니메이션 코드를 엄격하게 리뷰 (기본값은 지적)"],
-   ["improve-animations","코드베이스 전체 애니메이션을 감사하고 다른 에이전트가 실행할 우선순위 계획을 만듦"],
-   ["remove-animations","필요 없는 움직임 제거: 키보드 동작, 자주 쓰는 화면, 장식뿐인 등장 효과"],
-   ["animation-performance","프레임이 끊기는 애니메이션의 원인을 찾아 고침"],
-   ["break-ui","긴 이름, 빈 목록, 큰 숫자, 이모지 같은 최악의 데이터로 UI를 깨 봄"]]],
-  ["참고 · 선택",[
-   ["animation-vocabulary","\"팝오버가 통통 튀는 그거\" 같은 설명을 정확한 용어로 바꿔 줌"],
-   ["apple-design","Apple의 인터페이스·유체 움직임 원칙을 웹용으로 정리"],
-   ["pick-ui-library","직접 만들지 말고 검증된 라이브러리를 고르게 함 (차트, 토스트, 드래그 등)"],
-   ["prototype","UI 조각을 여러 버전으로 만들어 전환기로 넘겨 보며 고름"],
-   ["mobile-native","웹앱이 휴대폰에서 앱처럼 느껴지게 하는 작은 수정 (100vh 버그, 탭 강조, 안전 영역)"]]],
-  ["특정 환경",[
-   ["animate-expo","React Native·Expo용 애니메이션"],
-   ["write-swift","최신 Swift 작성법"],
-   ["ask-sonner","Sonner 토스트 라이브러리 사용 안내"]]]]}
+   ["test-value","느리거나 불안정하거나 중복된 테스트를 찾아 테스트 가치 대비 비용을 개선"]]]]}
 ];
 
 function pkOnBoard(name, key){
@@ -2888,7 +2859,6 @@ const FILL = {"Spec Kit":"검증은 Addy Osmani code-review-and-quality, 마무�
 const AUX = [
  ["화면이 있을 때","Impeccable",[2,5,6],"화면 스펙 · 디자인 감사 · 마감 다듬기"],
  ["화면이 있을 때","ai-design-components",[3,4],"데이터별 화면 형태(표 · 차트) 결정과 조립"],
- ["움직임이 필요할 때","Emil Kowalski",[4,5],"애니메이션 넣기 · 검토 · 빼기"],
  ["구조도가 필요할 때","Archify",[3,6],"코드 구조를 그림 문서로"]
 ];
 function pk2Job(){ let j = "slice"; try{ j = localStorage.getItem("skillBoardJob") || j; }catch(e){} return JOBS.find(x=>x.id===j) || JOBS[0]; }
