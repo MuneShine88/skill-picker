@@ -1,90 +1,38 @@
-# skill-picker (플러그인 v2.5.0)
+# skill-picker 오프라인 스탠드얼론
 
-할 일을 말하면 맞는 스킬을 찾아 꺼내 쓰게 하는 Claude Code 플러그인입니다.
-스킬 저장소 15곳을 미리 받아 두고, 절차형 플러그인은 하나만 골라 설치해 충돌을 막습니다.
-Claude Code 기본 명령(/loop, /simplify 등)도 할 일에 맞으면 추천합니다.
-이 플러그인에는 hook이 없습니다.
+이 브랜치(`offline`)는 **폴더 자체가 skill-picker 플러그인**입니다. 받은 폴더를 그대로 `~/.claude/skills/skill-picker`에 두면, `/skill-picker`가 이 안의 파일만으로 스킬을 찾고 씁니다. git·인터넷이 필요 없습니다.
 
-## 설치 (둘 중 하나)
-
-**A. GitHub에서 (집·외부망)**
-```
-/plugin marketplace add MuneShine88/skill-picker
-/plugin install skill-picker@skill-picker
-```
-업데이트: `/plugin marketplace update skill-picker`
-
-**B. 압축 파일로 (사내망·git pull이 안 될 때)**
-zip 안의 `plugin` 폴더를 `~/.claude/skills/skill-picker`로 복사합니다.
-Windows는 `%USERPROFILE%\.claude\skills\skill-picker`입니다.
-```
-# macOS / Linux
-cp -R plugin ~/.claude/skills/skill-picker
-# Windows (명령 프롬프트)
-xcopy plugin "%USERPROFILE%\.claude\skills\skill-picker\" /E /I
-```
-Claude Code가 이 폴더를 플러그인(`skill-picker@skills-dir`)으로 읽습니다.
-
-## 쓰는 법
-| 입력 | 하는 일 |
+| 폴더 | 내용 |
 |---|---|
-| `/skill-picker` (처음) | 받을 위치를 묻고 저장소 15곳을 순서대로 받은 뒤, 절차형 4개 중 하나를 고르고, 별도 플러그인은 Y/N으로 물음 |
-| `/skill-picker <할 일>` | 최신 커밋 확인 → 바뀐 저장소만 다시 받기 → 맞는 스킬 찾아 실행 |
-| `/skill-picker status` · `update` · `switch <id>` · `addon` | 상태 보기 · 전부 새로 받기 · 절차형 바꾸기 · 별도 플러그인 관리 |
+| `.claude-plugin/`, `skills/`, `agents/` | skill-picker 플러그인 (main과 같음) |
+| `vendor/<owner>__<repo>/` | 참조하는 저장소 18개 (서브모듈, 받을 때 각 저장소의 최신 main/master) |
+| `installers/` | 절차형 설치 파일 (Spec Kit 휠 등) |
+| `offline/ui-pattern-atlas/` | UI Pattern Atlas 정적 사이트 (패턴 604개, MIT) |
+| `index.html` | 스킬 선택판 페이지 (브라우저로 바로 열기) |
 
-플러그인으로 깔면 메뉴에 `/skill-picker:skill-picker`로 보일 수 있습니다. `/skill-picker`까지 치면 자동완성으로 고를 수 있습니다.
-
-## 세 가지 구분
-| 구분 | 고르는 방식 | 들어 있는 것 |
-|---|---|---|
-| 꺼내 쓰기 (라이브러리) | 받아만 두고 필요할 때 읽어서 씀 | 아래 저장소 15곳 |
-| 절차형 | 준비 때 **4개 중 1개만** 설치 | Superpowers · gstack · Spec Kit · Feature Dev |
-| 별도 연결 | 준비 때 **Y/N** | context-mode (플러그인, 큰 웹·MCP 결과를 걸러 컨텍스트 절약, hook 있음) · UI Pattern Atlas (MCP, UI 패턴 데모를 브라우저로 보며 고르기) · UI Pattern Atlas 오프라인판 (인터넷·MCP가 막힌 곳용, 약 25MB) |
-
-Claude Code 기본 명령 `/loop` · `/schedule` · `/batch` · `/simplify` · `/checkup` · `/insights`는 설치 없이 추천만 합니다.
-
-## 받아 두는 저장소 (꺼내 쓰기용)
-matt · addy · Cursor 플러그인 모음(pstack 포함) · superpowers(글만) · impeccable · adc · archify
-**v2.0:** Anthropic 공식 플러그인 모음(Playground 포함, Feature Dev 제외) · effective-html(html-plan 등) · Karpathy 가이드라인 · AutoResearch
-**v2.1:** diagram-design · Stitch 스킬(대부분 Stitch MCP 필요) · awesome-design-md(브랜드 디자인 규칙 134개, 목록 1개로 색인) · Apple Design(HIG 리뷰, dickwu)
-
-## 오프라인 스탠드얼론 (`offline` 브랜치)
-`offline` 브랜치 자체가 플러그인 폴더입니다. 참조하는 저장소 18개는 서브모듈로 연결돼 있고, 받을 때 **각 저장소의 최신 main(또는 master)**을 가져옵니다.
+## 1. 받기 (인터넷 되는 곳에서)
 ```
 git clone --recurse-submodules --remote-submodules --shallow-submodules -b offline https://github.com/MuneShine88/skill-picker skill-picker
 ```
-1. 받은 `skill-picker` 폴더를 통째로(압축해서 옮겨도 됨) `~/.claude/skills/skill-picker`에 둡니다. Windows: `%USERPROFILE%\.claude\skills\skill-picker`
-2. Claude Code에서 `/skill-picker` → 폴더 안의 파일로 바로 색인합니다. git·인터넷이 필요 없습니다.
-3. 절차형 설치 파일도 폴더 안에 있습니다 (Superpowers · Feature Dev 사본, Spec Kit 설치 파일 `installers/speckit`).
+`--remote-submodules`가 각 저장소의 **최신 기본 브랜치**를 받게 합니다. 빼면 이 브랜치에 기록된 커밋을 받습니다.
 
-## UI Pattern Atlas 오프라인판 (사내망용)
-MCP와 외부 사이트가 막혀도 UI 패턴을 찾고 데모를 눈으로 확인할 수 있습니다. 빌드 결과물은 이 저장소의 `offline-ui-pattern-atlas` 브랜치에 있고, 설치할 때만 git으로 받습니다.
-```
-python3 .../sp.py addon install ui-pattern-atlas-offline
-python3 .../sp.py pattern find 모달          # 패턴 찾기 (한국어·영어)
-python3 .../sp.py pattern show modal-dialog  # 쓸 때 · 피할 때 · 대안 · 접근성
-python3 .../sp.py pattern serve --slug modal-dialog   # 내 PC(127.0.0.1)에 데모 띄우기
-python3 .../sp.py pattern code modal-dialog  # React + Tailwind 코드
-python3 .../sp.py pattern stop
-```
+## 2. 옮기기
+받은 `skill-picker` 폴더를 통째로 압축해 옮기고, 아래 위치에 풉니다.
+- macOS / Linux: `~/.claude/skills/skill-picker`
+- Windows: `%USERPROFILE%\.claude\skills\skill-picker`
 
-## 내 저장소 더하기·빼기
-```
-python3 <플러그인>/skills/skill-picker/scripts/sp.py source add my-skills https://github.com/나/저장소
-python3 .../sp.py source remove adc      # 기본 저장소 끄기
-python3 .../sp.py source restore adc     # 다시 켜기
-python3 .../sp.py sync
-```
-내 목록은 `~/.claude/skill-picker/sources.local.json`에 따로 저장되어 플러그인 업데이트에도 남습니다.
+## 3. 쓰기
+Claude Code에서 `/skill-picker` → 위치를 묻지 않고 폴더 안의 파일로 색인합니다. 이후 `/skill-picker <할 일>`.
 
-## 스킬 선택판 (웹)
-`index.html`은 GitHub Pages로 보는 스킬 선택판 대시보드입니다. 플러그인과는 따로 동작합니다.
+## 오프라인에서 되는 것 / 안 되는 것
+| | 오프라인 |
+|---|---|
+| 꺼내 쓰기 저장소 15곳 (스킬·에이전트·명령 약 600개) | 됨 |
+| UI Pattern Atlas 오프라인판 (검색 · 데모 · 코드) | 됨 |
+| 절차형 Superpowers · Feature Dev | 됨 (폴더 안 사본을 로컬 마켓플레이스로 설치) |
+| 절차형 Spec Kit | 됨 (`installers/speckit`, 파이썬 3.11~3.13) |
+| 절차형 gstack | 일부 (`./setup`이 Bun·브라우저를 내려받으려 함) |
+| context-mode | 일부 (플러그인은 설치되지만 실행에 npm 패키지가 필요할 수 있음) |
 
-## 폴더 구조
-```
-.claude-plugin/marketplace.json   ← 마켓플레이스 정보
-plugin/
-  .claude-plugin/plugin.json      ← 플러그인 정보
-  skills/skill-picker/            ← 라우터 스킬 (SKILL.md, sources.json, scripts/sp.py)
-  agents/skill-runner.md          ← 긴 스킬을 따로 실행하는 에이전트
-```
+## 새 버전
+인터넷 되는 곳에서 1번을 다시 하거나, 이 폴더에서 `git submodule update --remote --depth 1` 뒤 다시 옮깁니다. 그다음 `/skill-picker setup`.

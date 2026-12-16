@@ -2,71 +2,89 @@
 	path = vendor/mattpocock__skills
 	url = https://github.com/mattpocock/skills
 	shallow = true
+	branch = main
 [submodule "vendor/addyosmani__agent-skills"]
 	path = vendor/addyosmani__agent-skills
 	url = https://github.com/addyosmani/agent-skills
 	shallow = true
+	branch = main
 [submodule "vendor/cursor__plugins"]
 	path = vendor/cursor__plugins
 	url = https://github.com/cursor/plugins
 	shallow = true
+	branch = main
 [submodule "vendor/obra__superpowers"]
 	path = vendor/obra__superpowers
 	url = https://github.com/obra/superpowers
 	shallow = true
+	branch = main
 [submodule "vendor/pbakaus__impeccable"]
 	path = vendor/pbakaus__impeccable
 	url = https://github.com/pbakaus/impeccable
 	shallow = true
+	branch = main
 [submodule "vendor/ancoleman__ai-design-components"]
 	path = vendor/ancoleman__ai-design-components
 	url = https://github.com/ancoleman/ai-design-components
 	shallow = true
+	branch = main
 [submodule "vendor/tt-a1i__archify"]
 	path = vendor/tt-a1i__archify
 	url = https://github.com/tt-a1i/archify
 	shallow = true
+	branch = main
 [submodule "vendor/anthropics__claude-plugins-official"]
 	path = vendor/anthropics__claude-plugins-official
 	url = https://github.com/anthropics/claude-plugins-official
 	shallow = true
+	branch = main
 [submodule "vendor/plannotator__effective-html"]
 	path = vendor/plannotator__effective-html
 	url = https://github.com/plannotator/effective-html
 	shallow = true
+	branch = main
 [submodule "vendor/forrestchang__andrej-karpathy-skills"]
 	path = vendor/forrestchang__andrej-karpathy-skills
 	url = https://github.com/forrestchang/andrej-karpathy-skills
 	shallow = true
+	branch = main
 [submodule "vendor/uditgoenka__autoresearch"]
 	path = vendor/uditgoenka__autoresearch
 	url = https://github.com/uditgoenka/autoresearch
 	shallow = true
+	branch = master
 [submodule "vendor/cathrynlavery__diagram-design"]
 	path = vendor/cathrynlavery__diagram-design
 	url = https://github.com/cathrynlavery/diagram-design
 	shallow = true
+	branch = main
 [submodule "vendor/google-labs-code__stitch-skills"]
 	path = vendor/google-labs-code__stitch-skills
 	url = https://github.com/google-labs-code/stitch-skills
 	shallow = true
+	branch = main
 [submodule "vendor/VoltAgent__awesome-design-md"]
 	path = vendor/VoltAgent__awesome-design-md
 	url = https://github.com/VoltAgent/awesome-design-md
 	shallow = true
+	branch = main
 [submodule "vendor/dickwu__apple-design-skill"]
 	path = vendor/dickwu__apple-design-skill
 	url = https://github.com/dickwu/apple-design-skill
 	shallow = true
+	branch = main
 [submodule "vendor/garrytan__gstack"]
 	path = vendor/garrytan__gstack
 	url = https://github.com/garrytan/gstack
 	shallow = true
+	branch = main
 [submodule "vendor/github__spec-kit"]
 	path = vendor/github__spec-kit
 	url = https://github.com/github/spec-kit
 	shallow = true
+	branch = main
 [submodule "vendor/mksglu__context-mode"]
 	path = vendor/mksglu__context-mode
 	url = https://github.com/mksglu/context-mode
 	shallow = true
+	branch = main

@@ -1,13 +1,13 @@
 {
   "name": "skill-picker",
-  "description": "skill-picker 플러그인 배포용 마켓플레이스",
+  "description": "skill-picker 오프라인 스탠드얼론 (이 폴더 자체가 플러그인)",
   "owner": {
     "name": "MuneShine88"
   },
   "plugins": [
     {
       "name": "skill-picker",
-      "source": "./plugin",
+      "source": "./",
       "description": "할 일에 맞는 스킬을 찾아 꺼내 쓰는 라우터 (훅 없음)",
       "version": "2.5.0"
     }
