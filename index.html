@@ -619,7 +619,7 @@ table.fmx{width:100%;border-collapse:collapse;font-size:12.5px;min-width:640px}
 </style>
 
 <div class="wrap">
-<header class="hd"><h1>스킬 선택판</h1><span class="hd-meta">치트시트 · 2026-11-15 수정</span></header>
+<header class="hd"><h1>스킬 선택판</h1><span class="hd-meta">치트시트 · 2026-12-16 수정</span></header>
 
 <nav class="tabbar" aria-label="주 메뉴"><div class="tabs" id="tabs">
   <button type="button" data-area="find" id="tab-find"><b>찾기</b><small>스킬 표 · 상황</small></button>
@@ -1402,6 +1402,9 @@ Task { id, title, assignee: string | null, dueDate?: string }</pre></details>
     <a href="https://youtu.be/nTwbveOwuS4" target="_blank" rel="noopener">AI 코딩 스킬 7개 비교</a>
     <a href="https://youtu.be/Juct5F2xzws" target="_blank" rel="noopener">디자인·모션 도구 TOP 14</a>
     <a href="https://youtu.be/kQWomxDOIuw" target="_blank" rel="noopener">클로드 직무 플러그인 11개</a>
+    <a href="https://youtu.be/wIQ2or3Lh4s" target="_blank" rel="noopener">카파시·보리스 실전 세팅 10가지</a>
+    <a href="https://youtu.be/0dGAFzTkriw" target="_blank" rel="noopener">context-mode 소개</a>
+    <a href="https://github.com/MuneShine88/skill-picker" target="_blank" rel="noopener">skill-picker 플러그인</a>
     <span>+ 사용자 제공 UI/UX 정리 (하단 출처)</span></div>
 </section>
 <section>
@@ -1415,6 +1418,11 @@ Task { id, title, assignee: string | null, dueDate?: string }</pre></details>
 </section>
 
 <section id="trimlog">
+  <div class="sec-head"><h2>2026-12-16 수정</h2>
+    <p class="lead"><b>skill-picker 플러그인</b>을 뼈대 단계에 넣었습니다. 이 선택판의 스킬 저장소들을 미리 받아 두고, <code>/skill-picker &lt;할 일&gt;</code>로 맞는 스킬을 찾아 씁니다. 절차형은 하나만 설치하고, context-mode는 준비 때 Y/N으로만 묻습니다.</p>
+    <p class="lead"><b>추가한 스킬</b>: Karpathy guidelines · context-mode(뼈대), html-plan · diagram-design(설계 코드), Stitch 스킬 · awesome-design-md(설계 UI), Playground(다듬기 UI), AutoResearch(검증 코드).</p>
+    <p class="lead"><b>Claude Code 내장 명령</b> /batch(구현), /loop · /schedule · /checkup · /insights(확장)를 넣었습니다. 설치가 필요 없습니다. 빠른 찾기에도 14개 상황을 추가했습니다.</p>
+  </div>
   <div class="sec-head"><h2>2026-11-07 수정</h2>
     <p class="lead"><b>2026-11-15 구조 개편</b>: 탭 7개를 찾기 · 흐름 · 스킬 묶음 · 참고 4개로 묶고 Ctrl K 통합 검색과 공통 "내 묶음" 선택을 넣었습니다. 찾기에 필터 표, 스킬 묶음에 고르는 기준(일 크기 · 안전장치 · 묶음×단계), 흐름 관문에 증거 칸을 추가했습니다. Addy Osmani agent-skills 소개 영상의 관점(경계 3칸, 기능 단위 계획, 증거, 기준 하향 감시, 독립 검토)을 흐름 2·3·5·6단계에 반영했습니다. 옛 주소(#finder 등)는 새 화면으로 이어집니다.</p>
     <p class="lead"><b>ai-design-components</b>(ancoleman)를 추가했습니다. 데이터 성격에 맞는 화면 형태를 고르는 스킬로, 워크플로 UI 갈래(설계·구현), 빠른 찾기 3개, 바이브코딩 흐름 2·3단계, 스킬 묶음 탭에 넣었습니다.</p>
@@ -1501,7 +1509,10 @@ const STEPS = [
    ["Feature Dev","Anthropic 공식 · 절차형","기존 코드베이스에 기능 하나를 탐색→설계→구현→리뷰 한 흐름으로",[{code:"/plugin install feature-dev@claude-plugins-official"}],"free","미검증 (공식 마켓플레이스 이름 기준)"],
    ["GitHub Spec Kit","github · 절차형(SDD)","명세서를 기준으로 개발 전체 관리. 가볍게 가려면 OpenSpec",[{code:"uv tool install specify-cli\nspecify init <프로젝트> --integration <도구>"}],"free","README 확인"],
    ["Matt Pocock skills","골라쓰기형","질문·TDD·아키텍처 개선 등 필요한 것만 기존 방식에 추가",[{code:"claude plugin install mattpocock-skills@claude-plugins-official"}],"free","README 확인"],
-   ["Addy Osmani agent-skills","골라쓰기형","요구사항~배포 실무 원칙, 보안·성능·브라우저 테스트까지",[{code:"/plugin marketplace add addyosmani/agent-skills\n/plugin install agent-skills@addy-agent-skills"}],"free","README 확인"]
+   ["Addy Osmani agent-skills","골라쓰기형","요구사항~배포 실무 원칙, 보안·성능·브라우저 테스트까지",[{code:"/plugin marketplace add addyosmani/agent-skills\n/plugin install agent-skills@addy-agent-skills"}],"free","README 확인"],
+   ["skill-picker","MuneShine88 · 라우터","위 스킬 저장소들을 미리 받아 두고 할 일에 맞는 스킬을 찾아 씀. 절차형은 하나만 설치, context-mode는 Y/N, Claude Code 기본 명령도 추천",[{code:"/plugin marketplace add MuneShine88/skill-picker\n/plugin install skill-picker@skill-picker"},{code:"# 사내망(git pull 불가): 저장소의 plugin 폴더를 복사\ncp -R plugin ~/.claude/skills/skill-picker"}],"free","실행 확인 (2026-12-16)"],
+   ["Karpathy guidelines","forrestchang · 골라쓰기형","코딩 4원칙: 먼저 생각하기 · 단순하게 · 필요한 곳만 수정 · 검증 가능한 목표. CLAUDE.md에 넣어 기본 지침으로 써도 됨",[{code:"/plugin marketplace add forrestchang/andrej-karpathy-skills\n/plugin install andrej-karpathy-skills@karpathy-skills"}],"free","README 확인"],
+   ["context-mode","mksglu · 별도 플러그인","웹 페이지·MCP 결과 같은 큰 출력을 내 PC에서 먼저 걸러 필요한 부분만 넘김 → 컨텍스트가 덜 참. hook·MCP를 추가해 상시 동작하므로 필요할 때만 설치 (코드 수정 위주면 차이 작음)",[{code:"/plugin marketplace add mksglu/context-mode\n/plugin install context-mode@context-mode"}],"free","실행 확인 (설치·제거)"]
   ]},
   ui:{h:"디자인 방향 스킬 + 컴포넌트 라이브러리 (각각 하나만)", io:[["방향 스킬","처음이면 frontend-design, 검사까지 한 번에면 Impeccable"],["라이브러리","표·폼 많은 관리자면 Ant Design, 차트 대시보드면 Tremor, 자유롭게 고치려면 shadcn/ui"]], tools:[
    {grp:"디자인 방향 스킬 (하나만)"},
@@ -1542,6 +1553,8 @@ const STEPS = [
    ["plan 리뷰 3종","gstack","제품 방향 / 기술·예외 / 사용자 경험(잘못 배정 시 복구)을 따로 검토",["/plan-ceo-review","/plan-eng-review","/plan-design-review"]],
    ["architect · arena","pstack","타입·인터페이스·모듈 구조 먼저. arena는 여러 에이전트 설계안 절충",["architect","arena"]],
    ["Archify","tt-a1i/archify","설명이나 저장소를 분석해 아키텍처·워크플로·시퀀스·데이터 흐름·상태·ERD 등 10종 다이어그램을 검증된 단일 HTML로. 다크/라이트, PNG·SVG 내보내기. 설계를 눈으로 확인하고 plan.md에 붙이기 좋음",["archify",{code:"npx -y skills@latest add https://archify.si --skill archify --agent claude-code --global --copy --yes"}],"free","README 확인 (llms.txt 설치 명령)","Mermaid를 넣어도 됨. 저장소 분석 결과는 근거로 쓰되 실제 동작은 테스트로 확인"],
+   ["html-plan (effective-html)","plannotator","긴 개발 계획을 브라우저에서 보는 HTML 페이지로: 화면 미리보기·흐름도·결정할 항목을 선택지로. 같은 묶음에 html-diagram·와이어프레임도",["html-plan",{code:"/plugin marketplace add plannotator/effective-html\n/plugin install plannotator-effective-html@effective-html"}],"free","저장소 구조 확인"],
+   ["diagram-design","cathrynlavery","구조도·흐름도·시퀀스·ER·간트·스윔레인 등 45종+ 다이어그램을 HTML/SVG/PNG로. Mermaid·drawio 가져오기",["diagram-design",{code:"/plugin marketplace add cathrynlavery/diagram-design\n/plugin install diagram-design@diagram-design"}],"free","저장소 구조 확인"],
    ["성능 설계 (plan.md에 직접)","스킬보다 계획 문서","데이터가 몇 건까지 늘어나는지, 반복문 안에서 DB·API를 부르지 않는지(N+1), 정렬·검색을 몇 번 하는지 적기. 대안이 여럿이면 arena로 비교",[],"free","","계획에서 방향은 정하되, 실제 병목은 검증 단계 측정으로 확인"]
   ]},
   ui:{h:"화면 스펙과 디자인 규칙", io:[["입력","스펙 단계 레퍼런스와 패턴 메모"],["결과물","화면 스펙(구성·컴포넌트·상태) + DESIGN.md 토큰"]], tools:[
@@ -1549,6 +1562,8 @@ const STEPS = [
    ["UI/UX Pro Max","nextlevelbuilder","업종 규칙을 디자인 시스템으로 묶음",["ui-ux-pro-max","design-system"]],
    ["ai-design-components","ancoleman","데이터 성격(종류·건수·목적)에서 맞는 화면 형태를 결정표로 고름: 차트 24종+, 표(건수별 단계), 폼, 타임라인, 대시보드, 검색·필터, 알림. 토큰 → 구조 → 내용 → 조립 순서로 코드까지",["visualizing-data","building-tables","creating-dashboards","assembling-components",{"code":"claude plugin marketplace add ancoleman/ai-design-components\nclaude plugin install ui-foundation-skills@ai-design-components\nclaude plugin install ui-structure-skills@ai-design-components\nclaude plugin install ui-data-skills@ai-design-components\nclaude plugin install ui-input-skills@ai-design-components\nclaude plugin install ui-interaction-skills@ai-design-components\nclaude plugin install ui-assembly-skills@ai-design-components"}],"free","README 확인 (UI 플러그인만)","2025-12 이후 업데이트 없음. 결정표는 유효하지만 라이브러리 버전은 확인 필요"],
    ["Google Stitch","stitch.withgoogle.com","말로 앱 화면 시안 여러 장 + 클릭 프로토타입 → DESIGN.md 또는 MCP로 전달",[],"free"],
+   ["Stitch 스킬","google-labs-code/stitch-skills","DESIGN.md 만들기·화면 생성·코드↔디자인 변환 스킬 16개. 대부분 Stitch MCP 연결 필요 (MCP 없이 되는 것: extract-design-md, site-md, enhance-prompt 등)",["extract-design-md","design-md"],"free","저장소 구조 확인"],
+   ["awesome-design-md","VoltAgent","Stripe·Linear·Apple·Claude 등 서비스 134곳의 디자인 규칙(DESIGN.md) 모음. 원하는 브랜드 하나를 프로젝트에 복사해 기준으로",["DESIGN.md"],"free","저장소 구조 확인"],
    ["Figma MCP (디자인 원본 → DESIGN.md)","Figma 공식","Figma의 변수·스타일을 읽어 DESIGN.md 토큰으로 옮김. 이미 있는 컴포넌트를 찾아 재사용. 디자이너 확인용 시안을 Figma에 만들 수도 있음",["get_variable_defs","search_design_system"],"mix","","Figma 원본과 Stitch 시안을 동시에 기준으로 삼지 말 것"],
   ]}},
  {n:3, t:"구현·조합", sum:["TDD·작은 단위로 구현","블록 조합 + 움직임"],
@@ -1558,6 +1573,7 @@ const STEPS = [
    ["subagent-driven-development","Superpowers","작은 작업마다 새 서브에이전트에 맡겨 맥락 오염 방지",["subagent-driven-development"]],
    ["incremental-implementation","Addy Osmani","기능 하나를 끝까지 완성하고 다음으로",["incremental-implementation"]],
    ["implement","Spec Kit","tasks.md의 순서·의존 관계대로",["/speckit.implement"]],
+   ["batch","Claude Code 내장","비슷한 작업 수십 개(전체 번역, 파일 일괄 수정)를 쪼개 여러 에이전트가 독립 작업 공간(worktree)에서 동시에. 작업끼리 얽혀 있으면 한 에이전트가 나음",["/batch"],"free","내장 명령"],
   ]},
   ui:{h:"블록 조합과 움직임", io:[["입력","screens.md + DESIGN.md"],["결과물","동작하는 화면 + 정돈된 인터랙션"]], tools:[
    {grp:"블록 조합"},
@@ -1580,9 +1596,11 @@ const STEPS = [
    {grp:"성능·효율 (측정 → 병목 → 수정)"},
    ["performance-optimization","Addy Osmani","프론트·백엔드·쿼리·DB 성능. 성능 목표가 있거나 느려졌을 때, N+1 쿼리, 프로파일링으로 병목 찾기",["performance-optimization"],"free","저장소 폴더 확인"],
    ["benchmark-checklist · explain-the-number","pstack","측정한 숫자를 믿기 전 점검: 반복해도 같은지, 정말 그 작업을 잰 건지, 무엇이 속도를 막는지",["benchmark-checklist","principle-explain-the-number"],"free","저장소 폴더 확인","자동 실행 안 됨, 이름으로 직접 불러야 함"],
-   ["simplify","Claude Code 내장","바뀐 코드의 중복·불필요한 계산을 찾아 단순하고 효율적으로 정리 (버그 찾기는 /code-review)",["/simplify"],"free","이 환경의 내장 스킬 기준"]
+   ["simplify","Claude Code 내장","바뀐 코드의 중복·불필요한 계산을 찾아 단순하고 효율적으로 정리 (버그 찾기는 /code-review)",["/simplify"],"free","이 환경의 내장 스킬 기준"],
+   ["AutoResearch","uditgoenka","정해 둔 점수(성능 점수, 테스트 통과 수 등)가 오를 때까지 수정 → 평가 → 유지/되돌리기를 반복. 평가 기준과 반복 횟수 상한을 먼저 정할 것",["autoresearch"],"free","README 확인 (원본: karpathy/autoresearch)"]
   ]},
   ui:{h:"디자인 다듬기와 검사", io:[["입력","구현 단계 화면"],["결과물","출시 가능한 UI + 검사 결과"]], tools:[
+   ["Playground","Anthropic 공식 플러그인","크기·색·여백·모서리를 슬라이더로 직접 조절하는 HTML 페이지를 만들고, 바꾼 값을 프롬프트로 복사해 반영. 데이터 조건·코드 변경 검토에도",["/playground",{code:"/plugin install playground@claude-plugins-official"}],"free","공식 마켓플레이스 폴더 확인"],
    ["Impeccable 명령","추천 조합의 디자인 쪽","critique로 위치 찾기 → bolder/quieter → polish → audit. 자동 검사는 detect",["/impeccable critique","/impeccable bolder","/impeccable quieter","/impeccable polish","/impeccable audit","npx impeccable detect src/"],"free","README 확인"],
    ["Vercel Agent Skills","vercel-labs · 추천 조합의 코드 쪽","web-design-guidelines는 UI 코드의 접근성(WCAG)·포커스·폼 규칙 위반을 파일:줄 단위로 찾고, vercel-react-best-practices는 React·Next.js 성능 규칙을 적용. 디자인 스킬과 역할이 겹치지 않음",["web-design-guidelines","vercel-react-best-practices",{code:"npx skills add https://github.com/vercel-labs/agent-skills --skill web-design-guidelines\nnpx skills add https://github.com/vercel-labs/agent-skills --skill vercel-react-best-practices"}],"free","설치 명령 확인 (skills CLI 기준)","web-design-guidelines는 실행할 때 Vercel이 공개한 최신 규칙을 웹에서 받아 옴"],
    ["Figma MCP (디자인 ↔ 구현 비교)","Figma 공식","디자인 화면 캡처와 실제 구현 화면을 나란히 놓고 어긋난 곳 찾기",["get_screenshot"],"mix"],
@@ -1592,7 +1610,12 @@ const STEPS = [
   intro:"필요할 때만 붙이는 단계입니다.",
   code:{h:"다음 작업을 위한 축적", io:[["결과물","다음 작업이 더 빨라지는 기록"]], tools:[
    ["Compound Engineering","EveryInc","개발 경험을 다음 작업에 축적",[]],
-   ["직무 플러그인 아이디어","anthropics/knowledge-work-plugins","용어 메모를 매번 먼저 읽기(productivity), 출처를 단 검색(enterprise-search), 결과 내기 전 자체 검증(data). 셋 다 AGENTS.md 규칙으로 옮겨 쓰면 됨",[]]
+   ["직무 플러그인 아이디어","anthropics/knowledge-work-plugins","용어 메모를 매번 먼저 읽기(productivity), 출처를 단 검색(enterprise-search), 결과 내기 전 자체 검증(data). 셋 다 AGENTS.md 규칙으로 옮겨 쓰면 됨",[]],
+   {grp:"반복·예약·점검 (Claude Code 내장)"},
+   ["loop","Claude Code 내장","지금 세션에서 정한 간격마다 같은 작업 반복 (예: 5분마다 서버 상태 확인). 터미널을 닫거나 잠자기 모드면 멈춤",["/loop"],"free","내장 명령"],
+   ["schedule","Claude Code 내장","Anthropic 클라우드에서 정한 시각에 실행 → 컴퓨터를 꺼도 동작. 내 PC 파일은 못 보므로 GitHub 저장소 등을 연결",["/schedule"],"free","내장 명령"],
+   ["checkup","Claude Code 내장","설정 점검(= /doctor): 안 쓰는 스킬·MCP·플러그인, CLAUDE.md 중복 지침, 느린 hook을 찾아 정리 제안",["/checkup"],"free","내장 명령 (v2.1.205+)"],
+   ["insights","Claude Code 내장","최근 대화 기록을 분석해 자주 반복한 요청, 모호했던 프롬프트, 스킬로 만들 만한 일을 HTML 보고서로",["/insights"],"free","내장 명령"]
   ]},
   ui:{h:"소개 영상·발표 자료", io:[["입력","DESIGN.md + 장면 설명 또는 outline.md"],["결과물","MP4 영상, 발표 덱"]], tools:[
    {grp:"소개 영상"},
@@ -1611,7 +1634,7 @@ const COST = {free:["free","무료"],paid:["paid","유료"],mix:["mix","일부 �
 // c: 코드 따로, g: 같이, u: UI 따로 / d: 할 일, k: 스킬, f: 파일
 const FLOW = [
  {n:0,t:"뼈대 고르기",mode:"같이",gate:"한 세션에 켜진 스킬이 4~5개 이하이고, AGENTS.md에 실행·테스트 명령이 있다",
-  c:{d:["절차형 묶음 하나만 설치 (위에서 고르면 그 묶음 명령만 남음)"],k:["Superpowers","gstack","pstack","Feature Dev","Spec Kit"],f:[".claude/settings.json"]},
+  c:{d:["절차형 묶음 하나만 설치 (위에서 고르면 그 묶음 명령만 남음)"],k:["Superpowers","gstack","pstack","Feature Dev","Spec Kit","skill-picker","Karpathy guidelines"],f:[".claude/settings.json"]},
   g:{d:["공통 규칙 작성: 실행·테스트 명령, 폴더 규칙, 금지사항","CLAUDE.md는 AGENTS.md를 불러오는 한 줄로"],k:["/speckit.constitution"],f:["AGENTS.md","CLAUDE.md","constitution.md"]},
   u:{d:["디자인 방향 스킬 하나만 설치","컴포넌트 라이브러리 하나 고르기 (shadcn / Ant Design / Tremor)","디자인 원본이 Figma에 있으면 Figma MCP 연결"],k:["Impeccable","frontend-design","Ant Design","Tremor","Figma MCP"],f:[]}},
  {n:1,t:"스펙·리서치",mode:"같이 중심",gate:"spec.md에 '확인 필요'로 남은 항목이 없고, 예외 규칙과 수용 기준이 적혀 있다",
@@ -1619,20 +1642,20 @@ const FLOW = [
   g:{d:["질문으로 빠진 조건 채우기 (담당자가 없으면? 여러 명이면?)","만들 가치부터 따지기","용어 맞추기","성능 목표를 숫자로 (데이터 양, 응답 시간)"],k:["grill-me","brainstorming","/speckit.specify","/speckit.clarify","/office-hours"],f:["spec.md","glossary.md"]},
   u:{d:["내용에 맞는 실제 서비스 화면 10~20장 모으기","분위기는 영감 갤러리에서 따로","공통 패턴과 서비스마다 다른 점 메모"],k:["Nicelydone","SaaSFrame","Mobbin","Dribbble"],f:["references.md"]}},
  {n:2,t:"설계",mode:"같이 만들고 따로 저장",gate:"contracts/와 tests/spec.md가 있다. 이 둘이 있어야 구현 단계를 나눠서 시작할 수 있다",
-  c:{d:["모듈 구조·인터페이스 설계","데이터 양에 맞는 자료구조·알고리즘 고르기, 예상 병목 적기","중요한 결정은 이유와 함께 기록"],k:["architect","arena","writing-plans","Archify"],f:["docs/decisions/","docs/architecture.html"]},
+  c:{d:["모듈 구조·인터페이스 설계","데이터 양에 맞는 자료구조·알고리즘 고르기, 예상 병목 적기","중요한 결정은 이유와 함께 기록"],k:["architect","arena","writing-plans","Archify","html-plan","diagram-design"],f:["docs/decisions/","docs/architecture.html"]},
   g:{d:["데이터 계약 확정: 데이터 모양 + 빈 화면·로딩·오류 상태","작업을 [CODE]/[UI]로 나눠 목록화","수용 기준을 테스트 시나리오로","계획 검토"],k:["/speckit.plan","/speckit.tasks","/plan-eng-review","/plan-design-review"],f:["plan.md","data-model.md","contracts/","tasks.md","tests/spec.md","tests/fixtures/"]},
-  u:{d:["화면 스펙: 화면 목록, 구성, 컴포넌트, 상태별 모습","색·폰트·간격을 토큰으로"],k:["/impeccable shape","/impeccable document","Stitch","Figma MCP","visualizing-data","building-tables"],f:["screens.md","DESIGN.md"]}},
+  u:{d:["화면 스펙: 화면 목록, 구성, 컴포넌트, 상태별 모습","색·폰트·간격을 토큰으로"],k:["/impeccable shape","/impeccable document","Stitch","Figma MCP","visualizing-data","building-tables","awesome-design-md"],f:["screens.md","DESIGN.md"]}},
  {n:3,t:"구현·조합",mode:"따로",gate:"코드는 단위 테스트 통과, UI는 예시 데이터(fixtures)로 모든 상태가 화면에 나온다",
-  c:{d:["tasks.md의 [CODE] 작업만","테스트 먼저 → 구현 → 통과"],k:["tdd","subagent-driven-development","/speckit.implement"],f:["src/lib/","src/api/","tests/unit/"]},
+  c:{d:["tasks.md의 [CODE] 작업만","테스트 먼저 → 구현 → 통과"],k:["tdd","subagent-driven-development","/speckit.implement","/batch"],f:["src/lib/","src/api/","tests/unit/"]},
   g:{d:["같이 할 일 없음. 대신 규칙 하나: 계약(contracts/)을 혼자 바꾸지 않기","바꿔야 하면 설계 단계 파일부터 고치고 양쪽에 알리기"],k:[],f:["tasks.md 체크"]},
   u:{d:["tasks.md의 [UI] 작업만","실제 API 없이 fixtures로 화면 먼저 완성","블록 조합 → 필요하면 움직임"],k:["shadcn MCP","Figma MCP","React Bits","animate","assembling-components"],f:["src/components/","src/app/","components.json"]}},
  {n:4,t:"검증·다듬기",mode:"각자 검사 → 합쳐서 확인",gate:"spec.md의 모든 수용 기준(AC)이 e2e 테스트로 통과하고, 명세 대조에서 빠진 요구사항이 없다 (Spec Kit이면 /speckit.converge, 아니면 spec.md와 직접 대조)",
-  c:{d:["① 코드 리뷰, 보안 점검","① 성능 측정: 목표 숫자와 비교해 병목만 고치기"],k:["/review","interrogate","/feature-dev","verification-before-completion","performance-optimization","/simplify"],f:["reports/review.md","reports/perf.md"]},
+  c:{d:["① 코드 리뷰, 보안 점검","① 성능 측정: 목표 숫자와 비교해 병목만 고치기"],k:["/review","interrogate","/feature-dev","verification-before-completion","performance-optimization","/simplify","AutoResearch"],f:["reports/review.md","reports/perf.md"]},
   g:{d:["② 실제 API를 연결해 앱을 띄우고 확인","② 명세와 대조, 빠진 요구사항은 tasks.md에 다시 추가"],k:["/qa","/speckit.converge","e2e 테스트"],f:["tests/e2e/","reports/qa.md"]},
-  u:{d:["① 디자인 감사, 접근성, 최악의 데이터 입력"],k:["/impeccable audit","Vercel Skills","break-ui"],f:["reports/audit.md"]}},
+  u:{d:["① 디자인 감사, 접근성, 최악의 데이터 입력"],k:["/impeccable audit","Vercel Skills","break-ui","Playground"],f:["reports/audit.md"]}},
  {n:5,t:"확장",mode:"선택",opt:true,gate:"이번에 배운 점이 다음 작업에서 읽히는 파일에 들어갔다",
   c:{d:["배포와 릴리스 노트"],k:["/ship","/document-release"],f:["CHANGELOG.md"]},
-  g:{d:["이번 작업에서 배운 점을 정리하고, 반복되는 것은 AGENTS.md 규칙으로 올리기"],k:["Compound Engineering"],f:["docs/learnings.md","AGENTS.md 수정"]},
+  g:{d:["이번 작업에서 배운 점을 정리하고, 반복되는 것은 AGENTS.md 규칙으로 올리기"],k:["Compound Engineering","/insights","/checkup"],f:["docs/learnings.md","AGENTS.md 수정"]},
   u:{d:["소개 영상 만들기","발표 자료 만들기 (발표 자료 트랙)"],k:["HyperFrames","Remotion","pptx","frontend-slides"],f:["media/","decks/"]}}
 ];
 const LAB = {c:"코드 · 따로",g:"같이",u:"UI · 따로",p:"발표"};
@@ -1924,7 +1947,21 @@ const rows = [
  [3,"p","개발 발표라 코드·다이어그램이 많다","Slidev","slidevjs/slidev","코드 하이라이트, Mermaid, 수식"],
  [3,"p","설치 없이 바로 만들고 싶다","Claude Slides","Claude 대화","16:9 덱 → .pptx·PDF 다운로드"],
  [4,"p","글자가 넘치거나 겹치는지 확인하고 싶다","pptx QA","thumbnail.py · validate.py","슬라이드를 이미지로 렌더해 확인"],
- [5,"p","받는 PC에서 글꼴이 깨질까 걱정된다","PDF 함께 배포","deck.pdf","PDF는 글꼴이 고정됨"]
+ [5,"p","받는 PC에서 글꼴이 깨질까 걱정된다","PDF 함께 배포","deck.pdf","PDF는 글꼴이 고정됨"],
+ [0,"c","맞는 스킬을 매번 찾기 귀찮다","skill-picker","/skill-picker <할 일>","받아 둔 스킬 저장소에서 맞는 스킬을 찾아 바로 씀"],
+ [0,"c","AI가 시키지 않은 코드까지 고친다","Karpathy guidelines","karpathy-guidelines","생각 먼저 · 단순하게 · 필요한 곳만 · 검증 가능한 목표"],
+ [0,"c","웹·MCP 결과로 컨텍스트가 금방 찬다","context-mode","context-mode","큰 출력을 내 PC에서 걸러 필요한 부분만 (hook 있음, 상시 동작)"],
+ [2,"c","긴 개발 계획을 한눈에 검토하고 싶다","effective-html","html-plan","계획을 HTML 페이지로, 결정할 것은 선택지로"],
+ [2,"c","다이어그램을 종류에 맞게 깔끔하게 그리고 싶다","diagram-design","diagram-design","45종+ 다이어그램을 HTML/SVG/PNG로"],
+ [2,"u","유명 서비스 같은 디자인 규칙으로 시작하고 싶다","awesome-design-md","DESIGN.md","서비스 134곳의 DESIGN.md 중 하나를 복사해 기준으로"],
+ [2,"u","지금 코드에서 디자인 규칙을 뽑고 싶다","Stitch 스킬","extract-design-md","프런트 코드 → DESIGN.md (Stitch MCP 없이 됨)"],
+ [3,"c","비슷한 수정을 파일 수십 개에 해야 한다","Claude Code 내장","/batch","작업을 쪼개 여러 에이전트가 동시에"],
+ [4,"u","크기·색·여백을 말 대신 직접 조절하고 싶다","Playground","/playground","슬라이더로 조절 → 바꾼 값을 프롬프트로 복사"],
+ [4,"c","정해 둔 점수가 오를 때까지 자동으로 고치고 싶다","AutoResearch","autoresearch","수정 → 평가 → 유지/되돌리기 반복, 횟수 상한 필수"],
+ [5,"c","몇 분마다 같은 확인을 반복하고 싶다","Claude Code 내장","/loop","세션이 켜져 있는 동안 반복"],
+ [5,"c","컴퓨터를 꺼도 매일 정해진 시각에 돌리고 싶다","Claude Code 내장","/schedule","클라우드에서 예약 실행"],
+ [5,"c","설정이 꼬였거나 안 쓰는 도구가 쌓였다","Claude Code 내장","/checkup","= /doctor, 설정·MCP·CLAUDE.md 점검"],
+ [5,"c","내 사용 습관에서 개선점을 찾고 싶다","Claude Code 내장","/insights","대화 기록을 분석한 HTML 보고서"]
 ];
 /* ---------- 스킬 사전 (빠른 찾기 행 · 워크플로 칩이 함께 씀) ---------- */
 const norm = x => String(x).toLowerCase().replace(/\s+/g," ").trim();
