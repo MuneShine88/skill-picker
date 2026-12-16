@@ -23,9 +23,9 @@ python3 skill-picker/skills/skill-picker/scripts/sp.py pack
 → `skill-picker.zip` (약 360MB, git 기록 없음). 받은 폴더에서 바로 git 기록을 지우려면 `pack --strip` (이후에는 git으로 갱신 불가, 새로 받아야 함).
 
 ## 3. 옮기기
-압축 파일을 옮겨 아래 위치에 풉니다.
-- macOS / Linux: `~/.claude/skills/skill-picker`
-- Windows: `%USERPROFILE%\.claude\skills\skill-picker`
+압축 파일을 옮겨 아래 폴더 **안에** 풉니다. 그러면 그 안에 `skill-picker` 폴더가 생깁니다.
+- macOS / Linux: `~/.claude/skills/`
+- Windows: `%USERPROFILE%\.claude\skills\`
 
 ## 4. 쓰기
 Claude Code에서 `/skill-picker` → 위치를 묻지 않고 폴더 안의 파일로 색인합니다. 이후 `/skill-picker <할 일>`.
