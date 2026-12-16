@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UI Pattern Atlas · UI pattern dictionary</title>
+    <meta
+      name="description"
+      content="A UI pattern dictionary with interactive previews, criteria for when to use each pattern, and copy-ready React · TypeScript · Tailwind CSS code."
+    />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141517" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="UI Pattern Atlas" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="UI Pattern Atlas · UI pattern dictionary" />
+    <meta
+      property="og:description"
+      content="A UI pattern dictionary with interactive previews, criteria for when to use each pattern, and copy-ready React · TypeScript · Tailwind CSS code."
+    />
+    <meta property="og:url" content="https://ui-pattern-atlas.pages.dev/en/" />
+    <meta property="og:image" content="https://ui-pattern-atlas.pages.dev/og-image-en.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="UI Pattern Atlas — A UI pattern dictionary with interactive previews, criteria for when to use each pattern, and copy-ready React · TypeScript · Tailwind CSS code"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="UI Pattern Atlas · UI pattern dictionary" />
+    <meta
+      name="twitter:description"
+      content="A UI pattern dictionary with interactive previews, criteria for when to use each pattern, and copy-ready React · TypeScript · Tailwind CSS code."
+    />
+    <meta name="twitter:image" content="https://ui-pattern-atlas.pages.dev/og-image-en.png" />
+    <meta
+      name="twitter:image:alt"
+      content="UI Pattern Atlas — A UI pattern dictionary with interactive previews, criteria for when to use each pattern, and copy-ready React · TypeScript · Tailwind CSS code"
+    />
+    <script>
+      // Apply the saved theme before first paint to avoid a light flash in dark mode.
+      // Keep the key in sync with THEME_STORAGE_KEY in src/features/switch-theme/model/theme.ts.
+      (function () {
+        var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var preference = "system";
+        try {
+          preference = localStorage.getItem("ui-pattern-atlas:theme") || "system";
+        } catch (error) {}
+        var dark = preference === "dark" || (preference !== "light" && prefersDark);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-eR0ye07n.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-BLXQ4ufn.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-CYuSowVb.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-BN7PazCk.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

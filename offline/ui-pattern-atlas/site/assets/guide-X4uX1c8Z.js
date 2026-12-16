@@ -1,0 +1,1 @@
+var e={whenToUse:[`여러 쪽짜리 문서에서 같은 용어가 등장하는 위치를 차례로 확인할 때`],whenNotToUse:[`검색 대상이 문서 내용이 아니라 파일 이름일 때`],alternatives:[{name:`검색어 강조`,slug:`search-term-highlight`,reason:`목록 속 일치하는 단어만 강조할 때`}],accessibility:[`일치 건수와 현재 순번을 상태 영역으로 알립니다.`,`현재 단어에 aria-current를 지정하고 Enter와 Shift+Enter로 양방향 탐색을 지원합니다.`]};export{e as guide};

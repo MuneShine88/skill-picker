@@ -1,0 +1,1 @@
+var e={whenToUse:[`When people scroll across a wide report and still need the row identifier.`],whenNotToUse:[`When the entire table fits on screen.`],alternatives:[{name:`Data Table`,slug:`data-table`,reason:`To rearrange columns or sort values.`}],accessibility:[`Expose the pinned state with a checkbox and make the scroll region keyboard accessible.`]};export{e as default};

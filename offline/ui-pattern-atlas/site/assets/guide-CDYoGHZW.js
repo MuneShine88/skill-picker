@@ -1,0 +1,1 @@
+var e={whenToUse:[`정상 행을 먼저 반영하고 잘못된 값 몇 개만 화면에서 고칠 수 있을 때`],whenNotToUse:[`파일 전체를 한 번에 반영해야 정합성이 유지될 때`],alternatives:[{name:`CSV 열 매핑`,slug:`column-mapping`,reason:`가져오기 전에 파일 열과 서비스 필드를 연결할 때`}],accessibility:[`행 번호와 필드 이름을 입력란 이름으로 제공합니다.`,`입력 오류를 해당 입력란에 연결하고 재시도 후 남은 행 수를 알립니다.`]};export{e as guide};

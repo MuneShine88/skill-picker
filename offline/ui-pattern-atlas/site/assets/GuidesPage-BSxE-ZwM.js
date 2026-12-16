@@ -1,0 +1,1 @@
+import{s as e,t}from"./vendor-CYuSowVb.js";import{g as n,h as r}from"./index-eR0ye07n.js";var i=t();function a(){return(0,i.jsx)(e,{to:n(r),replace:!0})}export{a as GuidesPage};

@@ -1,0 +1,1 @@
+var e={whenToUse:[`담당자마다 배송 목록에서 읽어야 할 열이 다를 때`],whenNotToUse:[`모든 사용자가 같은 필수 값만 확인하는 짧은 표일 때`],alternatives:[{name:`열 고정`,slug:`column-pinning`,reason:`다른 열도 유지하며 행 이름을 계속 볼 때`}],accessibility:[`체크박스 이름을 열 머리글과 맞추고 행을 식별하는 열은 항상 남깁니다.`]};export{e as guide};
