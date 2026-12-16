@@ -235,7 +235,7 @@ def fetch_source(src, lib):
                 shutil.copy2(r / lic, stage / lic)
         (stage / OWN_MARK).write_text(src["id"] + "\n", encoding="utf-8")
         (stage / "SOURCE.txt").write_text(
-            f"원본: {src['repo']}" + (" (스탠드얼론 사본에서 복사)" if local else "") + "\n커밋: {sha.strip()}\n커밋 날짜: {date.strip()}\n받은 시각: {time.strftime('%Y-%m-%d %H:%M')}\n"
+            f"원본: {src['repo']}" + (" (스탠드얼론 사본에서 복사)" if local else "") + f"\n커밋: {sha.strip()}\n커밋 날짜: {date.strip()}\n받은 시각: {time.strftime('%Y-%m-%d %H:%M')}\n"
             f"포함 범위: {', '.join(inc) if inc else '저장소 전체'}\n라이선스: 이 폴더의 LICENSE 파일을 따릅니다.\n", encoding="utf-8")
         final = lib / src["id"]
         if final.exists():
@@ -771,7 +771,8 @@ def proc_install(p, a, st):
     if p["method"] == "clone_setup":
         target = expand(p["target"])
         if a.dry_run:
-            out(f"(dry-run) git clone --depth 1 {p['repo']} {target}" + ("" if a.no_setup else " && ./setup")); return "ok"
+            src_txt = f"사본 복사 {vendor_dir(p['repo'], st)}" if vendor_dir(p["repo"], st) else f"git clone --depth 1 {p['repo']}"
+            out(f"(dry-run) {src_txt} → {target}" + ("" if a.no_setup else " && ./setup")); return "ok"
         if target.exists():
             if st["procedural_info"].get("target") != str(target) and not a.yes:
                 out(f"✗ {target} 가 이미 있습니다(직접 설치한 것일 수 있음). 덮어쓰려면 --yes"); return "fail"
@@ -977,7 +978,7 @@ def cmd_addon_install(a):
     if x.get("method") == "library":
         if not st["setup_done"]:
             fail("먼저 setup으로 라이브러리 위치를 정하세요.", 2)
-        lib = lib_path(st); out(f"{x['name']} 받는 중… (약 25MB)")
+        lib = lib_path(st); out(f"{x['name']} " + ("스탠드얼론 사본에서 복사 중…" if vendor_dir(x["source"]["repo"], st) else "받는 중… (약 25MB)"))
         try:
             st["sources"][x["source"]["id"]] = fetch_source(x["source"], lib)
         except Exception as e:
