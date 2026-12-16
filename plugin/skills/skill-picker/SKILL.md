@@ -27,6 +27,8 @@ argument-hint: "[할 일 | status | update | switch | setup]"
    - **프로젝트 폴더 안은 피한다.** 받은 저장소 안의 `.claude/skills`가 자동 등록될 수 있다.
    - **비어 있지 않은 기존 폴더는 쓸 수 없다**(sp.py가 거절함). 그럴 땐 그 안의 새 하위 폴더를 쓴다.
 2. `sp.py setup --library "<위치>"`를 실행한다.
+   - **오프라인 스탠드얼론**: `status --json`이 스탠드얼론 모드라고 하거나, 사용자가 `offline` 브랜치를 받은 폴더가 있다고 하면 `setup --library "<위치>" --vendor "<그 폴더>"`. 인터넷 없이 그 폴더의 사본에서 복사한다. 이후 `sync`도 인터넷을 쓰지 않는다.
+   - 스탠드얼론에서 절차형: Superpowers · Feature Dev · gstack은 사본으로 설치를 시도한다(gstack `./setup`은 Bun 필요). Spec Kit은 PyPI 접속이 필요해 오프라인 설치가 안 될 수 있다고 미리 말한다.
 3. `sp.py procedural list` 결과로 절차형 4개를 표로 비교해 보여 준다.
 
    | | 맞는 일 | 설치하면 생기는 것 | 필요 |

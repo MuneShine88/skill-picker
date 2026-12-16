@@ -3,7 +3,7 @@
 Windows · macOS · Linux 공통, 표준 라이브러리만 사용.
 
   python3 sp.py status [--json]
-  python3 sp.py setup [--library 경로] [--force]
+  python3 sp.py setup [--library 경로] [--vendor 스탠드얼론 폴더] [--force]
   python3 sp.py sync [--force]
   python3 sp.py find 키워드... [--limit N] [--json]
   python3 sp.py show <id>
@@ -162,15 +162,55 @@ def ensure_library_root(lib):
     lib.mkdir(parents=True, exist_ok=True)
     (lib / LIB_MARK).write_text("skill-picker library root\n", encoding="utf-8")
 
+# ---------- 오프라인 스탠드얼론: offline 브랜치를 --recurse-submodules로 받은 폴더 ----------
+SELF_REPO = "https://github.com/MuneShine88/skill-picker"
+STANDALONE_MARK = "STANDALONE.md"
+
+def _is_standalone_root(d):
+    return d and (d / STANDALONE_MARK).exists() and (d / "vendor").is_dir()
+
+def vendor_root(st=None):
+    st = st or load_state()
+    if st.get("vendor_root") and _is_standalone_root(Path(st["vendor_root"])):
+        return Path(st["vendor_root"])
+    for d in [SKILL_DIR, *SKILL_DIR.parents]:
+        if _is_standalone_root(d):
+            return d
+    return None
+
+def _repo_key(url):
+    m = re.search(r"github\.com[/:]([^/]+)/([^/.]+)", url)
+    return f"{m.group(1)}__{m.group(2)}" if m else None
+
+def vendor_dir(repo, st=None):
+    """스탠드얼론 폴더 안의 저장소 사본 (없거나 비었으면 None)."""
+    root = vendor_root(st)
+    if not root:
+        return None
+    if repo.rstrip("/").lower() == SELF_REPO.lower():
+        return root
+    k = _repo_key(repo)
+    d = root / "vendor" / k if k else None
+    return d if d and d.is_dir() and any(x.name != ".git" for x in d.iterdir()) else None
+
+def vendor_head(repo, st=None):
+    d = vendor_dir(repo, st)
+    if not d:
+        return None
+    code, so, _ = run(["git", "-C", str(d), "rev-parse", "HEAD"], timeout=20)
+    return so.strip() if code == 0 and so.strip() else "local"
+
 def fetch_source(src, lib):
-    """새로 clone 해서 include 만 남기고 교체 (pull이 막힌 환경에서도 동작)."""
+    """include 만 남기고 교체. 스탠드얼론이면 받아 둔 사본에서 복사(네트워크 없음), 아니면 새로 clone."""
     tmp = Path(tempfile.mkdtemp(prefix="sp-clone-"))
     try:
-        r = tmp / "r"
-        br = ["--branch", src["branch"]] if src.get("branch") else []
-        code, _, se = run(["git", "clone", "--depth", "1", "--single-branch", *br, src["repo"], str(r)], timeout=900)
-        if code != 0:
-            raise RuntimeError(last_line(se) or "git clone 실패")
+        local = vendor_dir(src["repo"]) if not src.get("pin") else None
+        r = local or tmp / "r"
+        if not local:
+            br = ["--branch", src["branch"]] if src.get("branch") else []
+            code, _, se = run(["git", "clone", "--depth", "1", "--single-branch", *br, src["repo"], str(r)], timeout=900)
+            if code != 0:
+                raise RuntimeError(last_line(se) or "git clone 실패")
         if src.get("pin"):
             run(["git", "-C", str(r), "fetch", "--depth", "1", "origin", src["pin"]], timeout=300)
             code, _, se = run(["git", "-C", str(r), "checkout", "-q", src["pin"]])
@@ -178,6 +218,7 @@ def fetch_source(src, lib):
                 raise RuntimeError(f"고정 커밋 {src['pin'][:10]} 받기 실패: {last_line(se)}")
         _, sha, _ = run(["git", "-C", str(r), "rev-parse", "HEAD"])
         _, date, _ = run(["git", "-C", str(r), "log", "-1", "--format=%cs"])
+        sha = sha.strip() or "local"
         stage = lib / (src["id"] + ".new")
         if stage.exists():
             rmtree(stage)
@@ -194,7 +235,7 @@ def fetch_source(src, lib):
                 shutil.copy2(r / lic, stage / lic)
         (stage / OWN_MARK).write_text(src["id"] + "\n", encoding="utf-8")
         (stage / "SOURCE.txt").write_text(
-            f"원본: {src['repo']}\n커밋: {sha.strip()}\n커밋 날짜: {date.strip()}\n받은 시각: {time.strftime('%Y-%m-%d %H:%M')}\n"
+            f"원본: {src['repo']}" + (" (스탠드얼론 사본에서 복사)" if local else "") + "\n커밋: {sha.strip()}\n커밋 날짜: {date.strip()}\n받은 시각: {time.strftime('%Y-%m-%d %H:%M')}\n"
             f"포함 범위: {', '.join(inc) if inc else '저장소 전체'}\n라이선스: 이 폴더의 LICENSE 파일을 따릅니다.\n", encoding="utf-8")
         final = lib / src["id"]
         if final.exists():
@@ -350,6 +391,8 @@ def cmd_status(a):
     out(f"라이브러리: {lib_path(st)}  (색인 {len(load_index())}개)")
     out(f"절차형: {st['procedural'] or '없음'}" + (f"  (수동 설치 대기: {st['procedural_pending']})" if st["procedural_pending"] else ""))
     out(f"마지막 최신 확인: {st['last_sync'] or '-'}")
+    if vendor_root(st):
+        out(f"스탠드얼론 모드: {vendor_root(st)} (인터넷 없이 받아 둔 사본 사용)")
     if SOURCES["addons"]:
         out("별도 플러그인: " + ", ".join(f"{x['id']}({st['addons'].get(x['id']) or '아직 안 물음'})" for x in SOURCES["addons"]))
     for s in active_sources(st):
@@ -364,6 +407,12 @@ def cmd_setup(a):
     if not have("git"):
         fail("✗ git이 없습니다. git을 설치한 뒤 다시 실행하세요.")
     st = load_state()
+    if getattr(a, "vendor", None):
+        v = expand(a.vendor)
+        if not _is_standalone_root(v):
+            fail(f"✗ {v} 는 스탠드얼론 폴더가 아닙니다 ({STANDALONE_MARK}와 vendor/ 가 있어야 함). "
+                 "받는 법: git clone --recurse-submodules --shallow-submodules -b offline " + SELF_REPO)
+        st["vendor_root"] = str(v)
     if a.library:
         st["library"] = str(expand(a.library))
     st["library"] = st["library"] or str(DEFAULT_LIB)
@@ -398,8 +447,13 @@ def cmd_sync(a):
     lib = lib_path(st)
     srcs = active_sources(st)
     check = [s for s in srcs if not s.get("pin")]
-    with ThreadPoolExecutor(max_workers=8) as ex:
-        heads = dict(zip([s["id"] for s in check], ex.map(lambda s: remote_head(s["repo"], s.get("branch")), check)))
+    vr = vendor_root(st)
+    if vr and not getattr(a, "online", False):
+        heads = {s["id"]: vendor_head(s["repo"], st) for s in check}
+        out(f"스탠드얼론 모드: 인터넷 없이 받아 둔 사본({vr})과 비교합니다. 사본을 새로 받으려면 그 폴더에서 'git pull --recurse-submodules' 뒤 다시 실행.")
+    else:
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            heads = dict(zip([s["id"] for s in check], ex.map(lambda s: remote_head(s["repo"], s.get("branch")), check)))
     changed, failed = [], []
     for s in srcs:
         cur = st["sources"].get(s["id"], {}).get("commit")
@@ -681,6 +735,20 @@ def remove_gstack_hooks():
         out(f"settings.json에서 gstack hook {removed}개를 지웠습니다 (백업: {bak.name})")
     return removed
 
+def local_plugin_install(repo, name):
+    """스탠드얼론 사본을 로컬 마켓플레이스로 등록하고 설치. 성공하면 'name@마켓' 반환."""
+    d = vendor_dir(repo)
+    mf = d / ".claude-plugin" / "marketplace.json" if d else None
+    if not mf or not mf.exists() or not have("claude"):
+        return None
+    try:
+        mname = json.loads(mf.read_text(encoding="utf-8"))["name"]
+    except Exception:
+        return None
+    run(["claude", "plugin", "marketplace", "add", str(d)], timeout=300)
+    code, _, _ = run(["claude", "plugin", "install", f"{name}@{mname}"], timeout=600)
+    return f"{name}@{mname}" if code == 0 and plugin_listed(name) else None
+
 def proc_install(p, a, st):
     """반환: 'ok' | 'pending'(사용자가 직접 마저 설치) | 'fail'"""
     if p["method"] == "plugin":
@@ -691,6 +759,10 @@ def proc_install(p, a, st):
             out(f"claude 명령이 없어 자동 설치를 못 했습니다. Claude Code에서 입력한 뒤 'procedural confirm {p['id']}':\n  /plugin install {p['plugin']}")
             return "pending"
         code, so, se = run(["claude", "plugin", "install", p["plugin"]], timeout=600)
+        if not (code == 0 and plugin_listed(name)):
+            alt = local_plugin_install(p.get("vendor_repo") or p["repo"], name)
+            if alt:
+                out(f"✓ 스탠드얼론 사본으로 설치: {alt}  (새 세션부터 반영)"); return "ok"
         if code == 0 and plugin_listed(name):
             out(f"✓ 플러그인 설치 확인: {p['plugin']}  (새 세션부터 반영)"); return "ok"
         out(f"자동 설치를 확인하지 못했습니다({last_line(se or so)[:160]}).\n"
@@ -705,9 +777,14 @@ def proc_install(p, a, st):
                 out(f"✗ {target} 가 이미 있습니다(직접 설치한 것일 수 있음). 덮어쓰려면 --yes"); return "fail"
             rmtree(target)
         target.parent.mkdir(parents=True, exist_ok=True)
-        code, _, se = run(["git", "clone", "--single-branch", "--depth", "1", p["repo"], str(target)], timeout=900)
-        if code != 0:
-            out(f"✗ clone 실패: {last_line(se)}"); return "fail"
+        local = vendor_dir(p["repo"], st)
+        if local:
+            shutil.copytree(local, target, symlinks=True, ignore=shutil.ignore_patterns(".git"))
+            out(f"스탠드얼론 사본에서 복사: {local} → {target}")
+        else:
+            code, _, se = run(["git", "clone", "--single-branch", "--depth", "1", p["repo"], str(target)], timeout=900)
+            if code != 0:
+                out(f"✗ clone 실패: {last_line(se)}"); return "fail"
         st["procedural_info"]["target"] = str(target)
         if a.no_setup:
             out(f"✓ 받음: {target}\n  다음 단계: cd \"{target}\" && ./setup   (Bun 필요)"); return "ok"
@@ -924,6 +1001,11 @@ def cmd_addon_install(a):
         st["addons"][x["id"]] = "pending"; save_state(st)
         out("claude 명령이 없어 자동 설치를 못 했습니다. Claude Code에서 입력한 뒤 'addon confirm " + x["id"] + "':\n"
             f"  /plugin marketplace add {x['marketplace']}\n  /plugin install {x['plugin']}"); return
+    if vendor_root(st):
+        alt = local_plugin_install(x["repo"], name)
+        if alt:
+            st["addons"][x["id"]] = "installed"; save_state(st)
+            out(f"✓ 스탠드얼론 사본으로 설치: {alt} (새 세션부터 반영). 확인: {x.get('check', '')}"); return
     for c in cmds:
         code, so, se = run(c, timeout=600)
         if code != 0 and "already" not in (so + se).lower():
@@ -1099,8 +1181,8 @@ def main():
     ap = argparse.ArgumentParser(description="skill-picker 도우미")
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("status"); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_status)
-    s = sub.add_parser("setup"); s.add_argument("--library"); s.add_argument("--force", action="store_true"); s.set_defaults(f=cmd_setup)
-    s = sub.add_parser("sync"); s.add_argument("--force", action="store_true"); s.set_defaults(f=cmd_sync)
+    s = sub.add_parser("setup"); s.add_argument("--library"); s.add_argument("--vendor"); s.add_argument("--force", action="store_true"); s.set_defaults(f=cmd_setup)
+    s = sub.add_parser("sync"); s.add_argument("--force", action="store_true"); s.add_argument("--online", action="store_true"); s.set_defaults(f=cmd_sync)
     s = sub.add_parser("index"); s.set_defaults(f=lambda a: out(f"색인 {len(build_index(load_state()))}개"))
     s = sub.add_parser("find"); s.add_argument("words", nargs="+"); s.add_argument("--limit", type=int, default=10)
     s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_find)

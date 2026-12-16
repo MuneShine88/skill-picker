@@ -288,7 +288,7 @@
     "id": "ui-pattern-atlas-offline",
     "name": "UI Pattern Atlas 오프라인판",
     "repo": "https://github.com/MuneShine88/skill-picker",
-    "branch": "offline-ui-pattern-atlas",
+    "branch": "offline",
     "include": [
      "offline/ui-pattern-atlas"
     ],
@@ -300,7 +300,8 @@
    "recommend_if": "사내망처럼 MCP·외부 사이트가 막힌 환경에서 웹 화면을 만드는 경우",
    "skip_if": "MCP 연결이 되는 환경 (온라인 MCP가 더 최신), 화면 없는 프로그램",
    "changes": "라이브러리 폴더에 약 42MB(git으로 약 25MB 받음) 추가. 설정 변경·hook 없음. 볼 때만 내 PC에 웹서버(127.0.0.1)를 잠깐 띄움",
-   "check": "sp.py pattern find 모달"
+   "check": "sp.py pattern find 모달",
+   "repo": "https://github.com/MuneShine88/skill-picker"
   }
  ]
 }

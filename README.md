@@ -1,4 +1,4 @@
-# skill-picker (플러그인 v2.3.0)
+# skill-picker (플러그인 v2.4.0)
 
 할 일을 말하면 맞는 스킬을 찾아 꺼내 쓰게 하는 Claude Code 플러그인입니다.
 스킬 저장소 15곳을 미리 받아 두고, 절차형 플러그인은 하나만 골라 설치해 충돌을 막습니다.
@@ -47,6 +47,15 @@ Claude Code 기본 명령 `/loop` · `/schedule` · `/batch` · `/simplify` · `
 matt · addy · pstack · superpowers(글만) · impeccable · adc · archify
 **v2.0:** Playground(Anthropic 공식) · effective-html(html-plan 등) · Karpathy 가이드라인 · AutoResearch
 **v2.1:** diagram-design · Stitch 스킬(대부분 Stitch MCP 필요) · awesome-design-md(브랜드 디자인 규칙 134개, 목록 1개로 색인) · Apple Design(HIG 리뷰, dickwu)
+
+## 오프라인 스탠드얼론 (`offline` 브랜치)
+플러그인 + 스킬 선택판 + UI Pattern Atlas 오프라인판 + **참조하는 모든 저장소(서브모듈)**를 한 번에 받습니다. 받은 뒤에는 인터넷 없이 씁니다.
+```
+git clone --recurse-submodules --shallow-submodules -b offline https://github.com/MuneShine88/skill-picker skill-picker-offline
+cp -R skill-picker-offline/plugin ~/.claude/skills/skill-picker          # Windows: xcopy ... /E /I
+/skill-picker        # 준비할 때 받은 폴더(skill-picker-offline)를 알려 주면 --vendor로 연결
+```
+사본을 새로 받으려면 그 폴더에서 `git pull --recurse-submodules` 뒤 `/skill-picker update`.
 
 ## UI Pattern Atlas 오프라인판 (사내망용)
 MCP와 외부 사이트가 막혀도 UI 패턴을 찾고 데모를 눈으로 확인할 수 있습니다. 빌드 결과물은 이 저장소의 `offline-ui-pattern-atlas` 브랜치에 있고, 설치할 때만 git으로 받습니다.
