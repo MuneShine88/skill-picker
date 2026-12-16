@@ -45,7 +45,8 @@ argument-hint: "[할 일 | status | update | switch | setup]"
    - 결과가 "확인하지 못했습니다"면 출력에 나온 `/plugin install …`을 사용자에게 안내한다. 끝나면 `sp.py procedural confirm <id>`.
 5. **별도 플러그인 Y/N** (절차형과 따로, 꺼내 쓰기와도 따로): `sp.py addon list`로 아직 안 물은 것만 하나씩 묻는다.
    - 형식: 한 줄 설명 · 추천하는 경우 · 비추천인 경우 · 바뀌는 것(플러그인 hook, MCP 서버 등록) → "설치할까요? (Y/N)"
-   - 플러그인형(context-mode)과 MCP형(ui-pattern-atlas) 모두 `addon install`이 알아서 처리한다.
+   - 플러그인형(context-mode), MCP형(ui-pattern-atlas), 받아 두기형(ui-pattern-atlas-offline) 모두 `addon install`이 알아서 처리한다.
+   - UI Pattern Atlas는 둘 중 하나만 권한다: MCP가 되는 환경이면 MCP형, 사내망처럼 막혔으면 오프라인판.
    - Y → `sp.py addon install <id>`. "확인하지 못했습니다"면 안내된 `/plugin …` 명령을 알려 주고, 끝나면 `sp.py addon confirm <id>`.
    - N → `sp.py addon skip <id>`. 다시 묻지 않는다. 나중에 원하면 `addon install`.
    - 절차형 설치 여부와 상관없이 따로 고른다. 작업 중에 설치를 권하지 않는다(준비 때만 묻는다). 단, find에 `addon` 항목으로 나오면 아래 2-5 규칙대로 쓴다.
@@ -68,6 +69,7 @@ argument-hint: "[할 일 | status | update | switch | setup]"
 5. **실행**
    - `builtin`: 설치 없이 바로 쓴다. Skill 도구로 부르거나, 사용자에게 명령을 그대로 입력하라고 안내한다. 없다고 나오면 Claude Code 업데이트를 권한다.
    - `addon`(예: UI Pattern Atlas): `sp.py show <id>`를 따른다. 설치돼 있으면 MCP 도구로 패턴을 찾고, 결과의 데모 주소(url)를 **브라우저 도구(Claude in Chrome · 데스크톱 앱 내장 브라우저)로 열어** 사용자와 화면을 보며 고른다. 브라우저 도구가 없으면 주소를 알려 준다. 미설치면 사이트 주소로 같은 방식을 쓰고, 연결은 원할 때 `/skill-picker addon`으로 한다고 한 줄만 알린다.
+     - **오프라인판이 있으면**(MCP가 없을 때): `sp.py pattern find <한국어·영어 말>` → `pattern show <slug>`(쓸 때·피할 때·대안) → `pattern serve --slug <slug>`로 내 PC에 띄워 브라우저 도구로 보여 준다(없으면 주소 안내) → 고르면 `pattern code <slug>`로 코드를 가져온다 → 끝나면 `pattern stop`.
    - `catalog`(디자인 규칙 모음 등): `sp.py show <id>`로 항목 목록을 보고, 사용자가 고른 항목 파일을 읽어 프로젝트에 복사해 기준으로 쓴다.
    - **MCP 사용** 표시: 그 MCP가 연결돼 있지 않으면 해당 단계는 못 한다고 먼저 말하고, MCP 없이 되는 다른 후보가 있으면 그쪽을 고른다.
    - 설치된 스킬: Skill 도구나 슬래시 명령으로 부른다. superpowers 플러그인이면 `superpowers:<이름>`.

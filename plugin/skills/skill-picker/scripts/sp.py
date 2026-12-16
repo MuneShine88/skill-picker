@@ -16,6 +16,7 @@ Windows · macOS · Linux 공통, 표준 라이브러리만 사용.
   python3 sp.py procedural switch <id> [...]
   python3 sp.py source list | add <id> <repo> [--include a,b] | remove <id> | restore <id>
   python3 sp.py addon list | install <id> | skip <id> | confirm <id> | remove <id>
+  python3 sp.py pattern find <말> | show <slug> | code <slug> | serve [--slug s] | stop   (UI Pattern Atlas 오프라인판)
 """
 import argparse, json, math, os, re, shutil, stat, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
@@ -149,8 +150,8 @@ def last_line(s):
     return s.splitlines()[-1] if s else ""
 
 # ---------- git ----------
-def remote_head(repo):
-    code, so, _ = run(["git", "ls-remote", repo, "HEAD"], timeout=20)
+def remote_head(repo, branch=None):
+    code, so, _ = run(["git", "ls-remote", repo, f"refs/heads/{branch}" if branch else "HEAD"], timeout=20)
     return so.split()[0] if code == 0 and so.strip() else None
 
 def ensure_library_root(lib):
@@ -166,7 +167,8 @@ def fetch_source(src, lib):
     tmp = Path(tempfile.mkdtemp(prefix="sp-clone-"))
     try:
         r = tmp / "r"
-        code, _, se = run(["git", "clone", "--depth", "1", "--single-branch", src["repo"], str(r)], timeout=900)
+        br = ["--branch", src["branch"]] if src.get("branch") else []
+        code, _, se = run(["git", "clone", "--depth", "1", "--single-branch", *br, src["repo"], str(r)], timeout=900)
         if code != 0:
             raise RuntimeError(last_line(se) or "git clone 실패")
         if src.get("pin"):
@@ -243,6 +245,11 @@ MCP_RE = re.compile(r"mcp__[a-z0-9_-]+|\b[A-Z][A-Za-z]+ MCP\b|\bMCP (server|tool
 def needs_mcp(text):
     """본문이 특정 MCP 도구에 기대는지 대략 판단 (도구 이름 mcp__…, 'Stitch MCP', 'MCP server/tool')."""
     return bool(MCP_RE.search(text))
+
+def active_sources(st):
+    """라이브러리 + 설치한 '받아 두기형' 별도 연결(오프라인판 등)."""
+    extra = [x["source"] for x in SOURCES["addons"] if x.get("method") == "library" and st["addons"].get(x["id"]) == "installed"]
+    return SOURCES["library"] + extra
 
 def build_index(st):
     lib = lib_path(st); items = []
@@ -345,7 +352,7 @@ def cmd_status(a):
     out(f"마지막 최신 확인: {st['last_sync'] or '-'}")
     if SOURCES["addons"]:
         out("별도 플러그인: " + ", ".join(f"{x['id']}({st['addons'].get(x['id']) or '아직 안 물음'})" for x in SOURCES["addons"]))
-    for s in SOURCES["library"]:
+    for s in active_sources(st):
         r = st["sources"].get(s["id"]) or {}
         out(f"  {s['id']:18} {r.get('commit', '')[:10] or '받지 않음':12} {r.get('date', '')}" + (" (고정)" if s.get("pin") else ""))
     out("도구: " + ", ".join(f"{k}{'✓' if v else '✗'}" for k, v in tools.items()))
@@ -389,10 +396,10 @@ def cmd_sync(a):
     if not have("git"):
         out("git이 없어 최신 확인을 건너뜁니다 (받아 둔 사본 사용)."); return
     lib = lib_path(st)
-    srcs = SOURCES["library"]
+    srcs = active_sources(st)
     check = [s for s in srcs if not s.get("pin")]
     with ThreadPoolExecutor(max_workers=8) as ex:
-        heads = dict(zip([s["id"] for s in check], ex.map(lambda s: remote_head(s["repo"]), check)))
+        heads = dict(zip([s["id"] for s in check], ex.map(lambda s: remote_head(s["repo"], s.get("branch")), check)))
     changed, failed = [], []
     for s in srcs:
         cur = st["sources"].get(s["id"], {}).get("commit")
@@ -424,7 +431,7 @@ def cmd_sync(a):
         except Exception as e:
             out(f"      ✗ 실패 → 기존 사본 유지 ({e})")
         save_state(st)
-    stale = {it["pack"] for it in load_index()} - {s["id"] for s in srcs}
+    stale = {it["pack"] for it in load_index()} - {s["id"] for s in srcs} - {"builtin", "addon"}
     if changed or stale or not INDEX_FILE.exists():
         after = build_index(st)
         now = {it["id"] for it in after}
@@ -526,8 +533,10 @@ def cmd_show(a):
         if x.get("method") == "mcp":
             if state == "installed":
                 out(f"MCP 도구 mcp__{x['mcp_name']}__* 를 쓰세요. 결과마다 데모 페이지 주소(url)가 있습니다.")
+            elif offline_site(st):
+                out("MCP가 연결돼 있지 않지만 오프라인판이 있습니다 → 'sp.py pattern find <말>'로 찾고 'sp.py pattern serve --slug <slug>'로 데모를 띄우세요.")
             else:
-                out(f"MCP가 연결돼 있지 않습니다. 사이트에서 직접 찾으세요: {x.get('site', '')}  (연결하려면 addon install {x['id']})")
+                out(f"MCP가 연결돼 있지 않습니다. 사이트에서 직접 찾으세요: {x.get('site', '')}  (연결: addon install {x['id']} · 인터넷이 막혔으면: addon install ui-pattern-atlas-offline)")
             out("GUI 확인: 브라우저 도구(Claude in Chrome · 데스크톱 앱 내장 브라우저)가 있으면 그 주소를 열어 데모를 직접 눌러 보며 확인하고,"
                 " 없으면 사용자에게 주소를 알려 주세요.")
         return
@@ -888,6 +897,16 @@ def mcp_listed(name):
 
 def cmd_addon_install(a):
     st = load_state(); x = addon_src(a.id)
+    if x.get("method") == "library":
+        if not st["setup_done"]:
+            fail("먼저 setup으로 라이브러리 위치를 정하세요.", 2)
+        lib = lib_path(st); out(f"{x['name']} 받는 중… (약 25MB)")
+        try:
+            st["sources"][x["source"]["id"]] = fetch_source(x["source"], lib)
+        except Exception as e:
+            st["addons"][x["id"]] = "pending"; save_state(st); fail(f"✗ 받기 실패: {e}")
+        st["addons"][x["id"]] = "installed"; save_state(st)
+        out(f"✓ 받음 → {lib / x['source']['id']}. 확인: {x.get('check', '')}"); return
     if x.get("method") == "mcp":
         cmd = ["claude", "mcp", "add", "--scope", "user", "--transport", "http", x["mcp_name"], x["mcp_url"]]
         if not have("claude"):
@@ -921,7 +940,10 @@ def cmd_addon_skip(a):
 
 def cmd_addon_confirm(a):
     st = load_state(); x = addon_src(a.id)
-    if have("claude"):
+    if x.get("method") == "library":
+        if not (lib_path(st) / x["source"]["id"] / OWN_MARK).exists():
+            fail("아직 받지 않았습니다. 'addon install " + x["id"] + "'을 실행하세요.")
+    elif have("claude"):
         ok = mcp_listed(x["mcp_name"]) if x.get("method") == "mcp" else plugin_listed(x["plugin"].split("@")[0])
         if not ok:
             fail("아직 목록에 보이지 않습니다. 설치·등록을 마친 뒤 다시 실행하세요.")
@@ -929,6 +951,11 @@ def cmd_addon_confirm(a):
 
 def cmd_addon_remove(a):
     st = load_state(); x = addon_src(a.id)
+    if x.get("method") == "library":
+        d = lib_path(st) / x["source"]["id"]
+        if (d / OWN_MARK).exists():
+            rmtree(d); out(f"✓ 삭제: {d}")
+        st["sources"].pop(x["source"]["id"], None); st["addons"][x["id"]] = "skipped"; save_state(st); return
     if x.get("method") == "mcp":
         cmd = ["claude", "mcp", "remove", "--scope", "user", x["mcp_name"]]
     else:
@@ -939,6 +966,134 @@ def cmd_addon_remove(a):
     else:
         out("직접 실행하세요: " + " ".join(cmd))
     st["addons"][x["id"]] = "skipped"; save_state(st)
+
+# ---------- 명령: UI Pattern Atlas 오프라인판 ----------
+def offline_site(st):
+    x = next((a for a in SOURCES["addons"] if a.get("method") == "library" and a.get("site_dir")), None)
+    if not x or not st.get("library"):
+        return None
+    d = lib_path(st) / x["source"]["id"] / x["site_dir"]
+    return d if (d / "index.html").exists() else None
+
+def _site_or_fail(a=None):
+    if a is not None and getattr(a, "site", None):
+        d = expand(a.site)
+        if (d / "index.html").exists():
+            return d
+        fail(f"{d} 에 index.html이 없습니다.")
+    d = offline_site(load_state())
+    if not d:
+        fail("오프라인판이 없습니다. 'sp.py addon install ui-pattern-atlas-offline'로 받으세요.", 2)
+    return d
+
+def _catalog(site):
+    return json.loads((site / "mcp" / "catalog.json").read_text(encoding="utf-8"))
+
+def _ptext(p):
+    g = p.get("guide", {}).get("ko", {})
+    parts = [p["slug"], p.get("topic", ""), *p.get("aliases", []), *p.get("tags", []),
+             *(p.get("name", {}).values()), *(p.get("summary", {}).values()), *(p.get("description", {}).values()),
+             *g.get("whenToUse", [])]
+    return " ".join(parts).lower()
+
+def cmd_pattern_find(a):
+    site = _site_or_fail(a); pats = _catalog(site)["patterns"]
+    q = [w.lower() for w in a.query if w.strip()]
+    scored = []
+    for p in pats:
+        t = _ptext(p); name = " ".join(p.get("name", {}).values()).lower() + " " + p["slug"]
+        sc = sum((3 if w in name else 0) + (2 if any(w == al.lower() for al in p.get("aliases", [])) else 0) + (1 if w in t else 0) for w in q)
+        if sc:
+            scored.append((sc, p))
+    scored.sort(key=lambda x: -x[0])
+    rows = [{"slug": p["slug"], "name": p.get("name", {}).get("ko", ""), "summary": p.get("summary", {}).get("ko", ""),
+             "topic": p.get("topic", "")} for _, p in scored[:a.limit]]
+    if a.json:
+        out(json.dumps(rows, ensure_ascii=False)); return
+    if not rows:
+        out("맞는 패턴이 없습니다. 다른 말(한국어 이름·영어 이름·생김새)로 찾아보세요."); return
+    for r in rows:
+        out(f"- {r['slug']:28} {r['name']} — {r['summary']}")
+
+def cmd_pattern_show(a):
+    site = _site_or_fail(a); p = next((x for x in _catalog(site)["patterns"] if x["slug"] == a.slug), None)
+    if not p:
+        fail(f"없는 패턴: {a.slug} (pattern find로 찾으세요)", 2)
+    g = p.get("guide", {}).get("ko", {})
+    out(f"{p.get('name', {}).get('ko', '')} ({p.get('name', {}).get('en', '')}) — {p.get('description', {}).get('ko', '')}")
+    for label, key in (("쓸 때", "whenToUse"), ("피할 때", "whenNotToUse"), ("접근성", "accessibility")):
+        if g.get(key):
+            out(f"{label}: " + " / ".join(g[key]))
+    if g.get("alternatives"):
+        out("대안: " + ", ".join(f"{x['name']}({x['slug']}: {x['reason']})" for x in g["alternatives"]))
+    src = site / "mcp" / "sources" / f"{p['slug']}.json"
+    out(f"코드: {'sp.py pattern code ' + p['slug'] if src.exists() else '없음 (가이드형 패턴)'}")
+    out(f"데모: sp.py pattern serve --slug {p['slug']}  → 브라우저 도구로 열어 확인")
+
+def cmd_pattern_code(a):
+    site = _site_or_fail(a); src = site / "mcp" / "sources" / f"{a.slug}.json"
+    if not src.exists():
+        fail(f"{a.slug} 은 코드 파일이 없습니다.", 2)
+    for f in json.loads(src.read_text(encoding="utf-8"))["files"]:
+        out(f"===== {f['fileName']} ({f.get('role', '')}) =====\n{f['code']}")
+
+SERVE_FILE = STATE_DIR / "pattern-serve.json"
+
+def _serve_forever(site, port):
+    import http.server
+    class H(http.server.SimpleHTTPRequestHandler):
+        def __init__(s, *x, **k):
+            super().__init__(*x, directory=str(site), **k)
+        def send_head(s):
+            path = s.path.split("?")[0].split("#")[0]
+            if not os.path.exists(s.translate_path(path)) and "." not in os.path.basename(path):
+                s.path = "/en/index.html" if path.startswith("/en") and (site / "en" / "index.html").exists() else "/index.html"
+            return super().send_head()
+        def log_message(s, *x):
+            pass
+    http.server.ThreadingHTTPServer(("127.0.0.1", port), H).serve_forever()
+
+def _port_open(port):
+    import socket
+    with socket.socket() as so:
+        so.settimeout(0.5)
+        return so.connect_ex(("127.0.0.1", port)) == 0
+
+def cmd_pattern_serve(a):
+    site = _site_or_fail(a)
+    url = f"http://127.0.0.1:{a.port}/" + (f"patterns/{a.slug}" if a.slug else "")
+    if a.foreground:
+        out(f"열림: {url}  (Ctrl+C로 종료)"); _serve_forever(site, a.port); return
+    if _port_open(a.port):
+        out(f"이미 열려 있음: {url}"); return
+    cmd = [sys.executable, str(Path(__file__).resolve()), "pattern", "serve", "--foreground", "--port", str(a.port), "--site", str(site)]
+    kw = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL, "stdin": subprocess.DEVNULL}
+    if os.name == "nt":
+        kw["creationflags"] = 0x00000008 | 0x00000200   # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+    else:
+        kw["start_new_session"] = True
+    pr = subprocess.Popen(cmd, **kw)
+    for _ in range(40):
+        if _port_open(a.port):
+            break
+        time.sleep(0.1)
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    SERVE_FILE.write_text(json.dumps({"pid": pr.pid, "port": a.port}), encoding="utf-8")
+    out(f"열림: {url}\n브라우저 도구가 있으면 이 주소를 열어 데모를 눌러 보고, 없으면 사용자에게 주소를 알려 주세요. 끝나면 'sp.py pattern stop'.")
+
+def cmd_pattern_stop(a):
+    if not SERVE_FILE.exists():
+        out("띄워 둔 웹서버가 없습니다."); return
+    info = json.loads(SERVE_FILE.read_text(encoding="utf-8"))
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/PID", str(info["pid"]), "/F"], capture_output=True)
+        else:
+            os.kill(info["pid"], 15)
+        out(f"✓ 웹서버 종료 (포트 {info['port']})")
+    except Exception as e:
+        out(f"이미 꺼져 있거나 종료 실패: {e}")
+    SERVE_FILE.unlink(missing_ok=True)
 
 def main():
     ap = argparse.ArgumentParser(description="skill-picker 도우미")
@@ -970,6 +1125,14 @@ def main():
     s = ad.add_parser("list"); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_addon_list)
     for name, fn in (("install", cmd_addon_install), ("skip", cmd_addon_skip), ("confirm", cmd_addon_confirm), ("remove", cmd_addon_remove)):
         s = ad.add_parser(name); s.add_argument("id"); s.set_defaults(f=fn)
+    pt = sub.add_parser("pattern").add_subparsers(dest="pcmd", required=True)
+    s = pt.add_parser("find"); s.add_argument("query", nargs="+"); s.add_argument("--limit", type=int, default=8)
+    s.add_argument("--json", action="store_true"); s.add_argument("--site"); s.set_defaults(f=cmd_pattern_find)
+    s = pt.add_parser("show"); s.add_argument("slug"); s.add_argument("--site"); s.set_defaults(f=cmd_pattern_show)
+    s = pt.add_parser("code"); s.add_argument("slug"); s.add_argument("--site"); s.set_defaults(f=cmd_pattern_code)
+    s = pt.add_parser("serve"); s.add_argument("--slug"); s.add_argument("--port", type=int, default=8765); s.add_argument("--site")
+    s.add_argument("--foreground", action="store_true"); s.set_defaults(f=cmd_pattern_serve)
+    s = pt.add_parser("stop"); s.set_defaults(f=cmd_pattern_stop)
     a = ap.parse_args()
     a.f(a)
 

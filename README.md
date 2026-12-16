@@ -1,4 +1,4 @@
-# skill-picker (플러그인 v2.2.1)
+# skill-picker (플러그인 v2.3.0)
 
 할 일을 말하면 맞는 스킬을 찾아 꺼내 쓰게 하는 Claude Code 플러그인입니다.
 스킬 저장소 15곳을 미리 받아 두고, 절차형 플러그인은 하나만 골라 설치해 충돌을 막습니다.
@@ -39,7 +39,7 @@ Claude Code가 이 폴더를 플러그인(`skill-picker@skills-dir`)으로 읽�
 |---|---|---|
 | 꺼내 쓰기 (라이브러리) | 받아만 두고 필요할 때 읽어서 씀 | 아래 저장소 15곳 |
 | 절차형 | 준비 때 **4개 중 1개만** 설치 | Superpowers · gstack · Spec Kit · Feature Dev |
-| 별도 연결 | 준비 때 **Y/N** | context-mode (플러그인, 큰 웹·MCP 결과를 걸러 컨텍스트 절약, hook 있음) · UI Pattern Atlas (MCP, UI 패턴 데모를 브라우저로 보며 고르기) |
+| 별도 연결 | 준비 때 **Y/N** | context-mode (플러그인, 큰 웹·MCP 결과를 걸러 컨텍스트 절약, hook 있음) · UI Pattern Atlas (MCP, UI 패턴 데모를 브라우저로 보며 고르기) · UI Pattern Atlas 오프라인판 (인터넷·MCP가 막힌 곳용, 약 25MB) |
 
 Claude Code 기본 명령 `/loop` · `/schedule` · `/batch` · `/simplify` · `/checkup` · `/insights`는 설치 없이 추천만 합니다.
 
@@ -47,6 +47,17 @@ Claude Code 기본 명령 `/loop` · `/schedule` · `/batch` · `/simplify` · `
 matt · addy · pstack · superpowers(글만) · impeccable · adc · archify
 **v2.0:** Playground(Anthropic 공식) · effective-html(html-plan 등) · Karpathy 가이드라인 · AutoResearch
 **v2.1:** diagram-design · Stitch 스킬(대부분 Stitch MCP 필요) · awesome-design-md(브랜드 디자인 규칙 134개, 목록 1개로 색인) · Apple Design(HIG 리뷰, dickwu)
+
+## UI Pattern Atlas 오프라인판 (사내망용)
+MCP와 외부 사이트가 막혀도 UI 패턴을 찾고 데모를 눈으로 확인할 수 있습니다. 빌드 결과물은 이 저장소의 `offline-ui-pattern-atlas` 브랜치에 있고, 설치할 때만 git으로 받습니다.
+```
+python3 .../sp.py addon install ui-pattern-atlas-offline
+python3 .../sp.py pattern find 모달          # 패턴 찾기 (한국어·영어)
+python3 .../sp.py pattern show modal-dialog  # 쓸 때 · 피할 때 · 대안 · 접근성
+python3 .../sp.py pattern serve --slug modal-dialog   # 내 PC(127.0.0.1)에 데모 띄우기
+python3 .../sp.py pattern code modal-dialog  # React + Tailwind 코드
+python3 .../sp.py pattern stop
+```
 
 ## 내 저장소 더하기·빼기
 ```

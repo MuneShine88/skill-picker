@@ -1422,6 +1422,7 @@ Task { id, title, assignee: string | null, dueDate?: string }</pre></details>
     <p class="lead"><b>skill-picker 플러그인</b>을 뼈대 단계에 넣었습니다. 이 선택판의 스킬 저장소들을 미리 받아 두고, <code>/skill-picker &lt;할 일&gt;</code>로 맞는 스킬을 찾아 씁니다. 절차형은 하나만 설치하고, context-mode는 준비 때 Y/N으로만 묻습니다.</p>
     <p class="lead"><b>추가한 스킬</b>: Karpathy guidelines · context-mode(뼈대), html-plan · diagram-design(설계 코드), Stitch 스킬 · awesome-design-md(설계 UI), Playground · Apple Design(HIG)(다듬기 UI), AutoResearch(검증 코드).</p>
     <p class="lead"><b>Claude Code 내장 명령</b> /batch(구현), /loop · /schedule · /checkup · /insights(확장)를 넣었습니다. 설치가 필요 없습니다. 빠른 찾기에도 16개 상황을 추가했습니다.</p>
+    <p class="lead"><b>UI Pattern Atlas 오프라인판</b>을 skill-picker에 넣었습니다. 사이트를 정적 HTML로 빌드해 두고(패턴 604개), MCP나 외부 사이트가 막힌 곳에서도 내 PC 웹서버로 데모를 띄워 확인하고 코드를 가져옵니다.</p>
     <p class="lead"><b>Emil Kowalski skills</b>를 뺐습니다(애니메이션·break-ui 항목, 상황 3개, 스킬 묶음 탭의 Emil 묶음). Apple 디자인 리뷰는 Apple Design (HIG)로 합니다.</p>
     <p class="lead"><b>UI Pattern Atlas</b>(사이트 + 읽기 전용 MCP)를 구현 단계 UI 칸에 넣었습니다. skill-picker에서는 context-mode처럼 준비 때 Y/N으로 묻고, 연결돼 있으면 패턴 데모 주소를 브라우저로 띄워 화면을 보며 고릅니다.</p>
   </div>
@@ -1582,7 +1583,7 @@ const STEPS = [
    ["shadcn 공식 스킬","shadcn-ui/ui","디자인 감각이 아니라 shadcn을 정확히 쓰는 법 (space-x/y 대신 gap-*, 패키지 매니저 맞추기)",[{code:"npx skills add shadcn/ui"}],"free","원 정리 기준","components.json 있는 프로젝트에서만 의미. 서드파티 말고 공식 저장소에서"],
    ["shadcn MCP","공식","레지스트리 전체에서 블록 검색·설치. Shadcnblocks(500개+ 섹션) 연결",[{code:"npx shadcn@latest mcp"}],"free","원 정리 기준"],
    ["Figma MCP (화면 → 코드)","Figma 공식","프레임 링크를 주면 디자인 정보를 받아 코드로 옮김. 결과는 참고용이라 프로젝트 컴포넌트로 바꿔 써야 함. Code Connect로 Figma 컴포넌트와 코드 컴포넌트(shadcn·Ant Design)를 연결해 두면 진짜 컴포넌트로 생성",["get_design_context","Code Connect"],"mix"],
-   ["UI Pattern Atlas","ydj515 · 사이트 + MCP","드롭다운·모달·토스트·표 등 UI 패턴을 직접 눌러 보는 데모로 확인하고, React + Tailwind 파일 하나를 복사. 언제 쓰고 피할지·접근성 메모 포함. MCP의 plan_page는 화면 설명을 영역별 패턴 배치로 바꾸고 데모 주소를 함께 줌",["ui-pattern-atlas.pages.dev",{code:"claude mcp add --scope user --transport http ui-pattern-atlas https://ui-pattern-atlas.pages.dev/mcp"}],"free","실행 확인 (MCP 연결)"],
+   ["UI Pattern Atlas","ydj515 · 사이트 + MCP","드롭다운·모달·토스트·표 등 UI 패턴을 직접 눌러 보는 데모로 확인하고, React + Tailwind 파일 하나를 복사. 언제 쓰고 피할지·접근성 메모 포함. MCP의 plan_page는 화면 설명을 영역별 패턴 배치로 바꾸고 데모 주소를 함께 줌. 사내망용 오프라인판은 skill-picker로 받아 내 PC에서 띄움",["ui-pattern-atlas.pages.dev",{code:"claude mcp add --scope user --transport http ui-pattern-atlas https://ui-pattern-atlas.pages.dev/mcp"},{code:"# 사내망(MCP·외부 사이트 막힘): skill-picker 오프라인판\n/skill-picker addon   # ui-pattern-atlas-offline 설치\n/skill-picker 모달 패턴 보여 줘"}],"free","실행 확인 (MCP 연결)"],
    ["React Bits","reactbits.dev","글자 등장·마우스 배경·3D 카드 등 효과 215개+",[],"free"],
    {grp:"움직임 (선택)"},
   ]}},

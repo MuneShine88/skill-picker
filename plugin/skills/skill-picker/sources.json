@@ -279,6 +279,28 @@
    "check": "/mcp 에서 ui-pattern-atlas 연결 확인",
    "index": true,
    "keywords": "ui pattern component catalog demo preview layout page plan dropdown modal toast table form navigation react tailwind gui visual"
+  },
+  {
+   "id": "ui-pattern-atlas-offline",
+   "name": "UI Pattern Atlas 오프라인판",
+   "method": "library",
+   "source": {
+    "id": "ui-pattern-atlas-offline",
+    "name": "UI Pattern Atlas 오프라인판",
+    "repo": "https://github.com/MuneShine88/skill-picker",
+    "branch": "offline-ui-pattern-atlas",
+    "include": [
+     "offline/ui-pattern-atlas"
+    ],
+    "kind": "오프라인 사이트"
+   },
+   "site_dir": "offline/ui-pattern-atlas/site",
+   "license": "MIT (원본 ydj515/ui-pattern-atlas)",
+   "good_for": "인터넷·MCP가 막힌 곳에서도 UI 패턴 604개를 검색하고, 내 PC 웹서버로 데모를 띄워 눈으로 확인하고, 코드를 바로 가져옴",
+   "recommend_if": "사내망처럼 MCP·외부 사이트가 막힌 환경에서 웹 화면을 만드는 경우",
+   "skip_if": "MCP 연결이 되는 환경 (온라인 MCP가 더 최신), 화면 없는 프로그램",
+   "changes": "라이브러리 폴더에 약 42MB(git으로 약 25MB 받음) 추가. 설정 변경·hook 없음. 볼 때만 내 PC에 웹서버(127.0.0.1)를 잠깐 띄움",
+   "check": "sp.py pattern find 모달"
   }
  ]
 }
