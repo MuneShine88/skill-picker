@@ -230,6 +230,9 @@ def fetch_source(src, lib):
         else:
             copy_filtered(r, stage)
         stage.mkdir(parents=True, exist_ok=True)
+        for e in src.get("exclude") or []:
+            if (stage / e).exists():
+                rmtree(stage / e)
         for lic in ("LICENSE", "LICENSE.md", "LICENSE.txt", "LICENSE-MIT", "NOTICE"):
             if (r / lic).exists():
                 shutil.copy2(r / lic, stage / lic)
@@ -292,29 +295,86 @@ def active_sources(st):
     extra = [x["source"] for x in SOURCES["addons"] if x.get("method") == "library" and st["addons"].get(x["id"]) == "installed"]
     return SOURCES["library"] + extra
 
+def direct_mode(st):
+    """스탠드얼론 폴더 안의 사본을 복사 없이 그대로 쓰는 모드."""
+    return bool(st.get("direct") and vendor_root(st))
+
+def source_base(st, src):
+    if direct_mode(st):
+        return vendor_dir(src["repo"], st)
+    return lib_path(st) / src["id"]
+
+def _excluded(path, base, src):
+    ex = src.get("exclude") or []
+    try:
+        rel = path.relative_to(base).as_posix()
+    except ValueError:
+        return False
+    return any(rel == e or rel.startswith(e.rstrip("/") + "/") for e in ex)
+
+def _walk(base, src):
+    """include 범위 안만, exclude는 빼고 돈다."""
+    inc = src.get("include") or []
+    roots = [base / i for i in inc if (base / i).is_dir()] if inc else [base]
+    if inc and any((base / i).is_file() for i in inc):
+        roots.append(base)          # 저장소 루트의 SKILL.md 같은 파일 포함 (하위 폴더는 include만)
+    for top in roots:
+        for root, dirs, files in os.walk(top):
+            r = Path(root)
+            if top == base and inc:
+                if r != base:
+                    continue
+                dirs[:] = []
+                files = [f for f in files if f in inc]
+            dirs[:] = [d for d in dirs if d not in SKIP_DIRS and not _excluded(r / d, base, src)]
+            yield root, dirs, files
+
+GENERIC_DIRS = {"plugins", "external_plugins", "skills", "agents", "commands", ".claude-commands", "plugin", "claude-plugin"}
+
+def uniq_id(want, path, base, seen):
+    """같은 이름이 다른 플러그인에도 있으면 '플러그인이름.' 을 붙여 겹치지 않게."""
+    sid = want
+    if sid in seen:
+        parts = [x for x in path.relative_to(base).parts[:-1] if x not in GENERIC_DIRS]
+        head, _, tail = want.partition("/")
+        sid = f"{head}/{parts[0] if parts else 'x'}.{tail}"
+        n = 2
+        while sid in seen:
+            sid = f"{head}/{parts[0] if parts else 'x'}.{tail}~{n}"; n += 1
+    seen.add(sid)
+    return sid
+
+PACK_WEIGHT = {x["id"]: x.get("weight", 1.0) for x in SOURCES["library"]}
+
 def build_index(st):
     lib = lib_path(st); items = []
+    def rel(p):
+        try:
+            return p.relative_to(lib).as_posix()
+        except ValueError:
+            return p.as_posix()
     for src in SOURCES["library"]:
-        base = lib / src["id"]
-        if not base.exists():
+        base = source_base(st, src)
+        if not base or not base.exists():
             continue
         if src.get("catalog"):
-            fname = src["catalog"]; entries = sorted(p.parent.name for p in base.rglob(fname) if ".git" not in p.parts)
+            croot = base / src["include"][0] if src.get("include") and direct_mode(st) else base
+            fname = src["catalog"]; entries = sorted(p.parent.name for p in croot.rglob(fname) if ".git" not in p.parts)
             items.append({"id": f"{src['id']}/catalog", "name": src["name"], "pack": src["id"], "type": "catalog",
-                          "path": src["id"], "description": (src.get("good_for", "") + " 목록: " + ", ".join(entries))[:3000],
+                          "path": rel(croot), "description": (src.get("good_for", "") + " 목록: " + ", ".join(entries))[:3000],
                           "entries": entries, "file": fname, "manual_only": False, "hooks": False, "scripts": False,
                           "mcp": False, "args": False, "workflow_of": None, "chars": 0})
             continue
-        wf = set(src.get("workflow_skills") or []); skill_dirs = set()
-        for root, dirs, files in os.walk(base):
-            dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        wf = set(src.get("workflow_skills") or []); skill_dirs = set(); seen_ids = set()
+        for root, dirs, files in _walk(base, src):
             if "SKILL.md" in files:
                 d = Path(root); skill_dirs.add(d)
                 text = (d / "SKILL.md").read_text(encoding="utf-8", errors="ignore")
                 fm, fm_text = frontmatter(text)
                 name = fm.get("name") or d.name
-                items.append({"id": f"{src['id']}/{d.name}", "name": name, "pack": src["id"], "type": "skill",
-                              "path": (d / "SKILL.md").relative_to(lib).as_posix(),
+                sid = uniq_id(f"{src['id']}/{d.name}", d, base, seen_ids)
+                items.append({"id": sid, "name": name, "pack": src["id"], "type": "skill",
+                              "path": rel(d / "SKILL.md"),
                               "description": re.sub(r"\s+", " ", fm.get("description", ""))[:400],
                               "manual_only": fm.get("disable-model-invocation", "").lower() == "true",
                               "hooks": bool(re.search(r"^hooks:", fm_text, re.M)) or plugin_hooks(d, base),
@@ -322,8 +382,7 @@ def build_index(st):
                               "args": "$ARGUMENTS" in text, "mcp": needs_mcp(text),
                               "workflow_of": src.get("workflow_of") if (d.name in wf or name in wf) else None,
                               "chars": len(text)})
-        for root, dirs, files in os.walk(base):
-            dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        for root, dirs, files in _walk(base, src):
             r = Path(root)
             if any(p == r or p in r.parents for p in skill_dirs):
                 continue
@@ -338,8 +397,8 @@ def build_index(st):
                 fm, _ = frontmatter(text)
                 sub = r.name if r.name not in ("agents", "commands", ".claude-commands") else ""
                 key = f"{sub}:{f[:-3]}" if sub else f[:-3]
-                items.append({"id": f"{src['id']}/{kind}:{key}", "name": fm.get("name") or f[:-3], "pack": src["id"],
-                              "type": kind, "path": (r / f).relative_to(lib).as_posix(),
+                items.append({"id": uniq_id(f"{src['id']}/{kind}:{key}", r / f, base, seen_ids), "name": fm.get("name") or f[:-3], "pack": src["id"],
+                              "type": kind, "path": rel(r / f),
                               "description": re.sub(r"\s+", " ", fm.get("description", ""))[:400],
                               "manual_only": False, "hooks": False, "scripts": False, "args": "$ARGUMENTS" in text,
                               "mcp": needs_mcp(text), "workflow_of": None, "chars": len(text)})
@@ -385,7 +444,8 @@ def cmd_status(a):
         out(json.dumps({"setup_done": st["setup_done"], "library": str(lib_path(st)), "procedural": st["procedural"],
                         "procedural_pending": st["procedural_pending"], "last_sync": st["last_sync"],
                         "fetched": sorted(st["sources"]), "index_items": len(load_index()), "tools": tools,
-                        "addons_undecided": [x["id"] for x in SOURCES["addons"] if not st["addons"].get(x["id"])]},
+                        "addons_undecided": [x["id"] for x in SOURCES["addons"] if not st["addons"].get(x["id"])],
+                        "standalone": str(vendor_root(st)) if vendor_root(st) else None},
                        ensure_ascii=False)); return
     out(f"준비 완료: {'예' if st['setup_done'] else '아니오 → /skill-picker 로 준비를 시작하세요'}")
     out(f"라이브러리: {lib_path(st)}  (색인 {len(load_index())}개)")
@@ -403,10 +463,33 @@ def cmd_status(a):
     if top:
         out("자주 쓴 스킬: " + ", ".join(f"{k}({v})" for k, v in top))
 
+def cmd_setup_direct(a, st, root):
+    """스탠드얼론: 폴더 안의 파일을 그대로 색인 (git·인터넷 불필요)."""
+    st["vendor_root"] = str(root); st["direct"] = True; st["library"] = str(root)
+    total = len(SOURCES["library"]); ok = 0; missing = []
+    for i, src in enumerate(SOURCES["library"], 1):
+        d = vendor_dir(src["repo"], st)
+        if d:
+            ok += 1; st["sources"][src["id"]] = {"commit": "local", "date": "-", "path": str(d)}
+            out(f"[{i}/{total}] {src['name']} ✓ {d}")
+        else:
+            missing.append(src["id"]); out(f"[{i}/{total}] {src['name']} ✗ 폴더 없음 (vendor/{_repo_key(src['repo'])})")
+    for x in SOURCES["addons"]:
+        if x.get("method") == "library" and x.get("site_dir") and offline_site(st):
+            st["addons"].setdefault(x["id"], "installed")
+    save_state(st)
+    items = build_index(st)
+    st["setup_done"] = ok > 0; st["last_sync"] = time.strftime("%Y-%m-%d %H:%M"); save_state(st)
+    out(f"완료(스탠드얼론): {ok}/{total}개, 색인 {len(items)}개 · 위치 {root}" +
+        (f" · 없음: {', '.join(missing)} → 압축을 풀 때 vendor 폴더가 빠졌는지 확인" if missing else ""))
+
 def cmd_setup(a):
+    st = load_state()
+    root = expand(a.vendor) if getattr(a, "vendor", None) else vendor_root(st)
+    if root and _is_standalone_root(root) and not getattr(a, "copy", False):
+        return cmd_setup_direct(a, st, root)
     if not have("git"):
         fail("✗ git이 없습니다. git을 설치한 뒤 다시 실행하세요.")
-    st = load_state()
     if getattr(a, "vendor", None):
         v = expand(a.vendor)
         if not _is_standalone_root(v):
@@ -442,6 +525,9 @@ def cmd_sync(a):
     st = load_state()
     if not st["setup_done"]:
         fail("준비가 아직 안 됐습니다. 먼저 setup을 실행하세요.", 2)
+    if direct_mode(st):
+        items = build_index(st); st["last_sync"] = time.strftime("%Y-%m-%d %H:%M"); save_state(st)
+        out(f"스탠드얼론: 폴더 안의 파일로 색인만 다시 만들었습니다 ({len(items)}개). 새 버전은 새로 받은 폴더로 바꾼 뒤 setup."); return
     if not have("git"):
         out("git이 없어 최신 확인을 건너뜁니다 (받아 둔 사본 사용)."); return
     lib = lib_path(st)
@@ -546,7 +632,7 @@ def cmd_find(a):
                 score += idf(w); hit = True
             matched += hit
         if score > 0:
-            res.append((score + 3 * matched / max(1, len(q)), it))
+            res.append(((score + 3 * matched / max(1, len(q))) * PACK_WEIGHT.get(it["pack"], 1.0), it))
     res.sort(key=lambda x: (-x[0], x[1]["chars"]))
     rows = []
     for sc, it in res[: a.limit]:
@@ -805,9 +891,19 @@ def proc_install(p, a, st):
     if p["method"] == "speckit":
         if a.dry_run:
             out("(dry-run) uv tool install --upgrade specify-cli" + (f" && specify init --here --integration claude --non-interactive --force  (위치: {a.project})" if a.project else "")); return "ok"
-        if not have("uv"):
+        wheels = vendor_root(st) / "installers" / "speckit" if vendor_root(st) else None
+        if wheels and wheels.is_dir():
+            out(f"스탠드얼론 설치 파일 사용: {wheels}")
+            if have("uv"):
+                code, so, se = run(["uv", "tool", "install", "--force", "--no-index", "--find-links", str(wheels), p["tool"]], timeout=900)
+            else:
+                code, so, se = run([sys.executable, "-m", "pip", "install", "--user", "--no-index", "--find-links", str(wheels), p["tool"]], timeout=900)
+                if code == 0:
+                    out("pip --user로 설치했습니다. 'specify' 명령이 안 잡히면 파이썬 사용자 scripts 폴더를 PATH에 추가하세요.")
+        elif not have("uv"):
             out("uv가 없습니다. https://docs.astral.sh/uv/ 에서 설치한 뒤 다시 실행하세요."); return "fail"
-        code, so, se = run(["uv", "tool", "install", "--upgrade", p["tool"]], timeout=900)
+        else:
+            code, so, se = run(["uv", "tool", "install", "--upgrade", p["tool"]], timeout=900)
         if code != 0:
             out(f"✗ specify-cli 설치 실패: {last_line(se or so)}"); return "fail"
         out("✓ specify-cli 설치/갱신")
@@ -975,6 +1071,10 @@ def mcp_listed(name):
 
 def cmd_addon_install(a):
     st = load_state(); x = addon_src(a.id)
+    if x.get("method") == "library" and direct_mode(st):
+        if offline_site(st):
+            st["addons"][x["id"]] = "installed"; save_state(st); out(f"✓ 스탠드얼론 폴더에 이미 있음: {offline_site(st)}"); return
+        fail("스탠드얼론 폴더에 오프라인판이 없습니다.")
     if x.get("method") == "library":
         if not st["setup_done"]:
             fail("먼저 setup으로 라이브러리 위치를 정하세요.", 2)
@@ -1056,6 +1156,8 @@ def offline_site(st):
     if not x or not st.get("library"):
         return None
     d = lib_path(st) / x["source"]["id"] / x["site_dir"]
+    if direct_mode(st):
+        d = vendor_root(st) / x["site_dir"]
     return d if (d / "index.html").exists() else None
 
 def _site_or_fail(a=None):
@@ -1182,7 +1284,7 @@ def main():
     ap = argparse.ArgumentParser(description="skill-picker 도우미")
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("status"); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_status)
-    s = sub.add_parser("setup"); s.add_argument("--library"); s.add_argument("--vendor"); s.add_argument("--force", action="store_true"); s.set_defaults(f=cmd_setup)
+    s = sub.add_parser("setup"); s.add_argument("--library"); s.add_argument("--vendor"); s.add_argument("--copy", action="store_true"); s.add_argument("--force", action="store_true"); s.set_defaults(f=cmd_setup)
     s = sub.add_parser("sync"); s.add_argument("--force", action="store_true"); s.add_argument("--online", action="store_true"); s.set_defaults(f=cmd_sync)
     s = sub.add_parser("index"); s.set_defaults(f=lambda a: out(f"색인 {len(build_index(load_state()))}개"))
     s = sub.add_parser("find"); s.add_argument("words", nargs="+"); s.add_argument("--limit", type=int, default=10)
