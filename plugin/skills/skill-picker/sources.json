@@ -160,6 +160,19 @@
    "kind": "디자인 규칙 모음",
    "catalog": "DESIGN.md",
    "good_for": "Stripe·Linear·Claude·Apple 등 유명 서비스의 디자인 규칙(DESIGN.md) 모음. 원하는 브랜드 스타일로 UI를 만들 때 프로젝트에 복사해 기준으로 삼음"
+  },
+  {
+   "id": "apple-design",
+   "name": "Apple Design (HIG)",
+   "repo": "https://github.com/dickwu/apple-design-skill",
+   "include": [
+    "SKILL.md",
+    "references",
+    "assets",
+    "scripts"
+   ],
+   "kind": "디자인 리뷰",
+   "good_for": "Apple Human Interface Guidelines 기준으로 iOS·macOS·웹 화면을 리뷰·개선 (접근성·글자·색·레이아웃·다크 모드·Liquid Glass), Apple 스타일 HTML/CSS 화면 만들기"
   }
  ],
  "procedural": [

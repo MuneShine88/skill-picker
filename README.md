@@ -1,7 +1,7 @@
-# skill-picker (플러그인 v2.1.0)
+# skill-picker (플러그인 v2.1.1)
 
 할 일을 말하면 맞는 스킬을 찾아 꺼내 쓰게 하는 Claude Code 플러그인입니다.
-스킬 저장소 15곳을 미리 받아 두고, 절차형 플러그인은 하나만 골라 설치해 충돌을 막습니다.
+스킬 저장소 16곳을 미리 받아 두고, 절차형 플러그인은 하나만 골라 설치해 충돌을 막습니다.
 Claude Code 기본 명령(/loop, /simplify 등)도 할 일에 맞으면 추천합니다.
 이 플러그인에는 hook이 없습니다.
 
@@ -28,7 +28,7 @@ Claude Code가 이 폴더를 플러그인(`skill-picker@skills-dir`)으로 읽�
 ## 쓰는 법
 | 입력 | 하는 일 |
 |---|---|
-| `/skill-picker` (처음) | 받을 위치를 묻고 저장소 15곳을 순서대로 받은 뒤, 절차형 4개 중 하나를 고르고, 별도 플러그인은 Y/N으로 물음 |
+| `/skill-picker` (처음) | 받을 위치를 묻고 저장소 16곳을 순서대로 받은 뒤, 절차형 4개 중 하나를 고르고, 별도 플러그인은 Y/N으로 물음 |
 | `/skill-picker <할 일>` | 최신 커밋 확인 → 바뀐 저장소만 다시 받기 → 맞는 스킬 찾아 실행 |
 | `/skill-picker status` · `update` · `switch <id>` · `addon` | 상태 보기 · 전부 새로 받기 · 절차형 바꾸기 · 별도 플러그인 관리 |
 
@@ -37,7 +37,7 @@ Claude Code가 이 폴더를 플러그인(`skill-picker@skills-dir`)으로 읽�
 ## 세 가지 구분
 | 구분 | 고르는 방식 | 들어 있는 것 |
 |---|---|---|
-| 꺼내 쓰기 (라이브러리) | 받아만 두고 필요할 때 읽어서 씀 | 아래 저장소 15곳 |
+| 꺼내 쓰기 (라이브러리) | 받아만 두고 필요할 때 읽어서 씀 | 아래 저장소 16곳 |
 | 절차형 | 준비 때 **4개 중 1개만** 설치 | Superpowers · gstack · Spec Kit · Feature Dev |
 | 별도 플러그인 | 준비 때 **Y/N** | context-mode (큰 웹·MCP 결과를 걸러 컨텍스트 절약, hook 있음) |
 
@@ -46,7 +46,7 @@ Claude Code 기본 명령 `/loop` · `/schedule` · `/batch` · `/simplify` · `
 ## 받아 두는 저장소 (꺼내 쓰기용)
 matt · addy · pstack · superpowers(글만) · emil · impeccable · adc · archify
 **v2.0:** Playground(Anthropic 공식) · effective-html(html-plan 등) · Karpathy 가이드라인 · AutoResearch
-**v2.1:** diagram-design · Stitch 스킬(대부분 Stitch MCP 필요) · awesome-design-md(브랜드 디자인 규칙 134개, 목록 1개로 색인)
+**v2.1:** diagram-design · Stitch 스킬(대부분 Stitch MCP 필요) · awesome-design-md(브랜드 디자인 규칙 134개, 목록 1개로 색인) · Apple Design(HIG 리뷰, dickwu)
 
 ## 내 저장소 더하기·빼기
 ```

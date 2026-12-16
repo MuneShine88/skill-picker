@@ -1420,8 +1420,8 @@ Task { id, title, assignee: string | null, dueDate?: string }</pre></details>
 <section id="trimlog">
   <div class="sec-head"><h2>2026-12-16 수정</h2>
     <p class="lead"><b>skill-picker 플러그인</b>을 뼈대 단계에 넣었습니다. 이 선택판의 스킬 저장소들을 미리 받아 두고, <code>/skill-picker &lt;할 일&gt;</code>로 맞는 스킬을 찾아 씁니다. 절차형은 하나만 설치하고, context-mode는 준비 때 Y/N으로만 묻습니다.</p>
-    <p class="lead"><b>추가한 스킬</b>: Karpathy guidelines · context-mode(뼈대), html-plan · diagram-design(설계 코드), Stitch 스킬 · awesome-design-md(설계 UI), Playground(다듬기 UI), AutoResearch(검증 코드).</p>
-    <p class="lead"><b>Claude Code 내장 명령</b> /batch(구현), /loop · /schedule · /checkup · /insights(확장)를 넣었습니다. 설치가 필요 없습니다. 빠른 찾기에도 14개 상황을 추가했습니다.</p>
+    <p class="lead"><b>추가한 스킬</b>: Karpathy guidelines · context-mode(뼈대), html-plan · diagram-design(설계 코드), Stitch 스킬 · awesome-design-md(설계 UI), Playground · Apple Design(HIG)(다듬기 UI), AutoResearch(검증 코드).</p>
+    <p class="lead"><b>Claude Code 내장 명령</b> /batch(구현), /loop · /schedule · /checkup · /insights(확장)를 넣었습니다. 설치가 필요 없습니다. 빠른 찾기에도 15개 상황을 추가했습니다.</p>
   </div>
   <div class="sec-head"><h2>2026-11-07 수정</h2>
     <p class="lead"><b>2026-11-15 구조 개편</b>: 탭 7개를 찾기 · 흐름 · 스킬 묶음 · 참고 4개로 묶고 Ctrl K 통합 검색과 공통 "내 묶음" 선택을 넣었습니다. 찾기에 필터 표, 스킬 묶음에 고르는 기준(일 크기 · 안전장치 · 묶음×단계), 흐름 관문에 증거 칸을 추가했습니다. Addy Osmani agent-skills 소개 영상의 관점(경계 3칸, 기능 단위 계획, 증거, 기준 하향 감시, 독립 검토)을 흐름 2·3·5·6단계에 반영했습니다. 옛 주소(#finder 등)는 새 화면으로 이어집니다.</p>
@@ -1601,6 +1601,7 @@ const STEPS = [
   ]},
   ui:{h:"디자인 다듬기와 검사", io:[["입력","구현 단계 화면"],["결과물","출시 가능한 UI + 검사 결과"]], tools:[
    ["Playground","Anthropic 공식 플러그인","크기·색·여백·모서리를 슬라이더로 직접 조절하는 HTML 페이지를 만들고, 바꾼 값을 프롬프트로 복사해 반영. 데이터 조건·코드 변경 검토에도",["/playground",{code:"/plugin install playground@claude-plugins-official"}],"free","공식 마켓플레이스 폴더 확인"],
+   ["Apple Design (HIG)","dickwu","Apple Human Interface Guidelines 기준으로 iOS·macOS·웹 화면 리뷰: 접근성·글자·색·레이아웃·다크 모드·Liquid Glass. 스크린샷·Figma·코드 모두 가능, Apple 스타일 HTML/CSS 화면도 만듦. 움직임·제스처 쪽은 Emil의 apple-design",["apple-design",{code:"/plugin marketplace add dickwu/apple-design-skill\n/plugin install apple-design@apple-design-skill"}],"free","README 확인 (hook·MCP 없음)"],
    ["Impeccable 명령","추천 조합의 디자인 쪽","critique로 위치 찾기 → bolder/quieter → polish → audit. 자동 검사는 detect",["/impeccable critique","/impeccable bolder","/impeccable quieter","/impeccable polish","/impeccable audit","npx impeccable detect src/"],"free","README 확인"],
    ["Vercel Agent Skills","vercel-labs · 추천 조합의 코드 쪽","web-design-guidelines는 UI 코드의 접근성(WCAG)·포커스·폼 규칙 위반을 파일:줄 단위로 찾고, vercel-react-best-practices는 React·Next.js 성능 규칙을 적용. 디자인 스킬과 역할이 겹치지 않음",["web-design-guidelines","vercel-react-best-practices",{code:"npx skills add https://github.com/vercel-labs/agent-skills --skill web-design-guidelines\nnpx skills add https://github.com/vercel-labs/agent-skills --skill vercel-react-best-practices"}],"free","설치 명령 확인 (skills CLI 기준)","web-design-guidelines는 실행할 때 Vercel이 공개한 최신 규칙을 웹에서 받아 옴"],
    ["Figma MCP (디자인 ↔ 구현 비교)","Figma 공식","디자인 화면 캡처와 실제 구현 화면을 나란히 놓고 어긋난 곳 찾기",["get_screenshot"],"mix"],
@@ -1652,7 +1653,7 @@ const FLOW = [
  {n:4,t:"검증·다듬기",mode:"각자 검사 → 합쳐서 확인",gate:"spec.md의 모든 수용 기준(AC)이 e2e 테스트로 통과하고, 명세 대조에서 빠진 요구사항이 없다 (Spec Kit이면 /speckit.converge, 아니면 spec.md와 직접 대조)",
   c:{d:["① 코드 리뷰, 보안 점검","① 성능 측정: 목표 숫자와 비교해 병목만 고치기"],k:["/review","interrogate","/feature-dev","verification-before-completion","performance-optimization","/simplify","AutoResearch"],f:["reports/review.md","reports/perf.md"]},
   g:{d:["② 실제 API를 연결해 앱을 띄우고 확인","② 명세와 대조, 빠진 요구사항은 tasks.md에 다시 추가"],k:["/qa","/speckit.converge","e2e 테스트"],f:["tests/e2e/","reports/qa.md"]},
-  u:{d:["① 디자인 감사, 접근성, 최악의 데이터 입력"],k:["/impeccable audit","Vercel Skills","break-ui","Playground"],f:["reports/audit.md"]}},
+  u:{d:["① 디자인 감사, 접근성, 최악의 데이터 입력"],k:["/impeccable audit","Vercel Skills","break-ui","Playground","Apple Design (HIG)"],f:["reports/audit.md"]}},
  {n:5,t:"확장",mode:"선택",opt:true,gate:"이번에 배운 점이 다음 작업에서 읽히는 파일에 들어갔다",
   c:{d:["배포와 릴리스 노트"],k:["/ship","/document-release"],f:["CHANGELOG.md"]},
   g:{d:["이번 작업에서 배운 점을 정리하고, 반복되는 것은 AGENTS.md 규칙으로 올리기"],k:["Compound Engineering","/insights","/checkup"],f:["docs/learnings.md","AGENTS.md 수정"]},
@@ -1956,6 +1957,7 @@ const rows = [
  [2,"u","유명 서비스 같은 디자인 규칙으로 시작하고 싶다","awesome-design-md","DESIGN.md","서비스 134곳의 DESIGN.md 중 하나를 복사해 기준으로"],
  [2,"u","지금 코드에서 디자인 규칙을 뽑고 싶다","Stitch 스킬","extract-design-md","프런트 코드 → DESIGN.md (Stitch MCP 없이 됨)"],
  [3,"c","비슷한 수정을 파일 수십 개에 해야 한다","Claude Code 내장","/batch","작업을 쪼개 여러 에이전트가 동시에"],
+ [4,"u","iOS·macOS 앱을 Apple 기준으로 점검하고 싶다","Apple Design (HIG)","apple-design","HIG 기준 리뷰 + Apple 스타일 화면"],
  [4,"u","크기·색·여백을 말 대신 직접 조절하고 싶다","Playground","/playground","슬라이더로 조절 → 바꾼 값을 프롬프트로 복사"],
  [4,"c","정해 둔 점수가 오를 때까지 자동으로 고치고 싶다","AutoResearch","autoresearch","수정 → 평가 → 유지/되돌리기 반복, 횟수 상한 필수"],
  [5,"c","몇 분마다 같은 확인을 반복하고 싶다","Claude Code 내장","/loop","세션이 켜져 있는 동안 반복"],
