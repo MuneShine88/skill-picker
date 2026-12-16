@@ -1422,6 +1422,7 @@ Task { id, title, assignee: string | null, dueDate?: string }</pre></details>
     <p class="lead"><b>skill-picker 플러그인</b>을 뼈대 단계에 넣었습니다. 이 선택판의 스킬 저장소들을 미리 받아 두고, <code>/skill-picker &lt;할 일&gt;</code>로 맞는 스킬을 찾아 씁니다. 절차형은 하나만 설치하고, context-mode는 준비 때 Y/N으로만 묻습니다.</p>
     <p class="lead"><b>추가한 스킬</b>: Karpathy guidelines · context-mode(뼈대), html-plan · diagram-design(설계 코드), Stitch 스킬 · awesome-design-md(설계 UI), Playground · Apple Design(HIG)(다듬기 UI), AutoResearch(검증 코드).</p>
     <p class="lead"><b>Claude Code 내장 명령</b> /batch(구현), /loop · /schedule · /checkup · /insights(확장)를 넣었습니다. 설치가 필요 없습니다. 빠른 찾기에도 16개 상황을 추가했습니다.</p>
+    <p class="lead"><b>오프라인 스탠드얼론</b>: <code>git clone --recurse-submodules --shallow-submodules -b offline https://github.com/MuneShine88/skill-picker</code> 한 번으로 플러그인 · 이 페이지 · UI Pattern Atlas 오프라인판 · 참조 저장소 18개(서브모듈)를 모두 받습니다. 이후 skill-picker는 인터넷 없이 그 사본을 씁니다.</p>
     <p class="lead"><b>UI Pattern Atlas 오프라인판</b>을 skill-picker에 넣었습니다. 사이트를 정적 HTML로 빌드해 두고(패턴 604개), MCP나 외부 사이트가 막힌 곳에서도 내 PC 웹서버로 데모를 띄워 확인하고 코드를 가져옵니다.</p>
     <p class="lead"><b>Emil Kowalski skills</b>를 뺐습니다(애니메이션·break-ui 항목, 상황 3개, 스킬 묶음 탭의 Emil 묶음). Apple 디자인 리뷰는 Apple Design (HIG)로 합니다.</p>
     <p class="lead"><b>UI Pattern Atlas</b>(사이트 + 읽기 전용 MCP)를 구현 단계 UI 칸에 넣었습니다. skill-picker에서는 context-mode처럼 준비 때 Y/N으로 묻고, 연결돼 있으면 패턴 데모 주소를 브라우저로 띄워 화면을 보며 고릅니다.</p>
