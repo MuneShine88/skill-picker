@@ -1,0 +1,1 @@
+var e={whenToUse:[`문서 작성자가 링크의 권한과 유효 기간을 관리해야 할 때`],whenNotToUse:[`주소를 복사해 공개 페이지를 전달하기만 하면 될 때`],alternatives:[{name:`링크 복사`,slug:`copy-link`,reason:`이미 있는 공개 주소를 복사할 때`}],accessibility:[`링크 권한과 유효 기간에 각각 선택 상자 이름을 제공합니다.`,`만료된 주소에서는 편집 필드를 숨기고 접근할 수 없는 이유를 글로 알립니다.`]};export{e as guide};

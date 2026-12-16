@@ -1,0 +1,1 @@
+var e={whenToUse:[`견적서처럼 이름이 비슷한 파일의 버전과 금액을 보내기 전에 확인할 때`],whenNotToUse:[`파일 내용에 접근할 수 없어 신뢰할 만한 미리보기를 만들 수 없을 때`],alternatives:[{name:`파일 첨부`,slug:`file-attachment`,reason:`보낼 파일의 이름과 업로드 상태만 확인할 때`}],accessibility:[`선택한 문서 이름과 첫 페이지의 정보를 텍스트로 제공하고 전송 결과에 파일명을 포함합니다.`]};export{e as guide};

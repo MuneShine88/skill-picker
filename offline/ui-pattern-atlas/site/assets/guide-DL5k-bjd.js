@@ -1,0 +1,1 @@
+var e={whenToUse:[`월별 실적처럼 한 화면보다 넓은 표에서 행 이름을 계속 확인할 때`],whenNotToUse:[`표 전체가 화면에 들어와 가로 이동이 필요 없을 때`],alternatives:[{name:`데이터 테이블`,slug:`data-table`,reason:`열 순서를 바꾸거나 값을 정렬할 때`}],accessibility:[`고정 여부는 체크박스로 알리고 스크롤 영역은 키보드로도 이동할 수 있게 합니다.`]};export{e as guide};

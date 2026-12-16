@@ -1,0 +1,1 @@
+var e={whenToUse:[`회의 한 회차의 예외와 전체 반복 일정 변경을 모두 지원할 때`],whenNotToUse:[`반복되지 않는 단일 예약의 시간만 바꿀 때`],alternatives:[{name:`반복 설정`,slug:`recurrence-picker`,reason:`반복 주기와 종료 조건을 처음 지정할 때`}],accessibility:[`회차마다 날짜와 시간을 함께 표시합니다.`,`저장 전에 변경될 회차 수를 상태 영역으로 알립니다.`]};export{e as guide};

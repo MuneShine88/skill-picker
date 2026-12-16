@@ -1,0 +1,1 @@
+var e={whenToUse:[`주제가 바뀌는 긴 페이지`,`설정, 상세 화면처럼 묶음이 여럿일 때`,`선 없이 영역을 나눌 때`],whenNotToUse:[`한 묶음 안의 제목과 내용 사이`,`스크롤이 지나치게 길어질 때`,`배경색으로 이미 나눈 영역`],alternatives:[{name:`마진`,slug:`margin`,reason:`요소 하나하나를 띄울 때`},{name:`그룹 목록`,slug:`grouped-list`,reason:`묶음을 상자로 나눌 때`}],accessibility:[`묶음마다 제목 요소를 두어 간격 없이도 구분됩니다.`,`간격은 글자 크기에 맞춰 함께 커지게 합니다.`]};export{e as guide};

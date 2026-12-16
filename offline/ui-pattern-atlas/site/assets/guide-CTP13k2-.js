@@ -1,0 +1,1 @@
+var e={whenToUse:[`한 지역에 매장이 모여 축소 지도에서 핀이 겹칠 때`],whenNotToUse:[`핀 몇 개를 개별 위치로 표시해도 서로 가리지 않을 때`],alternatives:[{name:`이 지역 다시 검색`,slug:`search-this-area`,reason:`지도 이동 뒤 사용자가 직접 결과를 갱신할 때`}],accessibility:[`묶음의 버튼 이름에 매장 수와 확대 동작을 포함합니다.`,`전체 지도로 돌아가면 열었던 묶음으로 키보드 초점을 복원합니다.`]};export{e as guide};

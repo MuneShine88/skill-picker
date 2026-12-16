@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="3 4 56 56" fill="none">
+  <style>
+    .card { fill: #ffffff; stroke: #1d1f23; }
+    .ink { fill: #1d1f23; }
+    .marker { fill: #ffe45c; }
+    @media (prefers-color-scheme: dark) {
+      .card { fill: #141517; stroke: #e8e9eb; }
+      .ink { fill: #e8e9eb; }
+    }
+  </style>
+  <rect class="marker" x="14" y="17" width="44" height="38" rx="8" />
+  <rect class="card" x="6" y="11" width="44" height="38" rx="8" stroke-width="4" />
+  <rect class="ink" x="13" y="21" width="26" height="5" rx="2.5" />
+  <rect class="ink" x="13" y="32" width="18" height="5" rx="2.5" opacity="0.35" />
+</svg>

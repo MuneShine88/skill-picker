@@ -1,0 +1,1 @@
+var e={whenToUse:[`여러 매장의 수량을 외부 표에서 한꺼번에 옮길 때`],whenNotToUse:[`파일 전체를 업로드하고 열 이름을 매핑해야 할 때`],alternatives:[{name:`채우기 핸들`,slug:`fill-handle`,reason:`연속된 숫자를 드래그해 채울 때`}],accessibility:[`셀의 이름에 매장과 요일, 현재 표시값을 포함합니다.`,`예상 범위가 표를 벗어나면 아무 값도 적용하지 않고 이유를 알려 줍니다.`]};export{e as guide};

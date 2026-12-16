@@ -1,0 +1,1 @@
+import{t as e}from"./vendor-CYuSowVb.js";var t=e();function n({count:e,max:n=99,className:r=``}){return e<=0?null:(0,t.jsx)(`span`,{"aria-hidden":`true`,className:`grid h-5 min-w-5 place-items-center rounded-full bg-rose-600 px-1.5 text-[11px] leading-none font-semibold text-white tabular-nums ring-2 ring-white ${r}`,children:e>n?`${n}+`:e})}export{n as t};

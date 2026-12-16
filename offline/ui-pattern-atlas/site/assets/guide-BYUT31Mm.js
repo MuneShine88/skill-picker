@@ -1,0 +1,1 @@
+var e={whenToUse:[`상품, 사진을 여러 열로 늘어놓을 때`,`열마다 같은 간격을 지켜야 할 때`,`화면 너비에 따라 열 수가 달라지는 격자`],whenNotToUse:[`상자 안쪽 여백(패딩 사용)`,`한 줄짜리 목록의 위아래 간격`,`선으로 이미 나눈 표`],alternatives:[{name:`반응형 그리드`,slug:`responsive-grid`,reason:`너비에 따라 열 수를 바꿀 때`},{name:`마진`,slug:`margin`,reason:`격자가 아닌 요소를 띄울 때`}],accessibility:[`보이는 열 순서와 읽는 순서를 같게 둡니다.`,`확대해 열이 줄어도 간격을 유지합니다.`]};export{e as guide};

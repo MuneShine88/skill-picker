@@ -1,0 +1,1 @@
+var e={whenToUse:[`같은 주문 조건과 정렬을 매일 다시 맞추는 업무일 때`],whenNotToUse:[`한 번만 찾는 검색이거나 조건을 하나만 바꾸면 될 때`],alternatives:[{name:`검색 결과 필터`,slug:`search-filters`,reason:`이번 검색에만 조건을 붙일 때`}],accessibility:[`저장 이름에 라벨을 붙이고 결과가 바뀌면 상태 영역으로 알립니다.`]};export{e as guide};

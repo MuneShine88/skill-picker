@@ -1,0 +1,1 @@
+var e={whenToUse:[`멤버십, 쿠폰, 수집 카드`,`한 화면에 카드 한두 장`,`누르기 전 관심을 끄는 카드`],whenNotToUse:[`작은 글이 많은 카드`,`여러 장이 나열된 목록`,`입력칸이나 버튼이 많은 카드`],alternatives:[{name:`카드`,slug:`card`,reason:`기울이지 않는 기본 카드`},{name:`패럴랙스`,slug:`parallax`,reason:`스크롤로 깊이를 줄 때`}],accessibility:[`기울기를 12도 안으로 두어 글자를 읽을 수 있게 합니다.`,`빛은 aria-hidden 장식입니다.`,`터치 화면과 동작 줄이기에서는 평평하게 둡니다.`]};export{e as guide};

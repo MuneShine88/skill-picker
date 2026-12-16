@@ -1,0 +1,1 @@
+import{t as e}from"./vendor-CYuSowVb.js";var t=e();function n({label:e}){return(0,t.jsxs)(`span`,{role:`status`,className:`inline-flex items-center gap-2 text-sm text-slate-700`,children:[(0,t.jsx)(`span`,{"aria-hidden":`true`,className:`size-5 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600 motion-reduce:animate-none`}),e]})}export{n as t};
