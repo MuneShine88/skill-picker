@@ -1421,7 +1421,8 @@ Task { id, title, assignee: string | null, dueDate?: string }</pre></details>
   <div class="sec-head"><h2>2026-12-16 수정</h2>
     <p class="lead"><b>skill-picker 플러그인</b>을 뼈대 단계에 넣었습니다. 이 선택판의 스킬 저장소들을 미리 받아 두고, <code>/skill-picker &lt;할 일&gt;</code>로 맞는 스킬을 찾아 씁니다. 절차형은 하나만 설치하고, context-mode는 준비 때 Y/N으로만 묻습니다.</p>
     <p class="lead"><b>추가한 스킬</b>: Karpathy guidelines · context-mode(뼈대), html-plan · diagram-design(설계 코드), Stitch 스킬 · awesome-design-md(설계 UI), Playground · Apple Design(HIG)(다듬기 UI), AutoResearch(검증 코드).</p>
-    <p class="lead"><b>Claude Code 내장 명령</b> /batch(구현), /loop · /schedule · /checkup · /insights(확장)를 넣었습니다. 설치가 필요 없습니다. 빠른 찾기에도 15개 상황을 추가했습니다.</p>
+    <p class="lead"><b>Claude Code 내장 명령</b> /batch(구현), /loop · /schedule · /checkup · /insights(확장)를 넣었습니다. 설치가 필요 없습니다. 빠른 찾기에도 16개 상황을 추가했습니다.</p>
+    <p class="lead"><b>UI Pattern Atlas</b>(사이트 + 읽기 전용 MCP)를 구현 단계 UI 칸에 넣었습니다. skill-picker에서는 context-mode처럼 준비 때 Y/N으로 묻고, 연결돼 있으면 패턴 데모 주소를 브라우저로 띄워 화면을 보며 고릅니다.</p>
   </div>
   <div class="sec-head"><h2>2026-11-07 수정</h2>
     <p class="lead"><b>2026-11-15 구조 개편</b>: 탭 7개를 찾기 · 흐름 · 스킬 묶음 · 참고 4개로 묶고 Ctrl K 통합 검색과 공통 "내 묶음" 선택을 넣었습니다. 찾기에 필터 표, 스킬 묶음에 고르는 기준(일 크기 · 안전장치 · 묶음×단계), 흐름 관문에 증거 칸을 추가했습니다. Addy Osmani agent-skills 소개 영상의 관점(경계 3칸, 기능 단위 계획, 증거, 기준 하향 감시, 독립 검토)을 흐름 2·3·5·6단계에 반영했습니다. 옛 주소(#finder 등)는 새 화면으로 이어집니다.</p>
@@ -1580,6 +1581,7 @@ const STEPS = [
    ["shadcn 공식 스킬","shadcn-ui/ui","디자인 감각이 아니라 shadcn을 정확히 쓰는 법 (space-x/y 대신 gap-*, 패키지 매니저 맞추기)",[{code:"npx skills add shadcn/ui"}],"free","원 정리 기준","components.json 있는 프로젝트에서만 의미. 서드파티 말고 공식 저장소에서"],
    ["shadcn MCP","공식","레지스트리 전체에서 블록 검색·설치. Shadcnblocks(500개+ 섹션) 연결",[{code:"npx shadcn@latest mcp"}],"free","원 정리 기준"],
    ["Figma MCP (화면 → 코드)","Figma 공식","프레임 링크를 주면 디자인 정보를 받아 코드로 옮김. 결과는 참고용이라 프로젝트 컴포넌트로 바꿔 써야 함. Code Connect로 Figma 컴포넌트와 코드 컴포넌트(shadcn·Ant Design)를 연결해 두면 진짜 컴포넌트로 생성",["get_design_context","Code Connect"],"mix"],
+   ["UI Pattern Atlas","ydj515 · 사이트 + MCP","드롭다운·모달·토스트·표 등 UI 패턴을 직접 눌러 보는 데모로 확인하고, React + Tailwind 파일 하나를 복사. 언제 쓰고 피할지·접근성 메모 포함. MCP의 plan_page는 화면 설명을 영역별 패턴 배치로 바꾸고 데모 주소를 함께 줌",["ui-pattern-atlas.pages.dev",{code:"claude mcp add --scope user --transport http ui-pattern-atlas https://ui-pattern-atlas.pages.dev/mcp"}],"free","실행 확인 (MCP 연결)"],
    ["React Bits","reactbits.dev","글자 등장·마우스 배경·3D 카드 등 효과 215개+",[],"free"],
    {grp:"움직임 (선택)"},
    ["Emil Kowalski skills","emilkowalski","넣을 곳 찾기 → 만들기 → 과한 것 빼기. 실제 사례는 Keyframe Gallery로 지시",["find-animation-opportunities","animate","remove-animations",{code:"npx skills@latest add emilkowalski/skills"}],"free","README 확인"]
@@ -1649,7 +1651,7 @@ const FLOW = [
  {n:3,t:"구현·조합",mode:"따로",gate:"코드는 단위 테스트 통과, UI는 예시 데이터(fixtures)로 모든 상태가 화면에 나온다",
   c:{d:["tasks.md의 [CODE] 작업만","테스트 먼저 → 구현 → 통과"],k:["tdd","subagent-driven-development","/speckit.implement","/batch"],f:["src/lib/","src/api/","tests/unit/"]},
   g:{d:["같이 할 일 없음. 대신 규칙 하나: 계약(contracts/)을 혼자 바꾸지 않기","바꿔야 하면 설계 단계 파일부터 고치고 양쪽에 알리기"],k:[],f:["tasks.md 체크"]},
-  u:{d:["tasks.md의 [UI] 작업만","실제 API 없이 fixtures로 화면 먼저 완성","블록 조합 → 필요하면 움직임"],k:["shadcn MCP","Figma MCP","React Bits","animate","assembling-components"],f:["src/components/","src/app/","components.json"]}},
+  u:{d:["tasks.md의 [UI] 작업만","실제 API 없이 fixtures로 화면 먼저 완성","블록 조합 → 필요하면 움직임"],k:["shadcn MCP","Figma MCP","React Bits","UI Pattern Atlas","animate","assembling-components"],f:["src/components/","src/app/","components.json"]}},
  {n:4,t:"검증·다듬기",mode:"각자 검사 → 합쳐서 확인",gate:"spec.md의 모든 수용 기준(AC)이 e2e 테스트로 통과하고, 명세 대조에서 빠진 요구사항이 없다 (Spec Kit이면 /speckit.converge, 아니면 spec.md와 직접 대조)",
   c:{d:["① 코드 리뷰, 보안 점검","① 성능 측정: 목표 숫자와 비교해 병목만 고치기"],k:["/review","interrogate","/feature-dev","verification-before-completion","performance-optimization","/simplify","AutoResearch"],f:["reports/review.md","reports/perf.md"]},
   g:{d:["② 실제 API를 연결해 앱을 띄우고 확인","② 명세와 대조, 빠진 요구사항은 tasks.md에 다시 추가"],k:["/qa","/speckit.converge","e2e 테스트"],f:["tests/e2e/","reports/qa.md"]},
@@ -1956,6 +1958,7 @@ const rows = [
  [2,"c","다이어그램을 종류에 맞게 깔끔하게 그리고 싶다","diagram-design","diagram-design","45종+ 다이어그램을 HTML/SVG/PNG로"],
  [2,"u","유명 서비스 같은 디자인 규칙으로 시작하고 싶다","awesome-design-md","DESIGN.md","서비스 134곳의 DESIGN.md 중 하나를 복사해 기준으로"],
  [2,"u","지금 코드에서 디자인 규칙을 뽑고 싶다","Stitch 스킬","extract-design-md","프런트 코드 → DESIGN.md (Stitch MCP 없이 됨)"],
+ [3,"u","어떤 UI 패턴을 쓸지 직접 눌러 보며 고르고 싶다","UI Pattern Atlas","plan_page · 데모 페이지","패턴 데모 확인 → React+Tailwind 코드 복사"],
  [3,"c","비슷한 수정을 파일 수십 개에 해야 한다","Claude Code 내장","/batch","작업을 쪼개 여러 에이전트가 동시에"],
  [4,"u","iOS·macOS 앱을 Apple 기준으로 점검하고 싶다","Apple Design (HIG)","apple-design","HIG 기준 리뷰 + Apple 스타일 화면"],
  [4,"u","크기·색·여백을 말 대신 직접 조절하고 싶다","Playground","/playground","슬라이더로 조절 → 바꾼 값을 프롬프트로 복사"],

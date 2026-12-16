@@ -295,6 +295,11 @@ def build_index(st):
                               "description": re.sub(r"\s+", " ", fm.get("description", ""))[:400],
                               "manual_only": False, "hooks": False, "scripts": False, "args": "$ARGUMENTS" in text,
                               "mcp": needs_mcp(text), "workflow_of": None, "chars": len(text)})
+    for x in SOURCES["addons"]:
+        if x.get("index"):
+            items.append({"id": f"addon/{x['id']}", "name": x["id"], "pack": "addon", "type": "addon", "path": "",
+                          "description": x["good_for"] + " | " + x.get("keywords", ""), "manual_only": False, "hooks": False,
+                          "scripts": False, "mcp": x.get("method") == "mcp", "args": False, "workflow_of": None, "chars": 0})
     for b in SOURCES["builtin"]:
         items.append({"id": f"builtin/{b['id']}", "name": b["command"].lstrip("/"), "pack": "builtin", "type": "builtin",
                       "path": "", "description": b["good_for"] + " | " + b.get("keywords", ""), "command": b["command"],
@@ -311,6 +316,8 @@ def load_index():
 def install_mark(it, st):
     if it["type"] == "builtin":
         return "builtin"
+    if it["type"] == "addon":
+        return "addon:" + (st["addons"].get(it["name"]) or "미설치")
     if it["type"] != "skill":
         return None
     if st.get("procedural") == "superpowers" and it["pack"] == "superpowers-text":
@@ -484,7 +491,7 @@ def cmd_find(a):
     for sc, it in res[: a.limit]:
         flags = [f for f, on in (("직접호출용", it["manual_only"]), ("hook", it["hooks"]), ("스크립트", it["scripts"]),
                                  ("MCP 사용", it.get("mcp"))) if on]
-        desc = it["description"].split(" | ")[0] if it["type"] == "builtin" else it["description"]
+        desc = it["description"].split(" | ")[0] if it["type"] in ("builtin", "addon") else it["description"]
         rows.append({"id": it["id"], "type": it["type"], "desc": desc[:160],
                      "installed": install_mark(it, st), "flags": flags})
     if not rows:
@@ -512,6 +519,18 @@ def cmd_show(a):
         out("설치 불필요. Skill 도구로 부르거나, 사용자에게 명령을 그대로 입력하라고 안내하세요.")
         out("Claude Code 버전에 따라 없을 수 있습니다. 없으면 사용자에게 Claude Code 업데이트를 권하세요.")
         out("용도: " + it["description"].split(" | ")[0]); return
+    if it["type"] == "addon":
+        x = addon_src(it["name"]); state = st["addons"].get(x["id"])
+        out(f"별도 연결: {x['name']}  (상태: {state or '미설치'})")
+        out("용도: " + x["good_for"])
+        if x.get("method") == "mcp":
+            if state == "installed":
+                out(f"MCP 도구 mcp__{x['mcp_name']}__* 를 쓰세요. 결과마다 데모 페이지 주소(url)가 있습니다.")
+            else:
+                out(f"MCP가 연결돼 있지 않습니다. 사이트에서 직접 찾으세요: {x.get('site', '')}  (연결하려면 addon install {x['id']})")
+            out("GUI 확인: 브라우저 도구(Claude in Chrome · 데스크톱 앱 내장 브라우저)가 있으면 그 주소를 열어 데모를 직접 눌러 보며 확인하고,"
+                " 없으면 사용자에게 주소를 알려 주세요.")
+        return
     if it["type"] == "catalog":
         base = lib_path(st) / it["path"]
         out(f"모음 폴더: {base}")
@@ -863,8 +882,24 @@ def cmd_addon_list(a):
         out(f"    추천: {x['recommend_if']} · 비추천: {x['skip_if']}")
         out(f"    바뀌는 것: {x['changes']} · 라이선스: {x['license']}")
 
+def mcp_listed(name):
+    code, so, se = run(["claude", "mcp", "get", name], timeout=120)
+    return code == 0 and name in (so + se)
+
 def cmd_addon_install(a):
-    st = load_state(); x = addon_src(a.id); name = x["plugin"].split("@")[0]
+    st = load_state(); x = addon_src(a.id)
+    if x.get("method") == "mcp":
+        cmd = ["claude", "mcp", "add", "--scope", "user", "--transport", "http", x["mcp_name"], x["mcp_url"]]
+        if not have("claude"):
+            st["addons"][x["id"]] = "pending"; save_state(st)
+            out("claude 명령이 없어 자동 등록을 못 했습니다. 터미널에서 실행한 뒤 'addon confirm " + x["id"] + "':\n  " + " ".join(cmd)); return
+        code, so, se = run(cmd, timeout=120)
+        ok = mcp_listed(x["mcp_name"])
+        st["addons"][x["id"]] = "installed" if ok else "pending"; save_state(st)
+        out(f"✓ MCP 등록: {x['mcp_name']} (새 세션부터 반영). 확인: {x.get('check', '')}" if ok
+            else f"등록을 확인하지 못했습니다({last_line(se or so)[:160]}). 직접 실행: {' '.join(cmd)} 후 'addon confirm {x['id']}'")
+        return
+    name = x["plugin"].split("@")[0]
     cmds = [["claude", "plugin", "marketplace", "add", x["marketplace"]], ["claude", "plugin", "install", x["plugin"]]]
     if not have("claude"):
         st["addons"][x["id"]] = "pending"; save_state(st)
@@ -886,17 +921,23 @@ def cmd_addon_skip(a):
 
 def cmd_addon_confirm(a):
     st = load_state(); x = addon_src(a.id)
-    if have("claude") and not plugin_listed(x["plugin"].split("@")[0]):
-        fail("아직 플러그인 목록에 보이지 않습니다. 설치를 마친 뒤 다시 실행하세요.")
+    if have("claude"):
+        ok = mcp_listed(x["mcp_name"]) if x.get("method") == "mcp" else plugin_listed(x["plugin"].split("@")[0])
+        if not ok:
+            fail("아직 목록에 보이지 않습니다. 설치·등록을 마친 뒤 다시 실행하세요.")
     st["addons"][x["id"]] = "installed"; save_state(st); out(f"✓ {x['id']} 설치 기록")
 
 def cmd_addon_remove(a):
     st = load_state(); x = addon_src(a.id)
-    if have("claude"):
-        code, so, se = run(["claude", "plugin", "uninstall", x["plugin"]], timeout=300)
-        out(("✓ 제거: " if code == 0 else "제거 명령 실패 → Claude Code에서 '/plugin uninstall " + x["plugin"] + "': ") + last_line(so or se)[:160])
+    if x.get("method") == "mcp":
+        cmd = ["claude", "mcp", "remove", "--scope", "user", x["mcp_name"]]
     else:
-        out(f"Claude Code에서 '/plugin uninstall {x['plugin']}' 를 입력하세요.")
+        cmd = ["claude", "plugin", "uninstall", x["plugin"]]
+    if have("claude"):
+        code, so, se = run(cmd, timeout=300)
+        out(("✓ 제거: " if code == 0 else "제거 명령 실패 → 직접 실행: " + " ".join(cmd) + " / ") + last_line(so or se)[:160])
+    else:
+        out("직접 실행하세요: " + " ".join(cmd))
     st["addons"][x["id"]] = "skipped"; save_state(st)
 
 def main():

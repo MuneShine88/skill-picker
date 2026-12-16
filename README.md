@@ -1,4 +1,4 @@
-# skill-picker (플러그인 v2.1.1)
+# skill-picker (플러그인 v2.2.0)
 
 할 일을 말하면 맞는 스킬을 찾아 꺼내 쓰게 하는 Claude Code 플러그인입니다.
 스킬 저장소 16곳을 미리 받아 두고, 절차형 플러그인은 하나만 골라 설치해 충돌을 막습니다.
@@ -39,7 +39,7 @@ Claude Code가 이 폴더를 플러그인(`skill-picker@skills-dir`)으로 읽�
 |---|---|---|
 | 꺼내 쓰기 (라이브러리) | 받아만 두고 필요할 때 읽어서 씀 | 아래 저장소 16곳 |
 | 절차형 | 준비 때 **4개 중 1개만** 설치 | Superpowers · gstack · Spec Kit · Feature Dev |
-| 별도 플러그인 | 준비 때 **Y/N** | context-mode (큰 웹·MCP 결과를 걸러 컨텍스트 절약, hook 있음) |
+| 별도 연결 | 준비 때 **Y/N** | context-mode (플러그인, 큰 웹·MCP 결과를 걸러 컨텍스트 절약, hook 있음) · UI Pattern Atlas (MCP, UI 패턴 데모를 브라우저로 보며 고르기) |
 
 Claude Code 기본 명령 `/loop` · `/schedule` · `/batch` · `/simplify` · `/checkup` · `/insights`는 설치 없이 추천만 합니다.
 

@@ -268,7 +268,25 @@
    "recommend_if": "브라우저·MCP로 외부 자료를 자주 읽는 경우",
    "skip_if": "주로 코드 수정만 하는 경우 (차이가 작음), 여러 문서를 종합 판단하는 일이 많은 경우 (검색식이라 놓칠 수 있음)",
    "changes": "hook과 MCP 서버를 추가해 도구 호출 중간에 끼어듦. 상시 동작",
-   "check": "/ctx-stats 로 절감량 확인"
+   "check": "/ctx-stats 로 절감량 확인",
+   "method": "plugin"
+  },
+  {
+   "id": "ui-pattern-atlas",
+   "name": "UI Pattern Atlas (MCP)",
+   "method": "mcp",
+   "repo": "https://github.com/ydj515/ui-pattern-atlas",
+   "mcp_name": "ui-pattern-atlas",
+   "mcp_url": "https://ui-pattern-atlas.pages.dev/mcp",
+   "site": "https://ui-pattern-atlas.pages.dev/",
+   "license": "MIT (사이트·코드), MCP는 읽기 전용·로그인 없음",
+   "good_for": "화면 설명을 넣으면 영역별 UI 패턴을 골라 주고, 각 패턴의 직접 눌러 보는 데모 주소와 React+Tailwind 코드를 줌",
+   "recommend_if": "웹 화면을 만들며 어떤 UI 패턴을 쓸지 눈으로 확인하고 고르고 싶은 경우",
+   "skip_if": "MCP 연결이 막힌 환경 (이때도 사이트는 브라우저로 볼 수 있음), 화면 없는 프로그램",
+   "changes": "Claude Code 사용자 설정에 원격 MCP 서버 1개 등록 (hook 없음)",
+   "check": "/mcp 에서 ui-pattern-atlas 연결 확인",
+   "index": true,
+   "keywords": "ui pattern component catalog demo preview layout page plan dropdown modal toast table form navigation react tailwind gui visual"
   }
  ]
 }
