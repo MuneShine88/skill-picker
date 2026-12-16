@@ -14,14 +14,27 @@
 ```
 git clone --recurse-submodules --remote-submodules --shallow-submodules -b offline https://github.com/MuneShine88/skill-picker skill-picker
 ```
+<<<<<<< HEAD
 `--remote-submodules`가 각 저장소의 **최신 기본 브랜치**를 받게 합니다. 빼면 이 브랜치에 기록된 커밋을 받습니다.
+=======
+1. git 기록을 빼고 최신 파일만 압축합니다: `python3 skill-picker/skills/skill-picker/scripts/sp.py pack` → `skill-picker.zip` (약 360MB). 폴더에서 바로 지우려면 `pack --strip`.
+2. 압축 파일을 옮겨 `~/.claude/skills/`에 풀면 `~/.claude/skills/skill-picker`가 됩니다. Windows: `%USERPROFILE%\.claude\skills\skill-picker`
+3. Claude Code에서 `/skill-picker` → 폴더 안의 파일로 바로 색인합니다. git·인터넷이 필요 없습니다.
+4. 절차형 설치 파일도 폴더 안에 있습니다 (Superpowers · Feature Dev 사본, Spec Kit 설치 파일 `installers/speckit`).
+>>>>>>> main
 
-## 2. 옮기기
-받은 `skill-picker` 폴더를 통째로 압축해 옮기고, 아래 위치에 풉니다.
+## 2. git 기록 빼고 최신 파일만 묶기
+```
+python3 skill-picker/skills/skill-picker/scripts/sp.py pack
+```
+→ `skill-picker.zip` (약 360MB, git 기록 없음). 받은 폴더에서 바로 git 기록을 지우려면 `pack --strip` (이후에는 git으로 갱신 불가, 새로 받아야 함).
+
+## 3. 옮기기
+압축 파일을 옮겨 아래 위치에 풉니다.
 - macOS / Linux: `~/.claude/skills/skill-picker`
 - Windows: `%USERPROFILE%\.claude\skills\skill-picker`
 
-## 3. 쓰기
+## 4. 쓰기
 Claude Code에서 `/skill-picker` → 위치를 묻지 않고 폴더 안의 파일로 색인합니다. 이후 `/skill-picker <할 일>`.
 
 ## 오프라인에서 되는 것 / 안 되는 것
