@@ -16,6 +16,7 @@ Windows · macOS · Linux 공통, 표준 라이브러리만 사용.
   python3 sp.py procedural switch <id> [...]
   python3 sp.py source list | add <id> <repo> [--include a,b] | remove <id> | restore <id>
   python3 sp.py addon list | install <id> | skip <id> | confirm <id> | remove <id>
+  python3 sp.py pack [--out 파일.zip] [--strip]   (스탠드얼론 폴더를 git 기록 없이 최신 파일만 압축)
   python3 sp.py pattern find <말> | show <slug> | code <slug> | serve [--slug s] | stop   (UI Pattern Atlas 오프라인판)
 """
 import argparse, json, math, os, re, shutil, stat, subprocess, sys, tempfile, time
@@ -1281,6 +1282,40 @@ def cmd_pattern_stop(a):
         out(f"이미 꺼져 있거나 종료 실패: {e}")
     SERVE_FILE.unlink(missing_ok=True)
 
+# ---------- 명령: 스탠드얼론을 git 기록 없이 묶기 ----------
+def _is_git_meta(rel_parts):
+    return ".git" in rel_parts
+
+def cmd_pack(a):
+    import zipfile
+    root = vendor_root() or (expand(a.root) if a.root else None)
+    if not root or not _is_standalone_root(root):
+        fail("스탠드얼론 폴더(offline 브랜치를 받은 폴더) 안의 sp.py로 실행하세요.", 2)
+    empty = [d.name for d in (root / "vendor").iterdir() if d.is_dir() and not any(x.name != ".git" for x in d.iterdir())]
+    if empty:
+        fail("서브모듈이 비어 있습니다: " + ", ".join(empty) +
+             "\n받을 때 --recurse-submodules를 빠뜨렸다면 그 폴더에서: git submodule update --init --remote --depth 1")
+    if a.strip:
+        n = 0
+        for p in sorted(root.rglob(".git"), key=lambda x: len(x.parts), reverse=True):
+            rmtree(p) if p.is_dir() else p.unlink(); n += 1
+        out(f"✓ git 기록 {n}곳 삭제 → {root} 는 최신 파일만 남았습니다. 이제 git 명령으로 갱신할 수 없으니 새 버전은 새로 받으세요.")
+        return
+    dest = expand(a.out) if a.out else root.parent / f"{root.name}.zip"
+    files = 0; size = 0
+    with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+        for dp, dns, fns in os.walk(root):
+            dns[:] = [d for d in dns if d != ".git" and d not in ("node_modules", "__pycache__")]
+            for f in fns:
+                if f == ".git":
+                    continue
+                p = Path(dp) / f
+                if p.is_symlink() and not p.exists():
+                    continue
+                z.write(p, Path(root.name) / p.relative_to(root)); files += 1; size += p.stat().st_size
+    out(f"✓ {dest}  ({files:,}개 파일, 원본 {size / 1048576:,.0f}MB → 압축 {dest.stat().st_size / 1048576:,.0f}MB, git 기록 제외)\n"
+        f"옮긴 뒤 ~/.claude/skills/ 에 풀면 '{root.name}' 폴더가 생깁니다. 폴더 이름이 skill-picker가 되게 푸세요.")
+
 def main():
     ap = argparse.ArgumentParser(description="skill-picker 도우미")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1311,6 +1346,8 @@ def main():
     s = ad.add_parser("list"); s.add_argument("--json", action="store_true"); s.set_defaults(f=cmd_addon_list)
     for name, fn in (("install", cmd_addon_install), ("skip", cmd_addon_skip), ("confirm", cmd_addon_confirm), ("remove", cmd_addon_remove)):
         s = ad.add_parser(name); s.add_argument("id"); s.set_defaults(f=fn)
+    s = sub.add_parser("pack"); s.add_argument("--out"); s.add_argument("--root"); s.add_argument("--strip", action="store_true")
+    s.set_defaults(f=cmd_pack)
     pt = sub.add_parser("pattern").add_subparsers(dest="pcmd", required=True)
     s = pt.add_parser("find"); s.add_argument("query", nargs="+"); s.add_argument("--limit", type=int, default=8)
     s.add_argument("--json", action="store_true"); s.add_argument("--site"); s.set_defaults(f=cmd_pattern_find)

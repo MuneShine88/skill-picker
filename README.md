@@ -53,9 +53,10 @@ matt · addy · Cursor 플러그인 모음(pstack 포함) · superpowers(글만)
 ```
 git clone --recurse-submodules --remote-submodules --shallow-submodules -b offline https://github.com/MuneShine88/skill-picker skill-picker
 ```
-1. 받은 `skill-picker` 폴더를 통째로(압축해서 옮겨도 됨) `~/.claude/skills/skill-picker`에 둡니다. Windows: `%USERPROFILE%\.claude\skills\skill-picker`
-2. Claude Code에서 `/skill-picker` → 폴더 안의 파일로 바로 색인합니다. git·인터넷이 필요 없습니다.
-3. 절차형 설치 파일도 폴더 안에 있습니다 (Superpowers · Feature Dev 사본, Spec Kit 설치 파일 `installers/speckit`).
+1. git 기록을 빼고 최신 파일만 압축합니다: `python3 skill-picker/skills/skill-picker/scripts/sp.py pack` → `skill-picker.zip` (약 360MB). 폴더에서 바로 지우려면 `pack --strip`.
+2. 압축 파일을 옮겨 `~/.claude/skills/`에 풀면 `~/.claude/skills/skill-picker`가 됩니다. Windows: `%USERPROFILE%\.claude\skills\skill-picker`
+3. Claude Code에서 `/skill-picker` → 폴더 안의 파일로 바로 색인합니다. git·인터넷이 필요 없습니다.
+4. 절차형 설치 파일도 폴더 안에 있습니다 (Superpowers · Feature Dev 사본, Spec Kit 설치 파일 `installers/speckit`).
 
 ## UI Pattern Atlas 오프라인판 (사내망용)
 MCP와 외부 사이트가 막혀도 UI 패턴을 찾고 데모를 눈으로 확인할 수 있습니다. 빌드 결과물은 이 저장소의 `offline-ui-pattern-atlas` 브랜치에 있고, 설치할 때만 git으로 받습니다.

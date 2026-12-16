@@ -95,6 +95,7 @@ argument-hint: "[할 일 | status | update | switch | setup]"
 - `update` → `sp.py sync --force` (전부 새로 받기)
 - `switch <id>` → `sp.py procedural switch <id> --dry-run`으로 지울 것과 깔 것을 보여 준 뒤, 확인을 받고 실제 실행한다.
 - `setup` → `sp.py setup --library "<새 위치>"`
+- `pack` → 스탠드얼론 폴더를 git 기록 없이 최신 파일만 압축 (`sp.py pack`, 폴더에서 바로 지우려면 `--strip`)
 - `addon` → `sp.py addon list`로 상태를 보여 주고, 원하면 `addon install <id>` · `addon remove <id>`
 - 저장소 목록 → `sp.py source list`
 - 저장소 추가 → `sp.py source add <id> <git 주소> [--include 폴더1,폴더2]` 뒤 `sp.py sync`. 내 목록은 `~/.claude/skill-picker/sources.local.json`에 따로 저장되어 플러그인을 업데이트해도 남는다. 커밋 고정은 그 파일의 항목에 `"pin": "<커밋>"`을 적는다.
