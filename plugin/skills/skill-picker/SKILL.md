@@ -27,8 +27,9 @@ argument-hint: "[할 일 | status | update | switch | setup]"
    - **프로젝트 폴더 안은 피한다.** 받은 저장소 안의 `.claude/skills`가 자동 등록될 수 있다.
    - **비어 있지 않은 기존 폴더는 쓸 수 없다**(sp.py가 거절함). 그럴 땐 그 안의 새 하위 폴더를 쓴다.
 2. `sp.py setup --library "<위치>"`를 실행한다.
+   - Anthropic 공식 플러그인은 따로 받지 않는다. Claude Code가 받아 둔 공식 마켓플레이스가 있는지만 확인해서 있으면 그 폴더를 색인하고, 없으면 건너뛴다(결과에 "Claude Code에 없음"으로 나옴).
    - **오프라인 스탠드얼론**: `status --json`의 `standalone`에 폴더가 있으면(offline 브랜치를 통째로 `~/.claude/skills/skill-picker`에 푼 경우) **위치를 묻지 않고** `sp.py setup`만 실행한다. 폴더 안의 파일을 복사 없이 그대로 색인하며 git·인터넷이 필요 없다. 다른 곳에 풀었다면 `setup --vendor "<그 폴더>"`.
-   - 스탠드얼론에서 절차형: Superpowers · Feature Dev는 폴더 안 사본을 로컬 마켓플레이스로 설치, Spec Kit은 `installers/speckit`의 설치 파일로 설치(파이썬 3.11~3.13, macOS·Windows·Linux), gstack은 사본을 복사하지만 `./setup`이 Bun과 브라우저를 내려받으려 해서 오프라인에선 일부 기능이 안 될 수 있다고 미리 말한다.
+   - 스탠드얼론에서 절차형: Superpowers는 폴더 안 사본을 로컬 마켓플레이스로 설치, Feature Dev는 Claude Code의 공식 마켓플레이스로 설치, Spec Kit은 `installers/speckit`의 설치 파일로 설치(파이썬 3.11~3.13, macOS·Windows·Linux), gstack은 사본을 복사하지만 `./setup`이 Bun과 브라우저를 내려받으려 해서 오프라인에선 일부 기능이 안 될 수 있다고 미리 말한다.
 3. `sp.py procedural list` 결과로 절차형 4개를 표로 비교해 보여 준다.
 
    | | 맞는 일 | 설치하면 생기는 것 | 필요 |

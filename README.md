@@ -1,4 +1,4 @@
-# skill-picker (플러그인 v2.6.0)
+# skill-picker (플러그인 v2.7.0)
 
 할 일을 말하면 맞는 스킬을 찾아 꺼내 쓰게 하는 Claude Code 플러그인입니다.
 스킬 저장소 15곳을 미리 받아 두고, 절차형 플러그인은 하나만 골라 설치해 충돌을 막습니다.
@@ -47,7 +47,7 @@ Claude Code 기본 명령 `/loop` · `/schedule` · `/batch` · `/simplify` · `
 
 ## 받아 두는 저장소 (꺼내 쓰기용)
 matt · addy · Cursor 플러그인 모음(pstack 포함) · superpowers(글만) · impeccable · adc · archify
-**v2.0:** Anthropic 공식 플러그인 모음(Playground 포함, Feature Dev 제외) · effective-html(html-plan 등) · Karpathy 가이드라인 · AutoResearch
+**v2.0:** Anthropic 공식 플러그인(Playground 포함 — 따로 받지 않고 Claude Code의 공식 마켓플레이스가 있으면 그대로 사용) · effective-html(html-plan 등) · Karpathy 가이드라인 · AutoResearch
 **v2.1:** diagram-design · Stitch 스킬(계정 없이 되는 5개만) · awesome-design-md(브랜드 디자인 규칙 134개, 목록 1개로 색인) · Apple Design(HIG 리뷰, dickwu)
 
 ## 오프라인 스탠드얼론 (`offline` 브랜치)

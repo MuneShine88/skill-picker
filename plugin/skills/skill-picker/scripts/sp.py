@@ -299,11 +299,43 @@ def active_sources(st):
     extra = [x["source"] for x in SOURCES["addons"] if x.get("method") == "library" and st["addons"].get(x["id"]) == "installed"]
     return SOURCES["library"] + extra
 
+def claude_marketplace_dir(name):
+    """Claude Code가 이미 받아 둔 마켓플레이스 폴더 (없으면 None)."""
+    km = CLAUDE / "plugins" / "known_marketplaces.json"
+    cands = []
+    try:
+        loc = json.loads(km.read_text(encoding="utf-8")).get(name, {}).get("installLocation")
+        if loc:
+            cands.append(Path(loc))
+    except Exception:
+        pass
+    cands.append(CLAUDE / "plugins" / "marketplaces" / name)
+    for d in cands:
+        if d.is_dir() and any(d.iterdir()):
+            return d
+    return None
+
+def provided_by_claude(src):
+    return src.get("provider") == "claude-code"
+
+def check_provided(st, src, i, total):
+    """Claude Code 쪽에 있는지만 확인 (받지 않음)."""
+    d = claude_marketplace_dir(src["marketplace"])
+    if d:
+        st["sources"][src["id"]] = {"commit": "claude-code", "date": "-", "path": str(d)}
+        out(f"[{i}/{total}] {src['name']} ✓ Claude Code에 있음 → {d}")
+        return True
+    st["sources"].pop(src["id"], None)
+    out(f"[{i}/{total}] {src['name']} — Claude Code에 없음, 건너뜀 (있게 하려면: /plugin marketplace add anthropics/claude-plugins-official)")
+    return False
+
 def direct_mode(st):
     """스탠드얼론 폴더 안의 사본을 복사 없이 그대로 쓰는 모드."""
     return bool(st.get("direct") and vendor_root(st))
 
 def source_base(st, src):
+    if provided_by_claude(src):
+        return claude_marketplace_dir(src["marketplace"])
     if direct_mode(st):
         return vendor_dir(src["repo"], st)
     return lib_path(st) / src["id"]
@@ -473,6 +505,8 @@ def cmd_setup_direct(a, st, root):
     st["vendor_root"] = str(root); st["direct"] = True; st["library"] = str(root)
     total = len(SOURCES["library"]); ok = 0; missing = []
     for i, src in enumerate(SOURCES["library"], 1):
+        if provided_by_claude(src):
+            ok += check_provided(st, src, i, total); continue
         d = vendor_dir(src["repo"], st)
         if d:
             ok += 1; st["sources"][src["id"]] = {"commit": "local", "date": "-", "path": str(d)}
@@ -510,6 +544,8 @@ def cmd_setup(a):
     out(f"라이브러리 위치: {lib}")
     total = len(SOURCES["library"]); ok = 0; failed = []
     for i, src in enumerate(SOURCES["library"], 1):
+        if provided_by_claude(src):
+            ok += check_provided(st, src, i, total); continue
         cur = st["sources"].get(src["id"])
         if cur and (lib / src["id"] / OWN_MARK).exists() and not a.force:
             out(f"[{i}/{total}] {src['name']} — 이미 받음 ({cur['commit'][:10]}), 건너뜀"); ok += 1; continue
@@ -536,7 +572,15 @@ def cmd_sync(a):
     if not have("git"):
         out("git이 없어 최신 확인을 건너뜁니다 (받아 둔 사본 사용)."); return
     lib = lib_path(st)
-    srcs = active_sources(st)
+    prov_before = {k for k, v in st["sources"].items() if v.get("commit") == "claude-code"}
+    for src in SOURCES["library"]:
+        if provided_by_claude(src):
+            d = claude_marketplace_dir(src["marketplace"])
+            if d:
+                st["sources"][src["id"]] = {"commit": "claude-code", "date": "-", "path": str(d)}
+            else:
+                st["sources"].pop(src["id"], None)
+    srcs = [s for s in active_sources(st) if not provided_by_claude(s)]
     check = [s for s in srcs if not s.get("pin")]
     vr = vendor_root(st)
     if vr and not getattr(a, "online", False):
@@ -576,8 +620,9 @@ def cmd_sync(a):
         except Exception as e:
             out(f"      ✗ 실패 → 기존 사본 유지 ({e})")
         save_state(st)
-    stale = {it["pack"] for it in load_index()} - {s["id"] for s in srcs} - {"builtin", "addon"}
-    if changed or stale or not INDEX_FILE.exists():
+    stale = {it["pack"] for it in load_index()} - {s["id"] for s in SOURCES["library"]} - {"builtin", "addon"}
+    prov_changed = prov_before != {k for k, v in st["sources"].items() if v.get("commit") == "claude-code"}
+    if changed or stale or prov_changed or not INDEX_FILE.exists():
         after = build_index(st)
         now = {it["id"] for it in after}
         add = sorted(now - before); rem = sorted(before - now)
