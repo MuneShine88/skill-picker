@@ -232,8 +232,11 @@ def fetch_source(src, lib):
             copy_filtered(r, stage)
         stage.mkdir(parents=True, exist_ok=True)
         for e in src.get("exclude") or []:
-            if (stage / e).exists():
-                rmtree(stage / e)
+            t = stage / e
+            if t.is_dir():
+                rmtree(t)
+            elif t.exists():
+                t.unlink()
         for lic in ("LICENSE", "LICENSE.md", "LICENSE.txt", "LICENSE-MIT", "NOTICE"):
             if (r / lic).exists():
                 shutil.copy2(r / lic, stage / lic)
@@ -369,7 +372,7 @@ def build_index(st):
             continue
         wf = set(src.get("workflow_skills") or []); skill_dirs = set(); seen_ids = set()
         for root, dirs, files in _walk(base, src):
-            if "SKILL.md" in files:
+            if "SKILL.md" in files and not _excluded(Path(root), base, src):
                 d = Path(root); skill_dirs.add(d)
                 text = (d / "SKILL.md").read_text(encoding="utf-8", errors="ignore")
                 fm, fm_text = frontmatter(text)
@@ -393,7 +396,7 @@ def build_index(st):
             if not kind:
                 continue
             for f in files:
-                if not f.endswith(".md") or f.lower() == "readme.md":
+                if not f.endswith(".md") or f.lower() == "readme.md" or _excluded(r / f, base, src):
                     continue
                 text = (r / f).read_text(encoding="utf-8", errors="ignore")
                 fm, _ = frontmatter(text)

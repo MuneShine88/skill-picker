@@ -1,4 +1,4 @@
-# skill-picker (플러그인 v2.5.0)
+# skill-picker (플러그인 v2.6.0)
 
 할 일을 말하면 맞는 스킬을 찾아 꺼내 쓰게 하는 Claude Code 플러그인입니다.
 스킬 저장소 15곳을 미리 받아 두고, 절차형 플러그인은 하나만 골라 설치해 충돌을 막습니다.
@@ -34,6 +34,8 @@ Claude Code가 이 폴더를 플러그인(`skill-picker@skills-dir`)으로 읽�
 
 플러그인으로 깔면 메뉴에 `/skill-picker:skill-picker`로 보일 수 있습니다. `/skill-picker`까지 치면 자동완성으로 고를 수 있습니다.
 
+> **가입·외부 계정이 필요한 스킬은 넣지 않습니다.** 외부 서비스 커넥터, API 키가 있어야 도는 스킬, Stitch 계정이 필요한 Stitch 스킬 등은 `sources.json`의 `exclude`로 뺐습니다.
+
 ## 세 가지 구분
 | 구분 | 고르는 방식 | 들어 있는 것 |
 |---|---|---|
@@ -46,7 +48,7 @@ Claude Code 기본 명령 `/loop` · `/schedule` · `/batch` · `/simplify` · `
 ## 받아 두는 저장소 (꺼내 쓰기용)
 matt · addy · Cursor 플러그인 모음(pstack 포함) · superpowers(글만) · impeccable · adc · archify
 **v2.0:** Anthropic 공식 플러그인 모음(Playground 포함, Feature Dev 제외) · effective-html(html-plan 등) · Karpathy 가이드라인 · AutoResearch
-**v2.1:** diagram-design · Stitch 스킬(대부분 Stitch MCP 필요) · awesome-design-md(브랜드 디자인 규칙 134개, 목록 1개로 색인) · Apple Design(HIG 리뷰, dickwu)
+**v2.1:** diagram-design · Stitch 스킬(계정 없이 되는 5개만) · awesome-design-md(브랜드 디자인 규칙 134개, 목록 1개로 색인) · Apple Design(HIG 리뷰, dickwu)
 
 ## 오프라인 스탠드얼론 (`offline` 브랜치)
 `offline` 브랜치 자체가 플러그인 폴더입니다. 참조하는 저장소 18개는 서브모듈로 연결돼 있고, 받을 때 **각 저장소의 최신 main(또는 master)**을 가져옵니다.
