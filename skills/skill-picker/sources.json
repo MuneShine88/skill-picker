@@ -1,5 +1,5 @@
 {
- "_설명": "위에서부터 순서대로 받습니다. 저장소를 더하려면 library 목록에 항목 하나를 추가하세요. include는 받아서 남길 폴더(비우면 전체), workflow_skills는 다른 절차형을 골랐을 때 숨길 흐름 스킬, pin에 커밋을 적으면 그 커밋으로 고정하고 최신 확인에서 뺍니다. 내가 추가한 저장소는 ~/.claude/skill-picker/sources.local.json에 따로 저장되어 플러그인 업데이트 때 지워지지 않습니다(sp.py source add/remove). builtin은 Claude Code 기본 명령(설치 불필요, 추천만), addons는 준비 때 Y/N으로 묻는 별도 플러그인입니다.",
+ "_설명": "위에서부터 순서대로 받습니다. 저장소를 더하려면 library 목록에 항목 하나를 추가하세요. include는 받아서 남길 폴더(비우면 전체), workflow_skills는 다른 절차형을 골랐을 때 숨길 흐름 스킬, pin에 커밋을 적으면 그 커밋으로 고정하고 최신 확인에서 뺍니다. 내가 추가한 저장소는 ~/.claude/skill-picker/sources.local.json에 따로 저장되어 플러그인 업데이트 때 지워지지 않습니다(sp.py source add/remove). builtin은 Claude Code 기본 명령(설치 불필요, 추천만), addons는 준비 때 Y/N으로 묻는 별도 플러그인입니다. 가입·외부 계정이 있어야 쓰는 스킬(외부 서비스 커넥터, API 키 필수, Stitch 계정 필요 등)은 exclude로 뺐습니다.",
  "library": [
   {
    "id": "matt",
@@ -23,8 +23,16 @@
    "repo": "https://github.com/cursor/plugins",
    "include": [],
    "kind": "묶음 모음",
-   "good_for": "pstack(제품 개발 흐름) + harness·cursor-team-kit·dyl-stack·ralph-loop 등 Cursor 공식 플러그인 저장소의 스킬 전체",
-   "weight": 0.8
+   "good_for": "pstack(제품 개발 흐름) + harness·cursor-team-kit·dyl-stack·ralph-loop 등 Cursor 공식 플러그인의 스킬 (외부 서비스 연결용 제외)",
+   "weight": 0.8,
+   "exclude": [
+    "third_party",
+    "grok-voice",
+    "cursor-sdk",
+    "orchestrate",
+    "pstack/automations/benny",
+    "dyl-stack/skills/build-figma"
+   ]
   },
   {
    "id": "superpowers-text",
@@ -84,13 +92,18 @@
    "name": "Anthropic 공식 플러그인 모음 (Playground 포함)",
    "repo": "https://github.com/anthropics/claude-plugins-official",
    "include": [
-    "plugins",
-    "external_plugins"
+    "plugins"
    ],
    "kind": "묶음 모음",
-   "good_for": "Playground·frontend-design·code-review 등 Anthropic 공식 마켓플레이스 플러그인의 스킬·에이전트·명령 전체 (Feature Dev는 절차형이라 제외)",
+   "good_for": "Playground·frontend-design·code-review·claude-security 등 Anthropic 공식 플러그인의 스킬·에이전트·명령 (외부 서비스 연결용·Feature Dev 제외)",
    "exclude": [
-    "plugins/feature-dev"
+    "plugins/feature-dev",
+    "plugins/claude-for-manufacturing",
+    "plugins/agent-sdk-dev",
+    "plugins/example-plugin",
+    "plugins/mcp-tunnels",
+    "plugins/code-modernization/commands/modernize-assess.md",
+    "plugins/code-modernization/commands/modernize-preflight.md"
    ],
    "weight": 0.8
   },
@@ -144,7 +157,20 @@
     "plugins"
    ],
    "kind": "UI 디자인",
-   "good_for": "DESIGN.md 만들기·화면 생성·코드↔디자인 변환. 대부분 Stitch MCP 연결이 필요"
+   "good_for": "Stitch 계정 없이 되는 5개만: 코드에서 DESIGN.md 뽑기(extract-design-md)·정적 HTML 추출·shadcn/ui·사이트 문서(site-md)·UI 프롬프트 다듬기",
+   "exclude": [
+    "plugins/stitch-design/skills/manage-design-system",
+    "plugins/stitch-design/skills/generate-design",
+    "plugins/stitch-design/skills/upload-to-stitch",
+    "plugins/stitch-design/skills/code-to-design",
+    "plugins/stitch-utilities/skills/stitch-loop",
+    "plugins/stitch-utilities/skills/design-md",
+    "plugins/stitch-utilities/skills/taste-design",
+    "plugins/stitch-build/skills/react-vite-dashboard",
+    "plugins/stitch-build/skills/react-components",
+    "plugins/stitch-build/skills/react-native",
+    "plugins/stitch-build/skills/remotion"
+   ]
   },
   {
    "id": "awesome-design",
