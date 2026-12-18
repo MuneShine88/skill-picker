@@ -5,7 +5,7 @@
 | 폴더 | 내용 |
 |---|---|
 | `.claude-plugin/`, `skills/`, `agents/` | skill-picker 플러그인 (main과 같음) |
-| `vendor/<owner>__<repo>/` | 참조하는 저장소 18개 (서브모듈, 받을 때 각 저장소의 최신 main/master) |
+| `vendor/<owner>__<repo>/` | 참조하는 저장소 17개 (서브모듈, 받을 때 각 저장소의 최신 main/master) |
 | `installers/` | 절차형 설치 파일 (Spec Kit 휠 등) |
 | `offline/ui-pattern-atlas/` | UI Pattern Atlas 정적 사이트 (패턴 604개, MIT) |
 | `index.html` | 스킬 선택판 페이지 (브라우저로 바로 열기) |
@@ -35,7 +35,8 @@ Claude Code에서 `/skill-picker` → 위치를 묻지 않고 폴더 안의 파�
 |---|---|
 | 꺼내 쓰기 저장소 15곳 (스킬·에이전트·명령 약 520개, 가입 필요한 것 제외) | 됨 |
 | UI Pattern Atlas 오프라인판 (검색 · 데모 · 코드) | 됨 |
-| 절차형 Superpowers · Feature Dev | 됨 (폴더 안 사본을 로컬 마켓플레이스로 설치) |
+| 절차형 Superpowers | 됨 (폴더 안 사본을 로컬 마켓플레이스로 설치) |
+| 절차형 Feature Dev · Anthropic 공식 플러그인 | Claude Code에 공식 마켓플레이스가 있으면 그걸 사용 (따로 넣지 않음) |
 | 절차형 Spec Kit | 됨 (`installers/speckit`, 파이썬 3.11~3.13) |
 | 절차형 gstack | 일부 (`./setup`이 Bun·브라우저를 내려받으려 함) |
 | context-mode | 일부 (플러그인은 설치되지만 실행에 npm 패키지가 필요할 수 있음) |

@@ -33,11 +33,6 @@
 	url = https://github.com/tt-a1i/archify
 	shallow = true
 	branch = main
-[submodule "vendor/anthropics__claude-plugins-official"]
-	path = vendor/anthropics__claude-plugins-official
-	url = https://github.com/anthropics/claude-plugins-official
-	shallow = true
-	branch = main
 [submodule "vendor/plannotator__effective-html"]
 	path = vendor/plannotator__effective-html
 	url = https://github.com/plannotator/effective-html

@@ -89,13 +89,13 @@
   },
   {
    "id": "claude-official",
-   "name": "Anthropic 공식 플러그인 모음 (Playground 포함)",
+   "name": "Anthropic 공식 플러그인 (Claude Code에 있으면 사용)",
    "repo": "https://github.com/anthropics/claude-plugins-official",
    "include": [
     "plugins"
    ],
    "kind": "묶음 모음",
-   "good_for": "Playground·frontend-design·code-review·claude-security 등 Anthropic 공식 플러그인의 스킬·에이전트·명령 (외부 서비스 연결용·Feature Dev 제외)",
+   "good_for": "Claude Code가 받아 둔 공식 마켓플레이스에서 Playground·frontend-design·code-review·claude-security 등을 찾아 씀 (따로 받지 않음, 외부 서비스 연결용·Feature Dev 제외)",
    "exclude": [
     "plugins/feature-dev",
     "plugins/claude-for-manufacturing",
@@ -105,7 +105,9 @@
     "plugins/code-modernization/commands/modernize-assess.md",
     "plugins/code-modernization/commands/modernize-preflight.md"
    ],
-   "weight": 0.8
+   "weight": 0.8,
+   "provider": "claude-code",
+   "marketplace": "claude-plugins-official"
   },
   {
    "id": "effective-html",
